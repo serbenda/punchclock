@@ -129,12 +129,12 @@ async function render() {
   root.querySelectorAll('form[data-form="propose"]').forEach(syncProposeFields);
   root.querySelectorAll('form[data-form="person"]').forEach(syncPersonFields);
   root.querySelector('[data-autofocus]')?.focus();
-  mountCaptcha(root);
+  mountCaptcha();
 }
 
 /** Cloudflare Turnstile on the sign-up form, only when a site key is configured. */
 let captchaScript = null;
-function mountCaptcha(root) {
+function mountCaptcha() {
   const box = root.querySelector('[data-captcha]');
   if (!box) return;
   captchaScript ??= new Promise((resolve, reject) => {
