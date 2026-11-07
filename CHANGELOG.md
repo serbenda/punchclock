@@ -1,0 +1,40 @@
+# Registro de cambios
+
+Los cambios importantes del proyecto. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
+
+## [Sin publicar]
+
+### Añadido
+- **Prueba en navegador contra un Supabase real** en la integración continua: `supabase start` aplica las migraciones y sirve la función de servidor, y la prueba recorre el alta de cuentas, el fichaje, los representantes y la verificación.
+- **Representantes de la plantilla** (proyecto de RD, art. 4.b y 6.2): nuevo perfil que consulta, exporta y verifica todo el registro sin fecha de caducidad, con un apartado de **desacuerdos** de la plantilla. Cada rechazo de un trabajador a una corrección del encargado queda en el registro de accesos como comunicado a los representantes. No ven ausencias, acuses ni el registro de accesos. Migración `004_representatives.sql`.
+- **Librerías con versión exacta** (supabase-js 2.118.0 y qrcode-generator 1.4.4), declaradas en un único sitio, [`js/libs.js`](js/libs.js), y script `npm run vendor` para copiarlas dentro del repositorio con su huella SHA-384. Una prueba impide cargar código de un CDN desde cualquier otro archivo.
+- **Panel de administración** para encargados: datos del bar, "presencia obligatoria", alta y edición de personas (perfil, contrato y horas), bajas y reactivaciones, borrar o desbloquear PIN.
+- **Altas de cuentas por enlace de un solo uso**, generado por una función de servidor (Edge Function). El encargado nunca conoce la contraseña, y la clave maestra de Supabase nunca llega al navegador.
+- Pantalla **"Crea tu contraseña"** al abrir un enlace de alta o de nueva contraseña.
+- **Tablet del bar:** cada persona toca su nombre y escribe su PIN (cifrado con bcrypt; se bloquea 15 minutos tras 5 fallos).
+- **Código QR rotativo** en la tablet (cambia cada 30 s) para fichar desde el móvil, y opción de **presencia obligatoria**.
+- **Supabase:** inicio de sesión con correo, hora del servidor, tablas en las que solo se añade, cadena de huellas y seguridad por filas.
+- **Doble factor (TOTP)** para encargados, exigido por la base de datos.
+- **Acceso de la Inspección bajo demanda**, con fecha de caducidad.
+- **Registro de accesos:** inicios de sesión, exportaciones, resúmenes impresos, verificaciones, cambios de acceso y acciones de administración, con el antes y el después.
+- **Ausencias** (vacaciones, bajas, permisos, festivos), que no se borran y aparecen en los resúmenes.
+- **Acuse de recibo del resumen mensual**, con la huella del resumen exacto que se confirmó.
+- **Cola sin conexión:** los fichajes sin internet se envían después como corrección de incidencia técnica.
+- **Recordatorios:** correcciones pendientes, jornadas sin salida, fichajes guardados sin conexión y PIN sin crear.
+- **Archivo mensual** en un bucket de Cloud Storage con bloqueo de retención de 4 años (Terraform, Workload Identity Federation).
+- **Sello de tiempo diario** RFC 3161 del último eslabón de cada cadena de huellas.
+- **Integración continua:** pruebas unitarias, de base de datos, en navegador y linter en cada PR.
+- **Plantillas en castellano:** protocolo, información a la plantilla y registro de actividades de tratamiento.
+- La app se llama *jornada* en castellano y *punchclock* en inglés.
+
+### Cambiado
+- La interfaz está dividida en un módulo por pantalla, en `js/views/`.
+- Las huellas de la base de datos usan siempre la hora en UTC, para que la verificación no dependa de la zona horaria de la sesión.
+- El bloqueo del PIN cuenta los fallos desde el último acierto o desbloqueo.
+- Toda la documentación está en castellano.
+
+## [0.1.0] - 2026-11-07
+
+### Añadido
+- Prueba de concepto en el navegador: fichar, turnos partidos, cierres pasada la medianoche, horas extra y complementarias, correcciones con desacuerdo, cadena de huellas, exportación CSV, resumen mensual imprimible, avisos e interfaz en castellano e inglés.
+- Guía legal y descripción funcional en castellano.

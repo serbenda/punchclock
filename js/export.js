@@ -86,7 +86,7 @@ export function printMonthlySummary({ company, worker, summary, headHash, genera
   const rows = summary.days.map((day) => `
     <tr>
       <td>${escapeHtml(formatDayLabel(day.dayKey))}</td>
-      <td>${day.shifts.map((s) => `${formatTime(s.start)}–${s.end ? formatTime(s.end) : t('open')}${s.corrected ? ' *' : ''}`).join(', ')}</td>
+      <td>${[day.absence ? t(`absence_${day.absence}`) : '', ...day.shifts.map((s) => `${formatTime(s.start)}–${s.end ? formatTime(s.end) : t('open')}${s.corrected ? ' *' : ''}`)].filter(Boolean).join(', ')}</td>
       <td class="num">${formatHm(day.breakMs)}</td>
       <td class="num">${formatHm(day.workedMs)}</td>
       <td class="num">${formatHm(day.ordinaryMs)}</td>

@@ -1,8 +1,8 @@
-# Registro de jornada: qué dice la ley y cómo lo cumple punchclock
+# Registro de jornada: qué dice la ley y cómo lo cumple la app *jornada*
 
 > **Estado a 7 de noviembre de 2026.** Esta guía explica la normativa española sobre el registro de jornada (los "fichajes") y, para cada punto, qué hace la aplicación para cumplirlo.
 >
-> No es asesoramiento jurídico. Antes de usar punchclock como registro oficial de una empresa, conviene que lo revise una gestoría o un abogado laboralista.
+> No es asesoramiento jurídico. Antes de usar *jornada* como registro oficial de una empresa, conviene que lo revise una gestoría o un abogado laboralista.
 
 ## Cómo leer esta guía
 
@@ -10,7 +10,7 @@ Cada punto de la ley sigue siempre el mismo formato:
 
 - **📜 La ley dice:** el texto oficial, copiado literalmente. El título de cada apartado es un enlace al BOE (o a la fuente oficial) para que puedas leerlo entero.
 - **💬 En sencillo:** qué significa en la práctica, sin lenguaje jurídico.
-- **⚙️ En punchclock:** qué hace la aplicación para cumplirlo y en qué parte del código está.
+- **⚙️ En la app:** qué hace *jornada* (la app; en inglés, *punchclock*) para cumplirlo y en qué parte del código está.
 
 Hay dos tipos de normas y conviene no mezclarlas:
 
@@ -50,7 +50,7 @@ Si no se registra la jornada: **multa de 751 a 7.500 €** ([LISOS](#15-lisos--l
 
 **💬 En sencillo:** todos los días, por cada trabajador, tiene que quedar apuntado **a qué hora empezó y a qué hora terminó**. No vale con apuntar "8 horas": hacen falta las horas concretas. Y la responsable es la empresa ("garantizará"), aunque fiche el trabajador.
 
-**⚙️ En punchclock:** cada trabajador pulsa **Entrar** y **Salir**. Cada pulsación se guarda como un evento con la hora exacta. Ver `js/ledger.js` (registro de eventos) y `js/timesheet.js` (cómo se convierten los eventos en jornadas).
+**⚙️ En la app:** cada trabajador pulsa **Entrar** y **Salir**. Cada pulsación se guarda como un evento con la hora exacta. Ver `js/ledger.js` (registro de eventos) y `js/timesheet.js` (cómo se convierten los eventos en jornadas).
 
 #### Párrafo 2 · Cómo se organiza
 
@@ -59,7 +59,7 @@ Si no se registra la jornada: **multa de 751 a 7.500 €** ([LISOS](#15-lisos--l
 
 **💬 En sencillo:** la empresa tiene que dejar **por escrito cómo se ficha** (con qué sistema, quién corrige errores, etc.). Si hay convenio o acuerdo, se sigue eso; si no, decide la empresa, pero consultando antes a los representantes de los trabajadores (si los hay).
 
-**⚙️ En punchclock:** la app no puede hacer esto por la empresa: es un documento. Lo que sí hace es que el procedimiento sea siempre el mismo y quede reflejado en la propia app. Ver [Qué no resuelve la app](#5-lo-que-la-app-no-resuelve-sola).
+**⚙️ En la app:** la app no puede hacer esto por la empresa: es un documento. Lo que sí hace es que el procedimiento sea siempre el mismo y quede reflejado en la propia app. Ver [Qué no resuelve la app](#5-lo-que-la-app-no-resuelve-sola).
 
 #### Párrafo 3 · Cuánto tiempo y quién lo ve
 
@@ -68,9 +68,9 @@ Si no se registra la jornada: **multa de 751 a 7.500 €** ([LISOS](#15-lisos--l
 
 **💬 En sencillo:** hay que **guardar los fichajes 4 años**, y durante ese tiempo tienen que poder verlos **tres personas o grupos**: el propio trabajador, sus representantes (comité o delegados, si existen) y la Inspección de Trabajo. **Nadie más.**
 
-**⚙️ En punchclock:**
-- **4 años:** los fichajes nunca se borran (ver `js/ledger.js`; en Supabase, `supabase/schema.sql` quita el permiso de borrar).
-- **Quién lo ve:** tres perfiles de acceso. El **trabajador** ve solo lo suyo; el **encargado** ve todo y corrige; la **Inspección** ve todo en solo lectura y puede exportar. Ver `js/roles.js`.
+**⚙️ En la app:**
+- **4 años:** los fichajes nunca se borran: la base de datos lo impide (`supabase/migrations/`) y cada mes se archivan en un almacenamiento con bloqueo de 4 años ([archivo.md](archivo.md)).
+- **Quién lo ve:** el **trabajador** ve solo lo suyo; el **encargado** ve todo y corrige; la **Inspección** ve todo en solo lectura y puede exportar, mientras el encargado le da acceso. Cada acceso queda registrado. Ver `js/roles.js` y las reglas de seguridad por filas de la base de datos.
 
 ---
 
@@ -89,7 +89,7 @@ Si no se registra la jornada: **multa de 751 a 7.500 €** ([LISOS](#15-lisos--l
 3. Ese resumen mensual también se guarda **4 años**.
 4. ⚠️ **Lo más peligroso:** si no hay registro, se supone que el contrato era **a jornada completa**. Es decir, el trabajador podría reclamar el sueldo de jornada completa.
 
-**⚙️ En punchclock:** cada trabajador tiene en su ficha si es a tiempo completo o parcial y cuántas horas tiene pactadas. La app calcula el total mensual y separa las horas **ordinarias** de las **complementarias** (parcial) o **extra** (completa). Genera el **resumen mensual** imprimible para entregar con la nómina. Ver `js/timesheet.js` y `js/export.js`.
+**⚙️ En la app:** cada trabajador tiene en su ficha si es a tiempo completo o parcial y cuántas horas tiene pactadas. La app calcula el total mensual y separa las horas **ordinarias** de las **complementarias** (parcial) o **extra** (completa). Genera el **resumen mensual** imprimible para entregar con la nómina. Ver `js/timesheet.js` y `js/export.js`.
 
 ---
 
@@ -102,7 +102,7 @@ Si no se registra la jornada: **multa de 751 a 7.500 €** ([LISOS](#15-lisos--l
 
 **💬 En sencillo:** para saber si alguien ha hecho horas extra, hay que **registrar su jornada cada día**, **sumarla en cada periodo de pago** (normalmente el mes) y **darle el resumen con la nómina**. Es lo mismo que el tiempo parcial, pero para los de jornada completa.
 
-**⚙️ En punchclock:** el mismo resumen mensual sirve para los dos casos. Si las horas del mes superan las pactadas en un contrato a jornada completa, la diferencia aparece como **horas extra**. Ver `js/timesheet.js`.
+**⚙️ En la app:** el mismo resumen mensual sirve para los dos casos. Si las horas del mes superan las pactadas en un contrato a jornada completa, la diferencia aparece como **horas extra**. Ver `js/timesheet.js`.
 
 ---
 
@@ -126,7 +126,7 @@ Si no se registra la jornada: **multa de 751 a 7.500 €** ([LISOS](#15-lisos--l
 
 **💬 En sencillo:** no llevar el registro, o llevarlo mal, es una **infracción grave**: entre **751 y 7.500 €**. Además, si la Inspección descubre horas extra sin pagar ni cotizar, puede sancionar aparte por eso.
 
-**⚙️ En punchclock:** la app no evita multas por sí sola, pero hace que el registro sea **completo** (todos los días, todos los trabajadores), **fiable** (no se puede manipular) y **fácil de enseñar** a la Inspección (exportación en un clic).
+**⚙️ En la app:** la app no evita multas por sí sola, pero hace que el registro sea **completo** (todos los días, todos los trabajadores), **fiable** (no se puede manipular) y **fácil de enseñar** a la Inspección (exportación en un clic).
 
 ---
 
@@ -136,7 +136,7 @@ Si no se registra la jornada: **multa de 751 a 7.500 €** ([LISOS](#15-lisos--l
 
 **💬 En sencillo:** no vale cualquier registro. Tiene que reflejar la realidad, no poder falsearse fácilmente y poder consultarse. Estas tres palabras son la base del real decreto que viene (ver [apartado 3](#3-lo-que-viene-proyecto-de-real-decreto-de-registro-de-jornada)).
 
-**⚙️ En punchclock:**
+**⚙️ En la app:**
 - **Objetivo:** la hora la pone el sistema, no la persona que ficha.
 - **Fiable:** nada se borra ni se modifica; las correcciones quedan como un registro nuevo, y una cadena de huellas digitales (hash) delata cualquier manipulación. Ver `js/ledger.js`.
 - **Accesible:** cada perfil puede consultarlo en cualquier momento.
@@ -161,7 +161,7 @@ Si no se registra la jornada: **multa de 751 a 7.500 €** ([LISOS](#15-lisos--l
 
 En hostelería, el convenio colectivo y las normas de jornadas especiales pueden ajustar algunas de estas reglas: hay que comprobarlo con la gestoría.
 
-**⚙️ En punchclock:** la app **no bloquea** a nadie, pero **avisa** al encargado cuando detecta un descanso entre jornadas de menos de 12 horas, un día de más de 9 horas o más de 6 horas seguidas sin pausa. Ver `js/timesheet.js` (función `findWarnings`).
+**⚙️ En la app:** la app **no bloquea** a nadie, pero **avisa** al encargado cuando detecta un descanso entre jornadas de menos de 12 horas, un día de más de 9 horas o más de 6 horas seguidas sin pausa. Ver `js/timesheet.js` (función `findWarnings`).
 
 ---
 
@@ -177,7 +177,7 @@ Los fichajes son **datos personales**: dicen quién trabaja, cuándo y cuánto. 
 
 **💬 En sencillo:** solo se guardan los datos **imprescindibles** para fichar. Ni DNI, ni dirección, ni foto, ni ubicación si no hacen falta.
 
-**⚙️ En punchclock:** de cada trabajador se guarda solo: nombre, perfil, tipo de jornada y horas pactadas. Ver `js/store.js`.
+**⚙️ En la app:** de cada trabajador se guarda solo: nombre, perfil, tipo de jornada y horas pactadas. Ver `js/store.js`.
 
 ### 2.2 [RGPD, artículo 13](https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32016R0679) — informar al trabajador
 
@@ -185,7 +185,7 @@ Los fichajes son **datos personales**: dicen quién trabaja, cuándo y cuánto. 
 
 **💬 En sencillo:** antes de empezar a fichar, la empresa tiene que **informar por escrito** a cada trabajador de qué datos se recogen, para qué, quién los ve, cuánto tiempo se guardan y qué derechos tiene (acceder, corregir, etc.).
 
-**⚙️ En punchclock:** es una tarea de la empresa, no de la app. Se puede mostrar el aviso en la pantalla de inicio de sesión cuando pasemos a la versión real.
+**⚙️ En la app:** es una tarea de la empresa. Hay una [plantilla de información a los trabajadores](plantillas/informacion-trabajadores-rgpd.md) lista para revisar con la gestoría.
 
 ### 2.3 [RGPD, artículo 32](https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32016R0679) — seguridad
 
@@ -193,7 +193,7 @@ Los fichajes son **datos personales**: dicen quién trabaja, cuándo y cuánto. 
 
 **💬 En sencillo:** los datos tienen que estar protegidos: que nadie sin permiso pueda verlos, cambiarlos o perderlos.
 
-**⚙️ En punchclock (versión Supabase):** acceso solo con usuario y contraseña, cada perfil ve solo lo que le toca, conexión cifrada (HTTPS), copias de seguridad diarias y servidores en la UE. Ver `supabase/schema.sql`.
+**⚙️ En la app (versión Supabase):** acceso solo con usuario y contraseña, verificación en dos pasos para encargados, cada perfil ve solo lo que le toca, PIN cifrado que nadie puede leer, bloqueo tras 5 intentos, conexión cifrada (HTTPS), copias diarias, servidores en la UE y registro de accesos. Ver `supabase/migrations/`.
 
 ### 2.4 [LOPDGDD, artículo 90](https://www.boe.es/buscar/act.php?id=BOE-A-2018-16673#a90) — geolocalización
 
@@ -201,7 +201,7 @@ Los fichajes son **datos personales**: dicen quién trabaja, cuándo y cuánto. 
 
 **💬 En sencillo:** la empresa puede usar la ubicación (GPS) para controlar el trabajo, pero solo dentro de la ley e **informando antes de forma clara** al trabajador. Es delicado y no siempre está justificado.
 
-**⚙️ En punchclock:** **no usa GPS.** Para comprobar que se ficha en el bar se propone una tablet fija en el local o un código QR que cambia cada pocos segundos. Ver `docs/que-hace-la-app.md`.
+**⚙️ En la app:** **no usa GPS.** Para comprobar que se ficha en el bar hay una **tablet** en el local (con PIN) y un **código QR** que cambia cada 30 segundos. La empresa puede exigir que solo se fiche así. Ver `js/views/kiosk.js` y [que-hace-la-app.md](que-hace-la-app.md).
 
 ### 2.5 [Guía de la AEPD sobre control de presencia biométrico (noviembre de 2023)](https://periscopiofiscalylegal.pwc.es/el-nuevo-criterio-de-la-agencia-sobre-el-tratamiento-de-control-de-presencia-mediante-sistemas-biometricos/)
 
@@ -209,7 +209,7 @@ Los fichajes son **datos personales**: dicen quién trabaja, cuándo y cuánto. 
 
 **💬 En sencillo:** **no se puede fichar con huella dactilar ni con reconocimiento facial** salvo casos muy excepcionales. Es demasiado intrusivo para algo que se puede hacer de otra forma.
 
-**⚙️ En punchclock:** se ficha con usuario y PIN. Nada de biometría.
+**⚙️ En la app:** se ficha con PIN personal (en la tablet) o con el código QR. Nada de biometría.
 
 ---
 
@@ -228,7 +228,7 @@ Lo usamos porque es la mejor pista de cómo será la obligación. Si la app ya l
 
 **💬 En sencillo:** se acabaron el papel y el Excel: **solo sistemas digitales**. Y un fichaje no se puede cambiar sin que **estén de acuerdo empresa y trabajador**, y cualquier cambio tiene que **dejar rastro** de qué se cambió y quién lo hizo.
 
-**⚙️ En punchclock:** los fichajes son de **solo añadir**: nunca se editan ni se borran. Una corrección es un registro nuevo que dice "este fichaje queda sustituido por este otro", con autor, motivo y fecha. Ver `js/ledger.js` y `js/corrections.js`.
+**⚙️ En la app:** los fichajes son de **solo añadir**: nunca se editan ni se borran. Una corrección es un registro nuevo que dice "este fichaje queda sustituido por este otro", con autor, motivo y fecha. Ver `js/ledger.js` y `js/corrections.js`.
 
 ### 3.2 Artículo 3 · Contenido mínimo
 
@@ -246,7 +246,7 @@ Lo usamos porque es la mejor pista de cómo será la obligación. Si la app ya l
 
 **💬 En sencillo:** además de entrada y salida, habrá que apuntar **las pausas** (por ejemplo, el descanso entre comida y cena), **si es presencial o a distancia**, **qué tipo de horas** son, **los totales del día y del mes**, y **todas las correcciones** con su autor.
 
-**⚙️ En punchclock:**
+**⚙️ En la app:**
 
 | Dato del proyecto | Cómo lo guarda la app |
 | --- | --- |
@@ -276,9 +276,10 @@ Lo usamos porque es la mejor pista de cómo será la obligación. Si la app ya l
 - **e)** El sistema **no puede estar a la vista del público** ni al alcance de quien no tenga que usarlo. Por eso la app **no puede ser una web abierta**.
 - **f)** Guardar **4 años**.
 
-**⚙️ En punchclock:**
-- **a)** Cada trabajador entra con su propio PIN y la hora la pone el sistema.
+**⚙️ En la app:**
+- **a)** Cada trabajador ficha con su propio PIN y la hora la pone el **servidor**, no el dispositivo.
 - **b)** Flujo de correcciones: una persona **propone**, la otra **acepta** o **rechaza con su discrepancia**. Si el encargado la aplica sin acuerdo, la discrepancia queda visible. Ver `js/corrections.js`.
+  En cuanto un trabajador rechaza una corrección del encargado, **los representantes la ven** en su apartado **Desacuerdos de la plantilla**, y el registro de accesos apunta que se les ha informado (`supabase/migrations/004_representatives.sql`).
 - **d)** El encargado puede registrar una **incidencia** (un fichaje hecho a posteriori, marcado como tal y con motivo).
 - **e)** Todo requiere iniciar sesión.
 
@@ -290,7 +291,7 @@ Lo usamos porque es la mejor pista de cómo será la obligación. Si la app ya l
 
 **💬 En sencillo:** el Ministerio publicará después una **norma técnica** con los requisitos exactos. Si un sistema no sigue esa norma (por ejemplo, una app hecha a medida), necesitará **un informe de un técnico** que explique por qué cumple igualmente.
 
-**⚙️ En punchclock:** ⚠️ **punto abierto.** Cuando se publique la norma técnica habrá que revisar la app contra ella o preparar ese informe. Esta guía y el código comentado sirven de base para el informe.
+**⚙️ En la app:** ⚠️ **punto abierto.** Cuando se publique la norma técnica habrá que revisar la app contra ella o preparar ese informe. Esta guía, el código comentado y las pruebas automáticas (`tests/`) sirven de base para el informe.
 
 ### 3.5 Artículo 6 · Quién puede verlo y en qué formato
 
@@ -306,7 +307,11 @@ Lo usamos porque es la mejor pista de cómo será la obligación. Si la app ya l
 - La **Inspección** tiene que poder entrar **en cualquier momento**, también **a distancia** (por internet).
 - Todo debe poder sacarse en un **formato normal** que se abra en cualquier ordenador (CSV, PDF).
 
-**⚙️ En punchclock:** perfil **Inspección** de solo lectura y botón de **exportar a CSV** (se abre en Excel) e **imprimir/guardar en PDF** el resumen mensual. Ver `js/export.js`.
+**⚙️ En la app:**
+- **Trabajador:** ve y descarga lo suyo, y confirma el resumen de cada nómina.
+- **Representante de la plantilla** (comité de empresa o delegado de personal): ve **todos los fichajes y todas las correcciones**, en cualquier momento y sin fecha de caducidad, puede exportarlos y verificar que nadie los ha tocado. **No ve** ausencias (incluyen bajas médicas, que son datos de salud), acuses de nómina ni el registro de accesos, porque no forman parte del registro de jornada.
+- **Inspección:** solo lectura, cuando el encargado le da acceso.
+- **Formatos:** exportar a **CSV** (se abre en Excel) e **imprimir/guardar en PDF** el resumen mensual. Ver `js/export.js`.
 
 ### 3.6 Artículo 7 · El protocolo
 
@@ -319,30 +324,38 @@ Lo usamos porque es la mejor pista de cómo será la obligación. Si la app ya l
 
 **💬 En sencillo:** la empresa tendrá que escribir un **documento interno** que explique cómo se ficha, cómo se corrige, qué datos se guardan y cada cuánto se revisa que todo funciona. Y **enseñar a la plantilla** a usar el sistema, dentro de su horario de trabajo.
 
-**⚙️ En punchclock:** el documento [`que-hace-la-app.md`](que-hace-la-app.md) puede servir de base para ese protocolo.
+**⚙️ En la app:** hay una [plantilla de protocolo](plantillas/protocolo-registro-jornada.md) basada en cómo funciona la app, lista para revisar con la gestoría.
 
 ---
 
 ## 4. Tabla resumen: cada requisito y dónde está en la app
 
-| Requisito | Norma | Estado | Dónde está en punchclock |
+| Requisito | Norma | Estado | Dónde está en la app |
 | --- | --- | --- | --- |
 | Hora de entrada y salida cada día | [ET 34.9](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a34) | ✅ | `js/ledger.js`, `js/timesheet.js` |
-| Conservar 4 años | [ET 34.9](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a34) | ✅ | Nada se borra; `supabase/schema.sql` |
-| Acceso de trabajador, representantes e Inspección | [ET 34.9](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a34) | ✅ | `js/roles.js` |
+| Conservar 4 años | [ET 34.9](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a34) | ✅ | Nada se borra; `supabase/migrations/` |
+| Acceso de trabajador, representantes e Inspección | [ET 34.9](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a34) | ✅ | `js/roles.js`, seguridad por filas |
 | Total mensual y copia con la nómina (parcial) | [ET 12.4.c](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a12) | ✅ | `js/timesheet.js`, `js/export.js` |
 | Total y copia con la nómina (horas extra) | [ET 35.5](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a35) | ✅ | `js/timesheet.js`, `js/export.js` |
 | Datos mínimos | [RGPD 5.1.c](https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32016R0679) | ✅ | `js/store.js` |
-| Sin biometría ni GPS | [AEPD](https://periscopiofiscalylegal.pwc.es/el-nuevo-criterio-de-la-agencia-sobre-el-tratamiento-de-control-de-presencia-mediante-sistemas-biometricos/), [LOPDGDD 90](https://www.boe.es/buscar/act.php?id=BOE-A-2018-16673#a90) | ✅ | PIN por trabajador |
+| Sin biometría ni GPS | [AEPD](https://periscopiofiscalylegal.pwc.es/el-nuevo-criterio-de-la-agencia-sobre-el-tratamiento-de-control-de-presencia-mediante-sistemas-biometricos/), [LOPDGDD 90](https://www.boe.es/buscar/act.php?id=BOE-A-2018-16673#a90) | ✅ | PIN en la tablet y QR rotativo |
+| Seguridad de los datos | [RGPD 32](https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32016R0679) | ✅ | Dos pasos para encargados, PIN cifrado, registro de accesos |
+| Hora objetiva | [TJUE C-55/18](https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:62018CJ0055) | ✅ | La pone el servidor |
+| Prueba frente a terceros | [TJUE C-55/18](https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:62018CJ0055) | ✅ | Sello de tiempo diario ([archivo.md](archivo.md)) |
 | Solo digital | Proyecto RD art. 2 | 🕓 | Toda la app |
 | Inalterable, con rastro | Proyecto RD art. 2 | 🕓 | `js/ledger.js` (hash encadenado) |
 | Pausas | Proyecto RD art. 3.d | 🕓 | Eventos Pausa / Volver |
 | Tipo de hora | Proyecto RD art. 3.f | 🕓 | `js/timesheet.js` |
 | Correcciones con acuerdo o discrepancia | Proyecto RD art. 4.b | 🕓 | `js/corrections.js` |
-| Incidencias técnicas | Proyecto RD art. 4.d | 🕓 | Fichaje de incidencia del encargado |
+| Informar a los representantes de los desacuerdos | Proyecto RD art. 4.b | 🕓 | Apartado *Desacuerdos de la plantilla* y registro de accesos |
+| Incidencias técnicas | Proyecto RD art. 4.d | 🕓 | Cola sin conexión (`js/offline.js`) y correcciones de incidencia |
 | No accesible al público | Proyecto RD art. 4.e | 🕓 | Inicio de sesión obligatorio |
-| Acceso remoto de la Inspección | Proyecto RD art. 6.3 | 🕓 | Perfil Inspección |
+| Consulta y copia por los representantes | Proyecto RD art. 6.2 | 🕓 | Perfil Representante de la plantilla |
+| Acceso remoto de la Inspección | Proyecto RD art. 6.3 | 🕓 | Perfil Inspección, acceso bajo demanda con caducidad |
 | Formato exportable | Proyecto RD art. 6.4 | 🕓 | `js/export.js` (CSV y PDF) |
+| Registro de ausencias | ET 12.4.c y 35.5 (totales correctos) | ✅ | Pestaña Ausencias |
+| Resumen con la nómina, con acuse | ET 12.4.c y 35.5 | ✅ | `js/receipts.js` |
+| Protocolo escrito | Proyecto RD art. 7 | 🕓 | [Plantilla](plantillas/protocolo-registro-jornada.md) |
 
 ---
 
@@ -350,12 +363,14 @@ Lo usamos porque es la mejor pista de cómo será la obligación. Si la app ya l
 
 Hay obligaciones que son de la empresa, no del software:
 
-- [ ] **Documento interno** de cómo se ficha (ET 34.9 párrafo 2; proyecto RD art. 7).
-- [ ] **Informar por escrito** a cada trabajador sobre sus datos (RGPD art. 13).
+- [ ] **Documento interno** de cómo se ficha (ET 34.9 párrafo 2; proyecto RD art. 7). [Plantilla](plantillas/protocolo-registro-jornada.md).
+- [ ] **Informar por escrito** a cada trabajador sobre sus datos (RGPD art. 13). [Plantilla](plantillas/informacion-trabajadores-rgpd.md).
+- [ ] **Registro de actividades de tratamiento** (RGPD art. 30). [Plantilla](plantillas/registro-actividades-tratamiento.md).
 - [ ] **Revisar el convenio colectivo** de hostelería aplicable: puede fijar pausas, descansos y cómputo de jornada.
 - [ ] **Consultar a los representantes** de los trabajadores, si los hay.
 - [ ] **Contrato con el proveedor** donde se alojen los datos (Supabase) y servidores en la UE (RGPD art. 28).
 - [ ] **Revisión por la gestoría** antes de usar la app como registro oficial.
+- [ ] **Cuenta de Supabase a nombre del bar**, plan Pro, y el **archivo de 4 años** activado ([archivo.md](archivo.md)).
 - [ ] Cuando se apruebe el real decreto: **revisar la app** contra la norma técnica o preparar el **informe del técnico** (proyecto RD art. 5).
 
 ---

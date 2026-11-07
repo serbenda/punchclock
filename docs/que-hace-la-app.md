@@ -1,224 +1,275 @@
-# Qué hace punchclock
+# Qué hace jornada
 
 > Documento funcional, en castellano, para entender la aplicación **antes** de probarla. La parte legal de cada función está en [ley-registro-jornada.md](ley-registro-jornada.md).
+>
+> La app se llama **jornada** en castellano y **punchclock** en inglés.
 
 ## En una frase
 
-punchclock es una web para que cada trabajador **fiche su entrada, pausas y salida**, que **nunca deja borrar ni cambiar un fichaje sin rastro**, y que permite a la empresa, a los trabajadores y a la Inspección **consultar y exportar** los registros.
+**jornada** es una web para que cada persona **fiche su entrada, sus pausas y su salida**. Nunca deja borrar ni cambiar un fichaje sin dejar rastro, y permite a la empresa, a los trabajadores y a la Inspección **consultar y exportar** los registros.
 
-La web está en **castellano e inglés**: se cambia con el selector **ES / EN** de la cabecera, y las fechas se muestran en el formato de cada idioma.
+La web está en **castellano e inglés**: se cambia con el selector **ES / EN** de la cabecera.
+
+---
+
+## Cómo funciona, en tres dibujos
+
+### 1. El día a día: fichar
+
+```mermaid
+flowchart TD
+    A([Llegas al bar]) --> B{¿Dónde fichas?}
+    B -->|En la tablet del bar| C[Tocas tu nombre]
+    C --> D[Escribes tu PIN secreto]
+    B -->|En tu móvil| E[Escaneas el código QR<br/>que enseña la tablet]
+    D --> F[Pulsas ENTRAR]
+    E --> F
+    F --> G[El servidor apunta la hora exacta<br/>no la pone tu móvil]
+    G --> H[(Se guarda con una huella digital<br/>y ya no se puede borrar ni cambiar)]
+    H --> I[Igual para PAUSA, VOLVER y SALIR]
+```
+
+El código QR cambia cada 30 segundos, así que solo sirve si estás en el bar. No se usa ni huella dactilar, ni cara, ni GPS.
+
+### 2. Cuando algo está mal: corregir
+
+```mermaid
+flowchart TD
+    A([Alguien ve un error<br/>p. ej. olvidó fichar la salida]) --> B[Propone una corrección<br/>con el motivo]
+    B --> C{La otra parte...}
+    C -->|Acepta| D[Se aplica]
+    C -->|Rechaza y explica por qué| E{¿Quién la propuso?}
+    E -->|El trabajador| F[No se aplica]
+    E -->|El encargado| R[Los representantes de la plantilla<br/>ven el desacuerdo al momento]
+    R --> G[El encargado puede aplicarla igualmente<br/>pero el desacuerdo del trabajador<br/>queda escrito al lado para siempre]
+    D --> H[(El fichaje original NO se borra:<br/>queda marcado como corregido)]
+    G --> H
+```
+
+### 3. Fin de mes: resumen, nómina, archivo e Inspección
+
+```mermaid
+flowchart LR
+    A[Fichajes del mes] --> B[La app suma las horas<br/>ordinarias, extra y ausencias]
+    B --> C[Resumen mensual<br/>con la nómina]
+    C --> D[El trabajador pulsa<br/>'He recibido mi resumen']
+    A --> E[(Archivo mensual<br/>bloqueado 4 años)]
+    A --> F[Sello de tiempo diario<br/>de una autoridad externa]
+    A --> G[La Inspección, cuando la empresa<br/>le da acceso, consulta y exporta]
+```
+
+---
 
 ## Las dos fases
 
-| | POC (esta versión) | Versión real |
+| | Demo (`?demo=1`) | Versión con Supabase |
 | --- | --- | --- |
-| Dónde se guardan los datos | En el navegador (localStorage) | Supabase (base de datos en la UE) |
-| Datos | **Solo ficticios** | Reales de la plantilla |
-| Quién pone la hora | El dispositivo | El servidor (no se puede falsear) |
-| Copias de seguridad | No | Diarias + archivo mensual 4 años |
-| Para qué sirve | Ver y probar cómo funciona | Usarla como registro oficial |
-
-> ⚠️ **No uses la POC con datos reales.** Los datos solo viven en tu navegador: si borras la caché, se pierden, y la hora la pone el propio dispositivo.
+| Dónde se guardan los datos | En el navegador | En una base de datos en la UE (Fráncfort) |
+| Datos | **Solo ficticios** | Reales (en el proyecto del bar) |
+| Quién pone la hora | El dispositivo | El **servidor** (no se puede falsear) |
+| Inicio de sesión | Nombre y PIN de prueba | Correo y contraseña (+ verificación en dos pasos para encargados) |
+| Modificar o borrar | Se **detecta** | Se **impide** y además se detecta |
+| Copias y archivo | No | Copias diarias, archivo mensual de 4 años y sello de tiempo |
 
 ---
 
 ## Los perfiles
 
-Cada persona entra con **su nombre y un PIN de 4 cifras**. Hay tres perfiles, cada uno con lo que la ley le permite ver:
-
 | Perfil | Qué ve | Qué puede hacer | Por qué (ley) |
 | --- | --- | --- | --- |
-| **Trabajador** | Solo sus propios fichajes | Fichar, ver sus totales, proponer correcciones, aceptar o rechazar las que le propongan, imprimir su resumen mensual | [ET 34.9](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a34); proyecto RD art. 6.1 |
-| **Encargado** | Los fichajes de todos | Todo lo anterior, ver quién está trabajando ahora, proponer correcciones a cualquiera, registrar incidencias, exportar | [ET 34.9](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a34) ("la empresa garantizará") |
-| **Inspección** | Los fichajes de todos | **Solo consultar**, exportar y comprobar que nadie ha manipulado nada | [ET 34.9](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a34); proyecto RD art. 6.3 |
-
-El encargado también es trabajador: ficha igual que los demás.
+| **Trabajador** | Solo lo suyo | Fichar, ver sus horas y ausencias, proponer correcciones, responder a las que le propongan, imprimir y confirmar su resumen, crear su PIN | [ET 34.9](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a34); proyecto RD art. 6.1 |
+| **Encargado** | Todo | Lo anterior, ver quién trabaja ahora, avisos, ausencias, correcciones de cualquiera, exportar, dar acceso a la Inspección y **administrar** (personas, cuentas, PIN y datos del bar) | ET 34.9 ("la empresa garantizará") |
+| **Representante de la plantilla** | Todos los fichajes y correcciones, solo lectura | Consultar, exportar, verificar integridad y ver los **desacuerdos**. Sin fecha de caducidad. No ve ausencias, acuses de nómina ni el registro de accesos | ET 34.9; proyecto RD art. 4.b y 6.2 |
+| **Inspección** | Todo, solo lectura | Consultar, exportar, verificar integridad. **Solo mientras el encargado le da acceso** | ET 34.9; proyecto RD art. 6.3 |
+| **Tablet del bar** | Solo los nombres | Mostrar el teclado de PIN y el código QR. No ve fichajes | Proyecto RD art. 4.a y 4.e |
 
 ---
 
 ## Cómo se ficha
 
-### Los cuatro botones
+### Tres formas
 
-La pantalla del trabajador muestra solo el botón que tiene sentido en cada momento:
+| Forma | Cómo | Cuándo usarla |
+| --- | --- | --- |
+| **Tablet del bar** | Tocas tu nombre y escribes tu PIN | La forma normal |
+| **Móvil + QR** | Escaneas el código de la tablet con la cámara | Si hay cola en la tablet |
+| **App en el móvil** | Entras con tu usuario y pulsas el botón | Solo si la empresa no exige estar en el bar |
 
-| Situación actual | Botón disponible | Qué registra |
+La empresa puede activar **"presencia obligatoria"**: entonces solo valen la tablet y el QR.
+
+### El PIN
+
+- De 4 a 6 cifras. Lo crea cada persona en **Ajustes** y **nadie más lo conoce**: ni el encargado puede verlo, porque se guarda cifrado.
+- Tras **5 intentos fallidos**, ese PIN se bloquea 15 minutos.
+
+### Los botones
+
+Solo aparece el botón que tiene sentido en cada momento:
+
+| Situación | Botones | Qué registra |
 | --- | --- | --- |
 | Fuera del trabajo | **Entrar** | Inicio de jornada |
 | Trabajando | **Pausa** o **Salir** | Inicio de pausa / fin de jornada |
 | En pausa | **Volver** | Fin de la pausa |
 
-Así es imposible, por ejemplo, salir dos veces seguidas o volver de una pausa que no existe.
+### Sin conexión
 
-Debajo aparecen los fichajes de **hoy** como sellos de colores (verde entrar, ámbar pausa, rojo salir). Si anoche se cerró pasada la medianoche, esa salida sigue perteneciendo a la jornada de ayer.
+Si se cae internet al fichar desde el móvil, el fichaje **se guarda en el móvil** con su hora. Al volver la conexión se envía como una **corrección marcada como "incidencia técnica"**, que el encargado confirma ([proyecto RD art. 4.d](https://ceoecantabria.es/wp-content/uploads/2025/10/4.-Registro-de-jornada-laboral.pdf)).
 
-En una tablet compartida, la sesión **se cierra sola tras 2 minutos sin uso**, para que nadie fiche por otro.
+### Sesión en dispositivos compartidos
 
-### Qué se guarda en cada fichaje
-
-| Dato | Ejemplo | Por qué |
-| --- | --- | --- |
-| Quién | Luis | Proyecto RD art. 3.a |
-| Qué | Entrar | ET 34.9 |
-| Cuándo | 07/11/2026 12:58 | ET 34.9 (hora y minuto) |
-| Modalidad | Presencial | Proyecto RD art. 3.e |
-| Origen | Fichaje propio o corrección | Proyecto RD art. 3.k |
-| Huella (hash) | `a3f9…` | Detecta manipulaciones (proyecto RD art. 2.2.b) |
-
-### Dónde se ficha
-
-La ley exige fichar **en el momento** de empezar y terminar (proyecto RD art. 4.a). No obliga a un aparato concreto. La propuesta para el bar:
-
-- **Tablet fija** en una zona interna del local (no a la vista de los clientes, proyecto RD art. 4.e), con la web abierta. Cada uno elige su nombre y teclea su PIN.
-- **Opcional, más adelante:** fichar desde el móvil escaneando un **código QR** que la tablet cambia cada pocos segundos. Demuestra que la persona está en el bar **sin usar GPS** ([LOPDGDD art. 90](https://www.boe.es/buscar/act.php?id=BOE-A-2018-16673#a90)).
+La sesión **se cierra sola tras 2 minutos sin uso**, para que nadie fiche por otro. En la tablet, si alguien deja el PIN a medias, se cancela a los 30 segundos.
 
 ---
 
 ## Cómo calcula las horas
 
-### La jornada de cada día
+1. Una **jornada** va de **Entrar** a **Salir**; las **pausas** se restan.
+2. Puede haber **varias jornadas en un día** (turno partido).
+3. Una jornada que **cruza la medianoche** cuenta entera para **el día en que empezó**.
+4. Cada semana (lunes a domingo), lo que supera las **horas pactadas** son **horas extra** (jornada completa, [ET 35.5](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a35)) o **complementarias** (tiempo parcial, [ET 12.4.c](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a12)).
 
-1. Una **jornada** va de **Entrar** a **Salir**.
-2. Las **pausas** (de **Pausa** a **Volver**) se restan: no son tiempo de trabajo.
-3. Puede haber **varias jornadas en un día** (turno partido: comida y cena).
-4. Si una jornada **cruza la medianoche** (entrar a las 19:00 y salir a la 01:30), cuenta entera para **el día en que empezó**.
+**Ejemplo, turno partido con cierre tarde:** 12:00–16:00 y 20:00–01:15 con 15 minutos de pausa = **9 h 00 min**, todo en el día en que empezó.
 
-**Ejemplo, turno partido con cierre tarde:**
+> ⚠️ **Simplificación.** El cómputo real depende del convenio colectivo (cómputo anual, distribución irregular). Hay que ajustarlo al convenio de hostelería aplicable.
 
-| Hora | Fichaje |
-| --- | --- |
-| 12:00 | Entrar |
-| 16:00 | Salir |
-| 20:00 | Entrar |
-| 22:30 | Pausa |
-| 22:45 | Volver |
-| 01:15 (día siguiente) | Salir |
+### Avisos al encargado
 
-Total del día: 4 h (comida) + 5 h 15 min − 15 min de pausa = **9 h 00 min**, todo en el día en que empezó.
+La app no bloquea nada, pero avisa ([ET 34.3 y 34.4](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a34)):
 
-### Horas ordinarias, extra y complementarias
-
-Cada trabajador tiene en su ficha el **tipo de jornada** (completa o parcial) y sus **horas semanales pactadas**.
-
-- Se suman las horas de cada **semana** (lunes a domingo).
-- Lo que no supera las horas pactadas son **horas ordinarias**.
-- Lo que las supera:
-  - En **jornada completa** → **horas extra** ([ET 35.5](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a35)).
-  - En **tiempo parcial** → **horas complementarias**, porque no pueden hacer extra ([ET 12.4.c](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a12)).
-
-> ⚠️ **Simplificación de la POC.** En la realidad, el cómputo depende del convenio colectivo (por ejemplo, cómputo anual o distribución irregular). La versión real tendrá que ajustarse a lo que diga el convenio de hostelería aplicable.
-
-### Avisos
-
-La app no bloquea nada, pero avisa al encargado cuando ve algo que puede incumplir el Estatuto ([art. 34.3 y 34.4](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a34)):
-
-- Más de **9 horas** de trabajo en un día.
-- Menos de **12 horas** de descanso entre el final de una jornada y el principio de la siguiente.
+- Más de **9 horas** en un día.
+- Menos de **12 horas** de descanso entre jornadas.
 - Más de **6 horas seguidas** sin pausa.
-- Una jornada **abierta** (alguien entró y no ha salido) de un día anterior: seguramente se olvidó de fichar la salida.
+- Una jornada **sin salida** de un día anterior.
+- **Fichajes en un día de ausencia** (vacaciones, baja…).
+
+### Recordatorios a cada persona
+
+Al entrar, cada uno ve lo que tiene pendiente: correcciones esperando su respuesta, una jornada sin salida, fichajes guardados sin conexión o que todavía no ha creado su PIN.
 
 ---
 
-## Cómo se corrige un error
+## Ausencias
 
-Nada se borra ni se cambia. Una corrección es **un registro nuevo** que dice qué fichaje queda sustituido y por qué ([proyecto RD art. 4.b](https://ceoecantabria.es/wp-content/uploads/2025/10/4.-Registro-de-jornada-laboral.pdf)).
+El encargado registra **vacaciones, bajas, permisos y festivos**. Aparecen en el mes de cada persona y en su resumen. Como todo lo demás, **no se borran**: si hay un error, se anula (queda constancia) y se crea de nuevo. No se anotan datos médicos.
 
-### Tipos de corrección
+---
 
-| Tipo | Cuándo se usa | Ejemplo |
+## Resumen mensual y "He recibido"
+
+- Cada mes se puede **imprimir o guardar en PDF** el resumen de cada persona, para entregarlo con la nómina ([ET 12.4.c](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a12) y [35.5](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a35)).
+- Cuando el mes ha terminado, el trabajador pulsa **"He recibido mi resumen"**. Se guarda una huella del resumen exacto que vio.
+- Si después cambia (por ejemplo, por una corrección), la app avisa: **"El resumen ha cambiado desde que se recibió"**.
+
+---
+
+## Cómo se demuestra que nadie ha manipulado nada
+
+Tres capas, de dentro afuera:
+
+1. **La base de datos no deja** modificar ni borrar fichajes, correcciones, ausencias, recibos ni el registro de accesos.
+2. **Cadena de huellas (SHA-256):** cada registro lleva una huella calculada con su contenido y con la huella del anterior. Si alguien cambiara uno a escondidas, se rompería la cadena. El botón **"Verificar integridad"** la recalcula.
+3. **Sello de tiempo externo (diario):** una autoridad de sellado firma el último eslabón de la cadena cada día. Así se demuestra ante terceros que el historial ya era así ese día, incluso frente al administrador de la base de datos. Ver [archivo.md](archivo.md).
+
+---
+
+## La Inspección de Trabajo
+
+- La cuenta de la Inspección **no tiene acceso por defecto**.
+- Cuando la Inspección lo pide, el encargado pulsa **"Dar acceso 7 días"** en **Exportar**. Puede retirarlo cuando quiera.
+- Mientras tiene acceso, la Inspección puede **consultar a distancia**, exportar y verificar ([proyecto RD art. 6.3](https://ceoecantabria.es/wp-content/uploads/2025/10/4.-Registro-de-jornada-laboral.pdf)).
+
+## Los representantes de la plantilla
+
+Si el bar tiene **comité de empresa** o **delegado de personal**, la ley les da derecho a ver y copiar el registro ([proyecto RD art. 6.2](https://ceoecantabria.es/wp-content/uploads/2025/10/4.-Registro-de-jornada-laboral.pdf)) y a enterarse cuando un trabajador no está de acuerdo con una corrección (art. 4.b).
+
+- El encargado les crea una cuenta con el perfil **Representante de la plantilla**, en **Administración**.
+- Al entrar, lo primero que ven es **Desacuerdos de la plantilla**: las correcciones que un trabajador ha rechazado, primero las que siguen abiertas y después las que el encargado aplicó igualmente.
+- Pueden ver el mes de cualquier persona, exportar a CSV y verificar la integridad. **No pueden** fichar, proponer correcciones ni administrar.
+- **No ven** ausencias (pueden incluir bajas médicas, que son datos de salud), acuses de nómina ni el registro de accesos: solo lo que forma parte del registro de jornada.
+- Si el delegado también trabaja en el bar, tiene **dos perfiles**: el suyo de trabajador, para fichar, y el de representante. Cada uno con su correo (vale `nombre+delegado@gmail.com`).
+
+```mermaid
+flowchart LR
+    A[El encargado propone<br/>cambiar un fichaje] --> B[El trabajador lo rechaza<br/>y explica por qué]
+    B --> C[(Registro de accesos:<br/>desacuerdo comunicado<br/>a los representantes)]
+    B --> D[Los representantes lo ven en<br/>Desacuerdos de la plantilla]
+    D --> E[Pueden hablar con la empresa<br/>antes de que se aplique]
+```
+
+## Registro de accesos
+
+Queda apuntado, sin posibilidad de borrarlo, **quién** inicia sesión, exporta, imprime resúmenes, verifica la integridad, cambia su PIN o da y retira acceso a la Inspección, y **cada desacuerdo comunicado a los representantes**.
+
+## Seguridad de las cuentas
+
+- Los encargados pueden activar la **verificación en dos pasos** (contraseña + código de una app como Google Authenticator) en **Ajustes**. Una vez activada, su cuenta **no ve nada** sin el código.
+- No se puede crear una cuenta por libre: las crea el encargado desde el panel de administración.
+
+---
+
+## Panel de administración
+
+El encargado lo gestiona todo desde la pestaña **Administración**, sin entrar en Supabase:
+
+```mermaid
+flowchart TD
+    A[El encargado añade a la persona<br/>nombre, perfil, contrato y horas] --> B[Pulsa Crear cuenta<br/>y escribe su correo]
+    B --> C[La app genera un enlace de alta<br/>de un solo uso, también como QR]
+    C --> D[Se lo envía por WhatsApp<br/>o se lo enseña para escanearlo]
+    D --> E[La persona lo abre<br/>y crea SU contraseña]
+    E --> F[En Ajustes crea su PIN<br/>para la tablet del bar]
+```
+
+| Qué | Para qué |
+| --- | --- |
+| **Datos del bar** | Nombre y **presencia obligatoria** (solo se ficha en la tablet o con su QR) |
+| **Añadir / Editar** | Nombre, perfil (trabajador, encargado, representante, Inspección o tablet), contrato y horas semanales |
+| **Crear cuenta** | Genera el enlace de alta. El encargado **nunca conoce** la contraseña |
+| **Enlace para nueva contraseña** | Si alguien la olvida |
+| **Borrar PIN / Desbloquear PIN** | Si alguien olvida su PIN o lo bloquea por equivocarse 5 veces |
+| **Dar de baja / Reactivar** | Quien deja el bar no puede entrar ni fichar, pero sus registros se conservan 4 años |
+
+Las cuentas las crea una **función en el servidor de Supabase**: es el único sitio donde existe la clave maestra, que nunca llega al navegador. Cada acción queda en el **registro de accesos**, con el antes y el después.
+
+En la **demo** no hay correos: al crear una cuenta, la app enseña un PIN temporal que la persona cambia en **Ajustes**.
+
+---
+
+## Cómo sacar los datos
+
+| Qué | Formato | Quién |
 | --- | --- | --- |
-| **Cambiar la hora** | Se fichó tarde o temprano | "Salí a las 00:45, no a la 01:30" |
-| **Añadir un fichaje** | Se olvidó fichar, o falló el sistema (incidencia) | "Olvidé fichar la salida a las 23:30" |
-| **Anular un fichaje** | Se fichó dos veces por error | "Pulsé Entrar dos veces" |
+| Resumen mensual de una persona | Página imprimible o PDF | Trabajador, encargado, Inspección |
+| Todos los fichajes de un mes | CSV (se abre en Excel) | Encargado, representantes, Inspección |
+| Correcciones de un mes | CSV | Encargado, representantes, Inspección |
 
-### El flujo
-
-```
-  Alguien PROPONE la corrección (con motivo)
-                 │
-                 ▼
-     La otra parte RESPONDE
-        │                 │
-     ACEPTA            RECHAZA (escribe su discrepancia)
-        │                 │
-        ▼                 ▼
-    Se aplica      ¿La propuso el encargado?
-                     │              │
-                    SÍ              NO
-                     │              │
-                     ▼              ▼
-     El encargado puede      No se aplica
-     aplicarla igualmente:
-     queda la corrección
-     Y la discrepancia
-     del trabajador al lado
-```
-
-- Si el **trabajador** propone y el **encargado** acepta → se aplica.
-- Si el **encargado** propone y el **trabajador** acepta → se aplica.
-- Si el **encargado** propone y el **trabajador** rechaza → el encargado puede **aplicarla igualmente**, pero la **discrepancia del trabajador queda visible** para siempre, también para la Inspección. Es exactamente lo que dice el proyecto de real decreto.
-- Si el **trabajador** propone y el **encargado** rechaza → no se aplica, y queda el motivo del rechazo.
-
-En todos los casos se guarda: quién propuso, cuándo, el motivo, quién respondió, cuándo y qué dijo. El fichaje original sigue ahí, marcado como "corregido".
+Los CSV incluyen la huella de cada registro.
 
 ---
 
-## Cómo se demuestra que no se ha manipulado
+## Cómo probar la demo
 
-Cada fichaje y cada paso de una corrección se guardan con una **huella digital (hash SHA-256)** calculada a partir de su contenido **y de la huella del registro anterior**. Es una cadena:
-
-```
- Fichaje 1 ──► huella A
- Fichaje 2 + huella A ──► huella B
- Fichaje 3 + huella B ──► huella C
-```
-
-Si alguien cambiara el fichaje 2 a escondidas, su huella ya no coincidiría y **se rompería toda la cadena** desde ese punto. El perfil Inspección tiene un botón **"Verificar integridad"** que recalcula todas las huellas y dice si la cadena está intacta.
-
-> En la POC el registro está en el navegador y se podría manipular con las herramientas del desarrollador; precisamente por eso la verificación lo detectaría. En la versión real, además, la base de datos **no permite** modificar ni borrar.
-
----
-
-## Cómo se sacan los datos
-
-| Qué | Formato | Quién | Para qué |
-| --- | --- | --- | --- |
-| **Resumen mensual** de un trabajador | Página imprimible (o "Guardar como PDF") | Trabajador, encargado, Inspección | Entregar con la nómina ([ET 12.4.c](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a12), [35.5](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a35)) |
-| **Todos los fichajes** de un mes | CSV (se abre en Excel) | Encargado, Inspección | Revisión, Inspección ([proyecto RD art. 6.4](https://ceoecantabria.es/wp-content/uploads/2025/10/4.-Registro-de-jornada-laboral.pdf)) |
-| **Correcciones** de un mes | CSV | Encargado, Inspección | Ver todos los cambios y discrepancias |
-
-El CSV incluye la huella de cada registro, para poder comprobar después que el fichero coincide con la base de datos.
-
----
-
-## Cómo probar la POC
-
-Al abrir la web por primera vez se cargan **datos ficticios** de un bar de prueba con casos difíciles a propósito:
+Abre la web con `?demo=1` al final de la dirección. Se cargan datos ficticios con casos difíciles a propósito:
 
 | Nombre | Perfil | Jornada | PIN | Qué tiene para probar |
 | --- | --- | --- | --- | --- |
-| **Ana** | Encargada | Completa, 40 h | `1111` | Una corrección de Luis pendiente de revisar y un día largo sin pausa |
-| **Luis** | Trabajador | Completa, 40 h | `2222` | Turnos partidos, cierres pasada la medianoche, horas extra |
-| **Marta** | Trabajadora | Parcial, 20 h | `3333` | Horas complementarias y una corrección del encargado pendiente de responder |
-| **Inspección** | Inspección | — | `9999` | Solo lectura, exportar y verificar integridad |
+| **Ana** | Encargada | Completa, 40 h | `1111` | Una corrección de Luis pendiente y un día largo sin pausa |
+| **Luis** | Trabajador | Completa, 40 h | `2222` | Turnos partidos, cierres pasada la medianoche, horas extra y vacaciones próximas |
+| **Marta** | Trabajadora | Parcial, 20 h | `3333` | Horas complementarias, un día de baja y una corrección del encargado pendiente de responder |
+| **Comité de empresa** | Representante | — | `8888` | Ve los desacuerdos de la plantilla |
+| **Inspección** | Inspección | — | `9999` | Acceso concedido 7 días |
+| **Tablet del bar** | Tablet | — | `0000` | Pantalla de fichar con PIN y código QR |
 
 ### Pruebas sugeridas
 
-1. Entra como **Luis** y ficha **Entrar**, **Pausa**, **Volver**, **Salir**. Mira cómo cambia el botón.
-2. Entra como **Marta**: tiene una corrección del encargado pendiente. Recházala escribiendo una discrepancia.
-3. Entra como **Ana**: verás el rechazo de Marta. Aplícala igualmente y comprueba que la discrepancia sigue visible.
-4. Como **Ana**, revisa los **avisos** (descansos de menos de 12 horas, jornadas largas).
-5. Entra como **Inspección**: exporta el mes en CSV, abre el resumen mensual de Luis e imprímelo a PDF, y pulsa **Verificar integridad**.
-6. Para empezar de cero: botón **Reiniciar demo** abajo del todo.
-
----
-
-## Qué no hace todavía (fase 2, con Supabase)
-
-- Hora del **servidor** en lugar de la del dispositivo.
-- Base de datos que **impide** modificar y borrar (no solo lo detecta).
-- Usuarios reales con contraseña o enlace por correo.
-- Copias de seguridad diarias y **archivo mensual inmutable de 4 años** en Cloud Storage.
-- Código QR rotativo para fichar desde el móvil.
-- Ajuste del cómputo de horas al **convenio colectivo** real.
-- Perfil de **representantes de los trabajadores** (solo si el bar los tiene).
+1. Entra como **Luis** y ficha **Entrar**, **Pausa**, **Volver** y **Salir**.
+2. En **Ajustes**, cámbiale el PIN. En **Mi mes**, ve al mes anterior y pulsa **He recibido mi resumen**.
+3. Entra como **Marta** y **rechaza** la corrección del encargado escribiendo tu desacuerdo.
+4. Entra como **Comité de empresa**: el desacuerdo de Marta aparece arriba del todo.
+5. Entra como **Ana**: aplícala igualmente y comprueba que el desacuerdo sigue visible. Revisa **Avisos** y registra una **ausencia**.
+6. En **Exportar**, **retira el acceso** a la Inspección e intenta entrar como Inspección: no podrá. Dale acceso otra vez.
+7. En **Administración**, añade a una persona, pulsa **Crear cuenta** y entra con el PIN temporal que te enseña. Después, dala de baja.
+8. Entra como **Tablet del bar**: toca a Marta, escribe `3333` y ficha. Prueba también un PIN equivocado.
+9. Entra como **Inspección**: exporta el mes en CSV y pulsa **Verificar integridad**.
+10. Para empezar de cero: **Reiniciar demo**, abajo del todo.
