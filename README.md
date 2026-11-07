@@ -1,6 +1,8 @@
 <div align="center">
 
-# ⏱ jornada
+<img src="docs/img/logo.svg" alt="" width="96">
+
+# jornada
 
 **Registro de jornada para pequeños negocios en España, hecho para un bar.**
 *En inglés, la app se llama **punchclock**.*
@@ -59,6 +61,7 @@ Los errores se arreglan con **correcciones**, nunca editando: una parte propone 
 | 🕵️ **Inspección bajo demanda** | Cuenta de solo lectura que solo funciona mientras el encargado le da acceso, con fecha de caducidad. Cada acceso queda registrado. |
 | 📴 **Funciona sin conexión** | Los fichajes hechos sin internet se guardan y se envían después como incidencia técnica. |
 | 🌍 **Castellano e inglés** | Se cambia cuando quieras; las fechas siguen el idioma. |
+| 🌗 **Día y noche** | Colores tranquilos de día y oscuros para el turno de cierre. Cada persona elige; si no, sigue el ajuste del móvil. |
 
 <table>
   <tr>

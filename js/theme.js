@@ -25,7 +25,7 @@ export function applyTheme() {
   if (choice) document.documentElement.dataset.theme = choice;
   else delete document.documentElement.dataset.theme;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = currentTheme() === 'night' ? '#0f1226' : '#eceefe';
+  if (meta) meta.content = currentTheme() === 'night' ? '#121a2a' : '#ffffff';
 }
 
 export function toggleTheme() {

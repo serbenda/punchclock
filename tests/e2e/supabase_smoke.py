@@ -132,7 +132,7 @@ async def steps(browser, manager):
 
     luis = await accept_invite(browser, link)
     await luis.get_by_role("button", name="Entrar", exact=True).click()
-    await expect(luis.locator(".content")).to_contain_text("Trabajando desde las")
+    await expect(luis.locator(".status-working .status-label")).to_contain_text("Trabajando")
     row = sql("select via || ' ' || (abs(extract(epoch from now() - at)) < 120)::text from public.punches")
     assert row == "app true", row
     print("ok - the new worker sets their password and clocks in; the server sets the time")

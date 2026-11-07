@@ -2,28 +2,35 @@
    One typeface (Archivo) used across its width axis: condensed and heavy for
    the stamped clock and times, normal width for the interface.
    Colour carries meaning, as on a traffic light: green = clock in,
-   amber = pause, red = clock out. Indigo is the brand (header, main buttons). */
+   amber = pause, red = clock out. Cobalt is the brand (logo, main buttons,
+   active tab) and never means a state. Two themes, day and night. */
 
 :root {
-  --ink: #23263f;
-  --paper: #f6f7fb;
+  /* Day ("la sala"): calm, cool light, cobalt like Spanish tiles. */
+  --ink: #1c2230;
+  --paper: #f2f4f7;
   --surface: #ffffff;
-  --rule: #e1e3ef;
-  --muted: #5f6480;
-  --brand: #5b5bd6;
-  --brand-strong: #4338ca;
-  --brand-soft: #eceefe;
-  --in: #1f8a4c;
-  --out: #d14343;
-  --pause: #b45309;
-  --brass: #b45309;
-  --focus: #4f46e5;
+  --rule: #dde2ea;
+  --muted: #5b6474;
+  --brand: #2b59c3;
+  --brand-strong: #1f449c;
+  --brand-soft: #e8eefb;
+  --in: #1d7f46;
+  --in-soft: #e3f4ea;
+  --out: #c93a3a;
+  --pause: #a85a07;
+  --pause-soft: #fbeedb;
+  --brass: #a85a07;
+  --focus: #2b59c3;
   --on-color: #ffffff;
-  --header-bg: #eceefe;
-  --header-fg: #23263f;
-  --header-muted: #5f6480;
-  --banner-bg: #fde68a;
-  --banner-fg: #23263f;
+  --header-bg: #ffffff;
+  --header-fg: #1c2230;
+  --header-muted: #5b6474;
+  --banner-bg: #fdeab3;
+  --banner-fg: #1c2230;
+  --shadow: 0 1px 2px rgba(28, 34, 48, 0.06), 0 4px 14px rgba(28, 34, 48, 0.06);
+  --avatar-l: 92%;
+  --avatar-text-l: 30%;
   --radius-control: 12px;
   --space: 1rem;
   color-scheme: light;
@@ -32,48 +39,60 @@
 /* Night: follows the device unless the person picked day or night (js/theme.js). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="day"]) {
-    --ink: #e7e8f4;
-    --paper: #0f1226;
-    --surface: #191c36;
-    --rule: #2c3056;
-    --muted: #a1a6c8;
-    --brand: #7c75ff;
-    --brand-strong: #b3afff;
-    --brand-soft: #22254a;
-    --in: #22c55e;
-    --out: #f87171;
-    --pause: #fbbf24;
-    --brass: #fbbf24;
-    --focus: #b3afff;
-    --on-color: #0d0f1f;
-    --header-bg: #191c36;
-    --header-fg: #e7e8f4;
-    --header-muted: #a1a6c8;
-    --banner-bg: #3b3415;
-    --banner-fg: #fde68a;
+    /* Night ("la barra"): deep navy for the closing shift, colours that glow without glare. */
+    --ink: #e9edf5;
+    --paper: #0e1420;
+    --surface: #172033;
+    --rule: #2a354d;
+    --muted: #9ba7bf;
+    --brand: #7d9cff;
+    --brand-strong: #a9bdff;
+    --brand-soft: #1c2742;
+    --in: #3ccf7f;
+    --in-soft: #11291f;
+    --out: #ff7b7b;
+    --pause: #f6b93b;
+    --pause-soft: #2d2412;
+    --brass: #f6b93b;
+    --focus: #a9bdff;
+    --on-color: #0b111c;
+    --header-bg: #121a2a;
+    --header-fg: #e9edf5;
+    --header-muted: #9ba7bf;
+    --banner-bg: #3a3014;
+    --banner-fg: #fde3a1;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --avatar-l: 26%;
+    --avatar-text-l: 86%;
     color-scheme: dark;
   }
 }
 :root[data-theme="night"] {
-  --ink: #e7e8f4;
-  --paper: #0f1226;
-  --surface: #191c36;
-  --rule: #2c3056;
-  --muted: #a1a6c8;
-  --brand: #7c75ff;
-  --brand-strong: #b3afff;
-  --brand-soft: #22254a;
-  --in: #22c55e;
-  --out: #f87171;
-  --pause: #fbbf24;
-  --brass: #fbbf24;
-  --focus: #b3afff;
-  --on-color: #0d0f1f;
-  --header-bg: #191c36;
-  --header-fg: #e7e8f4;
-  --header-muted: #a1a6c8;
-  --banner-bg: #3b3415;
-  --banner-fg: #fde68a;
+  /* Night ("la barra"): deep navy for the closing shift, colours that glow without glare. */
+  --ink: #e9edf5;
+  --paper: #0e1420;
+  --surface: #172033;
+  --rule: #2a354d;
+  --muted: #9ba7bf;
+  --brand: #7d9cff;
+  --brand-strong: #a9bdff;
+  --brand-soft: #1c2742;
+  --in: #3ccf7f;
+  --in-soft: #11291f;
+  --out: #ff7b7b;
+  --pause: #f6b93b;
+  --pause-soft: #2d2412;
+  --brass: #f6b93b;
+  --focus: #a9bdff;
+  --on-color: #0b111c;
+  --header-bg: #121a2a;
+  --header-fg: #e9edf5;
+  --header-muted: #9ba7bf;
+  --banner-bg: #3a3014;
+  --banner-fg: #fde3a1;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --avatar-l: 26%;
+  --avatar-text-l: 86%;
   color-scheme: dark;
 }
 
@@ -120,33 +139,46 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .topbar {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 1rem;
-  padding: 0.75rem var(--space);
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.7rem var(--space);
   background: var(--header-bg);
   color: var(--header-fg);
   border-bottom: 1px solid var(--rule);
 }
+.topbar-main { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+.topbar-user { display: flex; align-items: center; gap: 0.6rem; }
+.topbar-user .avatar { width: 2rem; height: 2rem; margin: 0; font-size: 0.8rem; }
+.topbar-user .link { margin-left: auto; color: var(--header-muted); }
+.who { font-weight: 700; }
+.who-role { font-weight: 500; color: var(--header-muted); margin-left: 0.25rem; }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex: none;
+  color: var(--brand-strong);
   font-stretch: 75%;
   font-weight: 800;
-  font-size: 1.5rem;
+  font-size: 1.55rem;
   letter-spacing: -0.01em;
 }
-
-.brand { display: inline-flex; align-items: center; gap: 0.5rem; align-self: center; }
-.brand .logo { width: 2rem; height: 2rem; flex: none; }
-.topbar .company { color: var(--header-muted); }
-.topbar .link { color: var(--header-fg); }
-.brand { color: var(--brand-strong); }
-.settings-bar { display: inline-flex; gap: 0.5rem; align-items: center; margin-left: auto; align-self: center; }
-.topbar .who ~ .settings-bar { margin-left: 0; }
+.brand .logo { width: 1.9rem; height: 1.9rem; flex: none; }
+.topbar .company { color: var(--header-muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.settings-bar { display: inline-flex; gap: 0.4rem; align-items: center; margin-left: auto; flex: none; }
 .topbar .settings-bar .lang { margin: 0; }
+
+@media (min-width: 46rem) {
+  .topbar { flex-direction: row; align-items: center; gap: 1.25rem; }
+  .topbar-main { flex: 1; }
+  .topbar-user { display: flex; order: 2; }
+  .topbar-user .link { margin-left: 0.5rem; }
+}
+
 .theme-toggle {
   min-height: 2.25rem;
-  padding: 0.2rem 0.8rem;
+  padding: 0.2rem 0.7rem;
   border: 1px solid var(--rule);
   border-radius: 999px;
   background: var(--surface);
@@ -156,8 +188,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
   cursor: pointer;
 }
 .theme-toggle:hover { border-color: var(--brand); }
-.company { color: var(--muted); }
-.who { margin-left: auto; font-weight: 600; }
+.theme-toggle { display: inline-flex; align-items: center; gap: 0.35rem; }
+@media (max-width: 30rem) {
+  .theme-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .theme-toggle { padding: 0.2rem 0.55rem; }
+}
 
 .content, .login {
   width: 100%;
@@ -326,9 +361,22 @@ input, select, textarea {
   border-left: 6px solid var(--brand);
   border-radius: var(--radius-control);
   background: var(--surface);
-  box-shadow: 0 1px 3px rgba(27, 31, 59, 0.08);
 }
 .person:hover { border-color: var(--brand); }
+.person { box-shadow: var(--shadow); border-left-width: 2px; border-left-color: var(--rule); }
+
+.avatar {
+  width: 2.75rem;
+  height: 2.75rem;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background: hsl(var(--hue) 70% var(--avatar-l));
+  color: hsl(var(--hue) 60% var(--avatar-text-l));
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
+}
 .person-name { font-stretch: 80%; font-weight: 800; font-size: 1.6rem; line-height: 1.1; }
 .person-role { color: var(--muted); }
 .person-pin { margin-top: auto; font-size: 0.85rem; color: var(--brass); font-weight: 600; }
@@ -518,8 +566,6 @@ tfoot th, tfoot td { font-weight: 800; border-top: 2px solid var(--ink); border-
   color: var(--muted);
 }
 .lang button.active { background: var(--brand); color: #ffffff; }
-.topbar .lang { margin-left: auto; align-self: center; }
-.topbar .who ~ .lang { margin-left: 0; }
 
 /* ---------------------------------------------------------------- reminders */
 
@@ -677,3 +723,96 @@ tr.is-absence th { color: var(--muted); }
   .staff-admin > li { grid-template-columns: 1fr; }
   .chips { justify-content: flex-start; }
 }
+
+/* ---------------------------------------------------------------- punch screen: state first */
+
+.now-line { margin: 0.25rem 0 1rem; color: var(--muted); font-stretch: 87%; }
+.now-time { font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; font-size: 1.15rem; margin-right: 0.25rem; }
+
+.status-card {
+  padding: 1.25rem 1.25rem 1.4rem;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow);
+}
+.status-working .status-card { background: var(--in-soft); border-color: color-mix(in srgb, var(--in) 35%, transparent); }
+.status-break .status-card { background: var(--pause-soft); border-color: color-mix(in srgb, var(--pause) 35%, transparent); }
+
+.status-label {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-stretch: 75%;
+  font-weight: 800;
+  font-size: clamp(2rem, 9vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+.status-dot { width: 0.85rem; height: 0.85rem; border-radius: 50%; background: var(--muted); flex: none; }
+.status-out .status-label { color: var(--ink); }
+.status-working .status-dot { background: var(--in); box-shadow: 0 0 0 6px color-mix(in srgb, var(--in) 22%, transparent); }
+.status-break .status-dot { background: var(--pause); box-shadow: 0 0 0 6px color-mix(in srgb, var(--pause) 22%, transparent); }
+.status-working .status-label { color: var(--in); }
+.status-break .status-label { color: var(--pause); }
+.status-meta { margin: 0.5rem 0 1.25rem; color: var(--muted); font-size: 1.05rem; }
+
+.status-card .punch-actions { justify-content: stretch; }
+.status-card .punch-button { max-width: none; min-height: 4.75rem; border-radius: 16px; font-size: 2rem; }
+/* While working, Salir is the main action and Pausa the quieter one. */
+.status-card .punch-break_start { order: 2; min-height: 3.75rem; font-size: 1.6rem; background: transparent; color: var(--pause); border: 2px solid var(--pause); }
+@media (prefers-reduced-motion: no-preference) {
+  .status-working .status-dot { animation: pulse 2.4s ease-in-out infinite; }
+}
+@keyframes pulse { 50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--in) 8%, transparent); } }
+
+/* Today as a bar ticket: the one piece of the bar's own vernacular. */
+.today { margin-top: 1.75rem; }
+.ticket {
+  position: relative;
+  max-width: 26rem;
+  padding: 1rem 1.25rem 1.5rem;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  border-radius: 6px 6px 0 0;
+  --tooth: 10px;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--tooth)) 100%;
+          mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--tooth)) 100%;
+  padding-bottom: calc(1.25rem + var(--tooth));
+}
+.ticket-title { margin: 0 0 0.75rem; display: flex; justify-content: space-between; align-items: baseline; font-size: 1.15rem; }
+.ticket-title span { color: var(--muted); font-weight: 600; font-size: 0.95rem; }
+.ticket .card-stamps { flex-direction: column; flex-wrap: nowrap; gap: 0; margin: 0; }
+.ticket .card-stamp {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 0.9rem;
+  padding: 0.45rem 0;
+  border-left: none;
+  border-bottom: 1px dashed var(--rule);
+  background: none;
+}
+.ticket .card-stamp::before { content: ''; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--muted); align-self: center; flex: none; }
+.ticket .stamp-clock_in::before { background: var(--in); }
+.ticket .stamp-clock_out::before { background: var(--out); }
+.ticket .stamp-break_start::before, .ticket .stamp-break_end::before { background: var(--pause); }
+.ticket .card-time { font-size: 1.35rem; }
+.ticket .card-type { font-size: 1rem; color: var(--ink); }
+.ticket-total { display: flex; justify-content: space-between; margin: 0.75rem 0 0; font-size: 1.05rem; }
+.ticket-total strong { font-stretch: 75%; font-size: 1.35rem; }
+.ticket-empty { margin: 0; }
+
+/* Name cards: initials beside the name, so a column of people reads like a list. */
+.person {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto auto;
+  column-gap: 0.85rem;
+  align-items: center;
+  align-content: center;
+  min-height: 5.25rem;
+}
+.person .avatar { grid-row: 1 / span 3; }
+.person-name, .person-role, .person-pin { grid-column: 2; }
+.people { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }
