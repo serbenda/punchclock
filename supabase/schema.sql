@@ -1,7 +1,7 @@
 -- punchclock · phase 2 schema for Supabase (Postgres 15+)
 --
--- NOT USED BY THE DEMO YET. This is the database the demo's DemoStore will be
--- replaced with. It enforces in the database what the demo only detects:
+-- Applied to the test project in Frankfurt (eu-central-1) on 2026-11-07.
+-- This is the database the demo's DemoStore is replaced with. It enforces in the database what the demo only detects:
 --
 --   * Server time: `at` and `recorded_at` are set by the database (`now()`),
 --     never by the device. Corrections are the only way to state another time.
@@ -71,6 +71,32 @@ create table public.correction_actions (
 
 create index on public.punches (worker_id, at);
 create index on public.correction_actions (correction_id, seq);
+
+-- ---------------------------------------------------------------- hash helpers
+
+-- Timestamps are hashed in a fixed UTC format so the hash never depends on the
+-- session's time zone or date style.
+create or replace function public.ts_text(t timestamptz)
+returns text language sql immutable
+as $$ select to_char(t at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') $$;
+
+create or replace function public.punch_hash(p public.punches)
+returns text language sql stable set search_path = public, extensions
+as $$
+  select encode(extensions.digest(concat_ws('|',
+    p.seq, p.company_id, p.id, p.worker_id, p.type, public.ts_text(p.at), public.ts_text(p.recorded_at),
+    p.mode, p.prev_hash
+  ), 'sha256'), 'hex')
+$$;
+
+create or replace function public.correction_hash(c public.correction_actions)
+returns text language sql stable set search_path = public, extensions
+as $$
+  select encode(extensions.digest(concat_ws('|',
+    c.seq, c.company_id, c.id, c.correction_id, c.action, c.kind, c.worker_id, c.target_punch_id,
+    c.punch_type, public.ts_text(c.at), c.by_worker, c.note, public.ts_text(c.recorded_at), c.prev_hash
+  ), 'sha256'), 'hex')
+$$;
 
 -- ---------------------------------------------------------------- helpers
 
@@ -145,9 +171,7 @@ begin
   new.recorded_at := now();
   new.seq         := coalesce(last_row.seq, 0) + 1;
   new.prev_hash   := coalesce(last_row.hash, repeat('0', 64));
-  new.hash := encode(extensions.digest(concat_ws('|',
-    new.seq, new.company_id, new.id, new.worker_id, new.type, new.at, new.recorded_at, new.mode, new.prev_hash
-  ), 'sha256'), 'hex');
+  new.hash := public.punch_hash(new);
   return new;
 end;
 $$;
@@ -253,10 +277,7 @@ begin
   new.recorded_at := now();
   new.seq         := coalesce(last_row.seq, 0) + 1;
   new.prev_hash   := coalesce(last_row.hash, repeat('0', 64));
-  new.hash := encode(extensions.digest(concat_ws('|',
-    new.seq, new.company_id, new.id, new.correction_id, new.action, new.kind, new.worker_id,
-    new.target_punch_id, new.punch_type, new.at, new.by_worker, new.note, new.recorded_at, new.prev_hash
-  ), 'sha256'), 'hex');
+  new.hash := public.correction_hash(new);
   return new;
 end;
 $$;
@@ -301,6 +322,70 @@ create policy "write correction steps" on public.correction_actions
 
 -- Defined after the grants block above, so granted here.
 grant execute on function public.correction_status(uuid) to authenticated;
+
+-- ---------------------------------------------------------------- integrity check
+
+-- Recomputes both hash chains of the caller's company (managers and inspectors only).
+create or replace function public.verify_chains()
+returns table (ledger text, ok boolean, checked bigint, broken_at bigint)
+language plpgsql stable security definer set search_path = public, extensions
+as $$
+declare
+  me       public.workers := public.current_worker();
+  prev     text;
+  expected bigint;
+  p        public.punches;
+  c        public.correction_actions;
+begin
+  if me.id is null or me.role not in ('manager', 'inspector') then
+    raise exception 'not allowed';
+  end if;
+
+  ledger := 'punches'; ok := true; checked := 0; broken_at := null;
+  prev := repeat('0', 64); expected := 1;
+  for p in select * from public.punches where company_id = me.company_id order by seq loop
+    checked := checked + 1;
+    if ok and (p.seq <> expected or p.prev_hash <> prev or p.hash <> public.punch_hash(p)) then
+      ok := false; broken_at := p.seq;
+    end if;
+    prev := p.hash; expected := p.seq + 1;
+  end loop;
+  return next;
+
+  ledger := 'corrections'; ok := true; checked := 0; broken_at := null;
+  prev := repeat('0', 64); expected := 1;
+  for c in select * from public.correction_actions where company_id = me.company_id order by seq loop
+    checked := checked + 1;
+    if ok and (c.seq <> expected or c.prev_hash <> prev or c.hash <> public.correction_hash(c)) then
+      ok := false; broken_at := c.seq;
+    end if;
+    prev := c.hash; expected := c.seq + 1;
+  end loop;
+  return next;
+end;
+$$;
+
+grant execute on function public.verify_chains() to authenticated;
+
+-- ---------------------------------------------------------------- hardening
+
+-- Fixed search_path on every function.
+alter function public.ts_text(timestamptz) set search_path = public;
+alter function public.forbid_change() set search_path = public;
+alter function public.correction_status(uuid) set search_path = public;
+
+-- Nothing is callable by default. Trigger functions run as triggers regardless
+-- of EXECUTE, and helpers run inside SECURITY DEFINER functions as the owner.
+revoke execute on all functions in schema public from public, anon, authenticated;
+
+-- Signed-in users need only these two: current_worker() is used by the RLS
+-- policies, and verify_chains() is the integrity check (managers and
+-- inspectors only, enforced inside the function).
+grant execute on function public.current_worker() to authenticated;
+grant execute on function public.verify_chains() to authenticated;
+
+-- Functions created later are not callable unless granted explicitly.
+alter default privileges in schema public revoke execute on functions from public, anon, authenticated;
 
 -- ---------------------------------------------------------------- retention (4 years)
 
