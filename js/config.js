@@ -9,4 +9,7 @@
 export const SUPABASE = Object.freeze({
   url: 'https://eotesipmlapjsramvxyw.supabase.co',
   publishableKey: 'sb_publishable_4m45GqDxamz7syZiwBAZOw_aEO7e8tH',
+  // Cloudflare Turnstile site key (public) for the company sign-up form.
+  // Set it together with the secret key in Supabase: Authentication → Attack Protection.
+  captchaSiteKey: null,
 });

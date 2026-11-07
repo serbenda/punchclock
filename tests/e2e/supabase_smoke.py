@@ -4,25 +4,28 @@ The same web app, in Supabase mode: real sign-in, the Edge Function that
 creates accounts, Row Level Security, server time and the integrity check.
 
 Expects the stack from `supabase start` and these variables (from
-`supabase status -o env`): API_URL, SERVICE_ROLE_KEY, DB_URL, and BASE_URL
+`supabase status -o env`): API_URL, DB_URL, and BASE_URL
 for the web. js/config.js must point to API_URL (the CI job rewrites it).
 Only fictional data.
 """
 
 import asyncio
-import json
 import os
 import re
 import subprocess
-import urllib.request
 
 from playwright.async_api import async_playwright, expect
 
 BASE_URL = os.environ.get("BASE_URL", "http://localhost:8000").rstrip("/") + "/"
 API_URL = os.environ["API_URL"].rstrip("/")
-SERVICE_ROLE_KEY = os.environ["SERVICE_ROLE_KEY"]
 DB_URL = os.environ["DB_URL"]
 PASSWORD = "prueba-segura-2026"
+SHOTS = os.environ.get("SHOTS_DIR")
+
+
+async def shot(page, name):
+    if SHOTS:
+        await page.screenshot(path=f"{SHOTS}/{name}.png", full_page=True)
 
 
 def sql(query):
@@ -31,26 +34,9 @@ def sql(query):
     return out.stdout.strip()
 
 
-def create_auth_user(email):
-    request = urllib.request.Request(
-        f"{API_URL}/auth/v1/admin/users",
-        data=json.dumps({"email": email, "password": PASSWORD, "email_confirm": True}).encode(),
-        headers={"apikey": SERVICE_ROLE_KEY, "Authorization": f"Bearer {SERVICE_ROLE_KEY}",
-                 "Content-Type": "application/json"},
-        method="POST",
-    )
-    with urllib.request.urlopen(request) as response:
-        return json.load(response)["id"]
-
-
 def seed():
-    """The one manual step of the real set-up: the first manager."""
-    user_id = create_auth_user("ana@example.com")
-    sql(f"""
-        with company as (insert into public.companies (name) values ('Bar de CI') returning id)
-        insert into public.workers (company_id, auth_user_id, name, role, schedule, weekly_hours)
-        select company.id, '{user_id}', 'Ana', 'manager', 'full', 40 from company;
-    """)
+    """The operator hands out an invitation code; everything else happens in the app."""
+    sql("insert into public.signup_codes (code, note) values ('CI-PRUEBA-01', 'CI')")
 
 
 async def tab(page, name):
@@ -93,6 +79,7 @@ async def accept_invite(browser, link):
     page = await new_page(browser)
     await page.goto(link)
     await page.locator('form[data-form="set-password"] input[name="password"]').fill(PASSWORD)
+    await shot(page, "s4-set-password")
     await page.locator('form[data-form="set-password"] input[name="password2"]').fill(PASSWORD)
     await page.get_by_role("button", name="Guardar contraseña y entrar").click()
     return page
@@ -120,11 +107,37 @@ async def steps(browser, manager):
     await manager.goto(BASE_URL)
     await expect(manager.locator('form[data-form="login"]')).to_be_visible()
     await expect(manager.locator(".demo-banner")).to_have_count(0)
+
+    # A bar signs itself up with an invitation code.
+    await manager.get_by_role("button", name="Crear mi empresa").click()
+    form = manager.locator('form[data-form="signup"]')
+    await form.locator('input[name="company"]').fill("Bar de CI")
+    await form.locator('input[name="owner"]').fill("Ana")
+    await form.locator('input[name="email"]').fill("ana@example.com")
+    await form.locator('input[name="password"]').fill(PASSWORD)
+    await form.locator('input[name="code"]').fill("ci-prueba-99")
+    await shot(manager, "s1-signup")
+    await form.locator('button[type="submit"]').click()
+    create = manager.locator('form[data-form="create-company"]')
+    await expect(create.locator('input[name="company"]')).to_have_value("Bar de CI")
+    await shot(manager, "s2-create-company")
+    await create.locator('button[type="submit"]').click()
+    await expect(manager.locator('[role="alert"]')).to_contain_text("código de invitación no es válido")
+    await create.locator('input[name="code"]').fill("ci-prueba-01")
+    await create.locator('button[type="submit"]').click()
+    await expect(manager.locator(".flash.ok")).to_contain_text("Empresa creada")
+    await expect(manager.locator(".getting-started")).to_be_visible()
+    await shot(manager, "s3-first-steps")
+    assert sql("select count(*) from public.companies where name = 'Bar de CI'") == "1"
+    assert sql("select used from public.signup_codes where code = 'CI-PRUEBA-01'") == "1"
+    print("ok - a bar signs itself up with an invitation code and its owner becomes the manager")
+
+    await manager.get_by_role("button", name="Cerrar sesión").click()
     await manager.locator('form[data-form="login"] input[name="email"]').fill("ana@example.com")
     await manager.locator('form[data-form="login"] input[name="password"]').fill(PASSWORD)
     await manager.locator('form[data-form="login"] button[type="submit"]').click()
     await expect(manager.locator('nav.tabs [data-action="tab"]', has_text="Administración")).to_be_visible()
-    print("ok - the manager signs in with email and password")
+    print("ok - the manager signs in again with email and password")
 
     link = await invite(manager, "Luis", "worker", "luis@example.com")
     assert sql("select auth_user_id is not null from public.workers where name = 'Luis'") == "t"
@@ -160,7 +173,7 @@ async def steps(browser, manager):
     print("ok - the representative signs in, sees the record and verifies it")
 
     logged = sql("select string_agg(distinct action, ',' order by action) from public.access_log")
-    for action in ("account_invited", "login", "verify", "worker_created"):
+    for action in ("account_invited", "company_created", "login", "verify", "worker_created"):
         assert action in logged, logged
     print("ok - account creation, sign-ins and the check are in the access log")
 

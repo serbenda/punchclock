@@ -22,6 +22,10 @@ export class OfflineError extends Error {
 }
 
 export class DemoStore {
+  // The demo has its own people; companies sign up only in the real version.
+  signupMode = 'closed';
+  pendingCompany = null;
+
   constructor(storage = globalThis.localStorage) {
     this.mode = 'demo';
     this.storage = storage;

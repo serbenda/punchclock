@@ -5,6 +5,9 @@ Los cambios importantes del proyecto. El formato sigue [Keep a Changelog](https:
 ## [Sin publicar]
 
 ### Añadido
+- **Alta de empresas desde la web:** cualquier negocio crea su empresa y quien la crea queda como encargado. El equipo sigue entrando solo por invitación. Durante la prueba hace falta un **código de invitación**; abrirlo, cerrarlo o exigir código es un ajuste de la base de datos (migración `005_company_signup.sql`).
+- **Primeros pasos** en Administración para empresas nuevas.
+- Captcha opcional (Cloudflare Turnstile) en el alta.
 - **Nueva imagen:** logo del reloj cuyas agujas forman un visto, azul cobalto de marca y colores de semáforo para fichar (verde entrar, ámbar pausa, rojo salir).
 - **Modo día y modo noche**, con un botón en la cabecera. Se recuerda en cada dispositivo; si nadie lo elige, sigue el ajuste del móvil.
 - **Pantalla de fichar centrada en el estado:** "Trabajando", "En pausa" o "Fuera del trabajo" en grande, desde qué hora y cuánto llevas. Salir es el botón principal y Pausa el secundario. Los fichajes del día se muestran como un ticket de barra.

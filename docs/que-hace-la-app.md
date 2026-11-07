@@ -216,6 +216,25 @@ Queda apuntado, sin posibilidad de borrarlo, **quién** inicia sesión, exporta,
 
 ---
 
+## Alta de una empresa
+
+jornada sirve para cualquier negocio, no solo para un bar: cada empresa se da de alta sola y sus datos quedan separados de los de las demás por la propia base de datos.
+
+```mermaid
+flowchart TD
+    A([El dueño o encargado<br/>entra en jornada.bendi.dev]) --> B[Pulsa Crear mi empresa:<br/>negocio, su nombre, correo,<br/>contraseña y código de invitación]
+    B --> C[Confirma su correo]
+    C --> D[Crea la empresa.<br/>Queda como encargado]
+    D --> E[Primeros pasos:<br/>añadir al equipo, crear sus cuentas,<br/>preparar la tablet, PIN y dos pasos]
+    E --> F[Cada persona recibe su enlace<br/>y crea su contraseña]
+    X([Alguien sin invitación]) -.->|puede crear su propia empresa,<br/>pero nunca entrar en otra| D
+```
+
+- Una cuenta solo puede crear **una** empresa.
+- Los trabajadores **no se registran por su cuenta**: los invita su encargado ([proyecto RD art. 4.e](https://ceoecantabria.es/wp-content/uploads/2025/10/4.-Registro-de-jornada-laboral.pdf): el registro no puede estar al alcance de quien no tenga que usarlo).
+- Durante la prueba, crear una empresa pide un **código de invitación**. Abrirlo a todo el mundo es un ajuste, sin cambiar el código ([puesta en marcha](puesta-en-marcha.md#3-quién-puede-crear-una-empresa)).
+- Para una empresa nueva, la pestaña **Administración** muestra unos **primeros pasos** que desaparecen cuando están hechos.
+
 ## Panel de administración
 
 El encargado lo gestiona todo desde la pestaña **Administración**, sin entrar en Supabase:
