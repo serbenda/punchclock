@@ -6,6 +6,8 @@
 
 punchclock es una web para que cada trabajador **fiche su entrada, pausas y salida**, que **nunca deja borrar ni cambiar un fichaje sin rastro**, y que permite a la empresa, a los trabajadores y a la Inspección **consultar y exportar** los registros.
 
+La web está en **castellano e inglés**: se cambia con el selector **ES / EN** de la cabecera, y las fechas se muestran en el formato de cada idioma.
+
 ## Las dos fases
 
 | | POC (esta versión) | Versión real |
@@ -47,6 +49,10 @@ La pantalla del trabajador muestra solo el botón que tiene sentido en cada mome
 | En pausa | **Volver** | Fin de la pausa |
 
 Así es imposible, por ejemplo, salir dos veces seguidas o volver de una pausa que no existe.
+
+Debajo aparecen los fichajes de **hoy** como sellos de colores (verde entrar, ámbar pausa, rojo salir). Si anoche se cerró pasada la medianoche, esa salida sigue perteneciendo a la jornada de ayer.
+
+En una tablet compartida, la sesión **se cierra sola tras 2 minutos sin uso**, para que nadie fiche por otro.
 
 ### Qué se guarda en cada fichaje
 
@@ -191,9 +197,9 @@ Al abrir la web por primera vez se cargan **datos ficticios** de un bar de prueb
 
 | Nombre | Perfil | Jornada | PIN | Qué tiene para probar |
 | --- | --- | --- | --- | --- |
-| **Ana** | Encargada | Completa, 40 h | `1111` | Correcciones pendientes de revisar |
+| **Ana** | Encargada | Completa, 40 h | `1111` | Una corrección de Luis pendiente de revisar y un día largo sin pausa |
 | **Luis** | Trabajador | Completa, 40 h | `2222` | Turnos partidos, cierres pasada la medianoche, horas extra |
-| **Marta** | Trabajadora | Parcial, 20 h | `3333` | Horas complementarias y una corrección rechazada con discrepancia |
+| **Marta** | Trabajadora | Parcial, 20 h | `3333` | Horas complementarias y una corrección del encargado pendiente de responder |
 | **Inspección** | Inspección | — | `9999` | Solo lectura, exportar y verificar integridad |
 
 ### Pruebas sugeridas

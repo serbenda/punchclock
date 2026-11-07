@@ -1,0 +1,119 @@
+// Getting data out: CSV files and the printable monthly summary.
+//
+// Legal basis: draft Royal Decree art. 6.4 (records in a processable, readable
+// format compatible with widely used systems) and Workers' Statute arts. 12.4.c
+// and 35.5 (monthly summary handed to the worker with the payslip).
+
+import { t } from './i18n.js';
+import {
+  escapeHtml, formatDayLabel, formatDateTime, formatHm, formatIsoLocal, formatMonthLabel, formatTime,
+} from './format.js';
+import { punchFate } from './corrections.js';
+
+const SEPARATOR = ';'; // Spanish Excel expects semicolons
+
+function csvCell(value) {
+  const text = String(value ?? '');
+  return /[;"\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+}
+
+function toCsv(header, rows) {
+  const lines = [header, ...rows].map((row) => row.map(csvCell).join(SEPARATOR));
+  return `﻿${lines.join('\r\n')}\r\n`; // BOM so Excel reads accents correctly
+}
+
+function download(filename, content) {
+  const blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = Object.assign(document.createElement('a'), { href: url, download: filename });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+const inMonth = (iso, month) => iso && formatIsoLocal(iso).startsWith(month);
+
+/** Every raw punch of the month, with what happened to it and its hash. */
+export function punchesCsv(store, corrections, month) {
+  const header = ['seq', 'worker', 'type', 'at', 'recordedAt', 'mode', 'status', 'effectiveAt', 'correction', 'hash', 'prevHash']
+    .map((k) => t(`csv_${k}`));
+  const rows = store.punches()
+    .filter((p) => inMonth(p.at, month))
+    .map((p) => {
+      const fate = punchFate(p, corrections);
+      return [
+        p.seq, store.findWorker(p.workerId)?.name, t(`type_${p.type}`), formatIsoLocal(p.at), formatIsoLocal(p.recordedAt),
+        t(`mode_${p.mode}`), t(`punchStatus_${fate.status}`), fate.effectiveAt ? formatIsoLocal(fate.effectiveAt) : '',
+        fate.correctionId ?? '', p.hash, p.prevHash,
+      ];
+    });
+
+  // Punches added by corrections do not exist as raw punches: list them too.
+  const addedRows = corrections
+    .filter((c) => c.kind === 'add' && c.status === 'applied' && inMonth(c.at, month))
+    .map((c) => ['', store.findWorker(c.workerId)?.name, t(`type_${c.punchType}`), '', '', t('mode_onsite'),
+      t('punchStatus_added'), formatIsoLocal(c.at), c.id, '', '']);
+
+  download(`fichajes-${month}.csv`, toCsv(header, [...rows, ...addedRows]));
+}
+
+/** Every step of every correction recorded in the month. */
+export function correctionsCsv(store, month) {
+  const header = ['seq', 'correction', 'action', 'kind', 'worker', 'target', 'newAt', 'by', 'note', 'recordedAt', 'hash', 'prevHash']
+    .map((k) => t(`csv_${k}`));
+  const proposals = new Map(store.correctionActions().filter((a) => a.action === 'propose').map((a) => [a.correctionId, a]));
+  const rows = store.correctionActions()
+    .filter((a) => inMonth(a.recordedAt, month))
+    .map((a) => {
+      const proposal = proposals.get(a.correctionId) ?? a;
+      return [
+        a.seq, a.correctionId, t(`action_${a.action}`), t(`kind_${proposal.kind}`), store.findWorker(proposal.workerId)?.name,
+        proposal.targetPunchId ?? '', proposal.at ? formatIsoLocal(proposal.at) : '', store.findWorker(a.by)?.name,
+        a.note ?? '', formatIsoLocal(a.recordedAt), a.hash, a.prevHash,
+      ];
+    });
+  download(`correcciones-${month}.csv`, toCsv(header, rows));
+}
+
+/** Fills the hidden print area with the monthly summary and opens the print dialog. */
+export function printMonthlySummary({ company, worker, summary, headHash, generatedAt }) {
+  const extraLabel = t(summary.extraKind);
+  const schedule = worker.schedule === 'part'
+    ? t('schedule_part', { hours: worker.weeklyHours, pct: Math.round((worker.weeklyHours / 40) * 100) })
+    : t('schedule_full', { hours: worker.weeklyHours });
+
+  const rows = summary.days.map((day) => `
+    <tr>
+      <td>${escapeHtml(formatDayLabel(day.dayKey))}</td>
+      <td>${day.shifts.map((s) => `${formatTime(s.start)}–${s.end ? formatTime(s.end) : t('open')}${s.corrected ? ' *' : ''}`).join(', ')}</td>
+      <td class="num">${formatHm(day.breakMs)}</td>
+      <td class="num">${formatHm(day.workedMs)}</td>
+      <td class="num">${formatHm(day.ordinaryMs)}</td>
+      <td class="num">${formatHm(day.extraMs)}</td>
+    </tr>`).join('');
+
+  document.getElementById('print-area').innerHTML = `
+    <h1>${t('printTitle')}</h1>
+    <dl class="print-meta">
+      <dt>${t('printCompany')}</dt><dd>${escapeHtml(company.name)}</dd>
+      <dt>${t('worker')}</dt><dd>${escapeHtml(worker.name)} · ${escapeHtml(schedule)}</dd>
+      <dt>${t('printPeriod')}</dt><dd>${escapeHtml(formatMonthLabel(summary.month))}</dd>
+    </dl>
+    <table>
+      <thead><tr>
+        <th>${t('day')}</th><th>${t('segments')}</th><th class="num">${t('breaks')}</th>
+        <th class="num">${t('worked')}</th><th class="num">${t('ordinary')}</th><th class="num">${escapeHtml(extraLabel)}</th>
+      </tr></thead>
+      <tbody>${rows || `<tr><td colspan="6">${t('noShiftsMonth')}</td></tr>`}</tbody>
+      <tfoot><tr>
+        <th colspan="2">${t('total')}</th><th class="num">${formatHm(summary.totals.breakMs)}</th>
+        <th class="num">${formatHm(summary.totals.workedMs)}</th><th class="num">${formatHm(summary.totals.ordinaryMs)}</th>
+        <th class="num">${formatHm(summary.totals.extraMs)}</th>
+      </tr></tfoot>
+    </table>
+    <p class="print-note">* ${t('corrected')}. ${t('printLegal')}</p>
+    <div class="print-signatures"><p>${t('printSignCompany')}</p><p>${t('printSignWorker')}</p></div>
+    <p class="print-note">${t('printGenerated', { date: formatDateTime(generatedAt), hash: escapeHtml(headHash ?? '—') })}</p>`;
+  window.print();
+}
