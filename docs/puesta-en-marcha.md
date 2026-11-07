@@ -26,7 +26,7 @@ flowchart TD
 En **Authentication**:
 
 1. **URL Configuration:**
-   - **Site URL:** la dirección de la web, por ejemplo `https://serbenda.github.io/punchclock/`.
+   - **Site URL:** la dirección de la web: `https://jornada.bendi.dev/`.
    - **Redirect URLs:** añade esa misma dirección (y `http://localhost:8000/` si vas a probar en local).
 
    Sin esto, los enlaces de alta llevan a una página que no existe.
@@ -79,7 +79,7 @@ Si hay **comité de empresa o delegado de personal**, añade una persona con el 
 ## 7. La web
 
 1. Pon la URL del proyecto y la clave *publishable* en [`js/config.js`](../js/config.js). Las dos son públicas por diseño. **Nunca** la `service_role`.
-2. Fusiona la PR a `main` y activa **GitHub Pages** (*Settings → Pages*, rama `main`, carpeta raíz).
+2. Fusiona la PR a `main` y activa **GitHub Pages** (*Settings → Pages*, rama `main`, carpeta raíz). El dominio `jornada.bendi.dev` ya está en el archivo `CNAME`; marca también **Enforce HTTPS**.
 3. Para probar la demo sin Supabase, añade `?demo=1` a la dirección.
 
 ## 8. Archivo de 4 años y sello de tiempo
