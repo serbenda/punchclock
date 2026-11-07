@@ -12,11 +12,39 @@ export function adminView({ ui, store }) {
   const editing = a.editId ? a.staff.find((w) => w.id === a.editId) : null;
   return `
     ${a.link ? linkPanel(a) : ''}
+    ${gettingStarted(ui, store)}
     ${companyForm(ui, store)}
     <h2>${t('adminStaffTitle')}</h2>
     <p class="muted">${t('adminStaffHint')}</p>
     <ul class="staff-admin">${a.staff.map((w) => personRow(w, ui)).join('')}</ul>
     ${personForm(ui, editing)}`;
+}
+
+/** First steps for a company that has just signed up; it disappears once done. */
+function gettingStarted(ui, store) {
+  const staff = ui.admin.staff ?? [];
+  const team = staff.filter((w) => ['worker', 'manager'].includes(w.role) && w.id !== ui.user.id);
+  const steps = [
+    { key: 'gsTeam', done: team.length > 0 },
+    { key: 'gsAccounts', done: team.some((w) => w.email || w.accountConfirmed) },
+    { key: 'gsTablet', done: staff.some((w) => w.role === 'kiosk') },
+    { key: 'gsPin', done: ui.hasPin !== false },
+    ...(store.mode === 'supabase' ? [{ key: 'gsMfa', done: Boolean(ui.hasMfa) }] : []),
+  ];
+  if (steps.every((s) => s.done)) return '';
+  const done = steps.filter((s) => s.done).length;
+  return `
+    <section class="getting-started" aria-labelledby="gs-title">
+      <h2 id="gs-title">${t('gsTitle')} <span class="muted">${t('gsProgress', { done, total: steps.length })}</span></h2>
+      <ol>
+        ${steps.map((s) => `
+          <li class="${s.done ? 'done' : ''}">
+            <span class="gs-mark" aria-hidden="true">${s.done ? '✓' : ''}</span>
+            <span><strong>${t(s.key)}</strong><br><span class="muted">${t(`${s.key}Hint`)}</span></span>
+            <span class="visually-hidden">${s.done ? t('gsDone') : t('gsPending')}</span>
+          </li>`).join('')}
+      </ol>
+    </section>`;
 }
 
 function companyForm(ui, store) {

@@ -101,7 +101,7 @@ async function render() {
   let html;
   if (store.passwordSetup) {
     html = loginView({ ui, store, passwordSetup: true });
-  } else if (!ui.user) {
+  } else if (!ui.user || store.pendingCompany) {
     html = loginView({ ui, store });
   } else if (ui.user.role === ROLES.KIOSK) {
     html = kioskView({ ui, store });
@@ -129,6 +129,27 @@ async function render() {
   root.querySelectorAll('form[data-form="propose"]').forEach(syncProposeFields);
   root.querySelectorAll('form[data-form="person"]').forEach(syncPersonFields);
   root.querySelector('[data-autofocus]')?.focus();
+  mountCaptcha();
+}
+
+/** Cloudflare Turnstile on the sign-up form, only when a site key is configured. */
+let captchaScript = null;
+function mountCaptcha() {
+  const box = root.querySelector('[data-captcha]');
+  if (!box) return;
+  captchaScript ??= new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async = true;
+    script.onload = resolve;
+    script.onerror = reject;
+    document.head.append(script);
+  });
+  captchaScript.then(() => {
+    if (box.isConnected && !box.childElementCount) {
+      window.turnstile.render(box, { sitekey: box.dataset.sitekey, callback: (token) => { ui.captchaToken = token; } });
+    }
+  }).catch(() => { /* the sign-up then fails with a clear message */ });
 }
 
 /** Contract fields only apply to people who clock in. */
@@ -298,6 +319,10 @@ async function handleAction(el) {
       break;
     case 'logout':
       await logout(); break;
+    case 'signup-start':
+      Object.assign(ui, { signup: 'form', loginError: null }); break;
+    case 'signup-cancel':
+      Object.assign(ui, { signup: null, loginError: null }); break;
 
     // tablet
     case 'kiosk-pick':
@@ -507,13 +532,41 @@ async function handleSubmit(form) {
       const result = await store.signIn(values.email?.trim(), values.password);
       if (!result.ok) ui.loginError = result.reason;
       else if (result.needsMfa) ui.mfaPending = true;
-      else await afterSignIn();
+      else if (!result.needsCompany) await afterSignIn();
+      break;
+    }
+    case 'signup': {
+      const v = {
+        company: values.company?.trim() ?? '', owner: values.owner?.trim() ?? '',
+        email: values.email?.trim() ?? '', code: values.code?.trim().toUpperCase() ?? '',
+      };
+      ui.signupValues = v;
+      if (!v.company || !v.owner || !v.email) { ui.loginError = 'company_fields'; break; }
+      if ((values.password ?? '').length < 8) { ui.loginError = 'weak'; break; }
+      if (store.signupMode === 'invite_code' && !v.code) { ui.loginError = 'bad_code'; break; }
+      const result = await store.signUp({ ...v, password: values.password, captchaToken: ui.captchaToken });
+      ui.captchaToken = null;
+      if (!result.ok) ui.loginError = result.reason;
+      else if (result.checkEmail) Object.assign(ui, { signup: 'sent', loginError: null });
+      else ui.loginError = null;
+      break;
+    }
+    case 'create-company': {
+      const result = await store.createCompany({
+        company: values.company?.trim(), owner: values.owner?.trim(), code: values.code?.trim().toUpperCase(),
+      });
+      if (!result.ok) { ui.loginError = result.reason; break; }
+      Object.assign(ui, { signup: null, signupValues: null });
+      await afterSignIn();
+      ui.tab = 'admin';
+      await loadAdmin();
+      setFlash('ok', t('companyCreated'));
       break;
     }
     case 'mfa': {
       const result = await store.verifyMfa(values.code?.trim());
-      if (result.ok) await afterSignIn();
-      else ui.loginError = result.reason;
+      if (result.ok && !result.needsCompany) await afterSignIn();
+      else if (!result.ok) ui.loginError = result.reason;
       break;
     }
     case 'mfa-enroll':

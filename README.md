@@ -4,7 +4,7 @@
 
 # jornada
 
-**Registro de jornada para pequeños negocios en España, hecho para un bar.**
+**Registro de jornada para pequeños negocios en España. Nació para un bar y sirve para cualquiera.**
 *En inglés, la app se llama **punchclock**.*
 
 Se ficha en la tablet del bar con un PIN o desde el móvil con un código QR que cambia cada 30 segundos.
@@ -56,6 +56,7 @@ Los errores se arreglan con **correcciones**, nunca editando: una parte propone 
 | ✍️ **Correcciones con consentimiento** | Proponer, aceptar, rechazar con motivo, o aplicar dejando constancia del desacuerdo, como pide el proyecto de real decreto. |
 | 🧮 **Horas que cuadran** | Turnos partidos, cierres pasada la medianoche, horas extra (jornada completa) y complementarias (tiempo parcial), ausencias y avisos de descansos y jornadas largas. |
 | 🧾 **Resumen mensual** | Imprimible o en PDF, para entregar con la nómina. El trabajador confirma que lo ha recibido y se le avisa si cambia después. |
+| 🏪 **Para cualquier negocio** | Cada empresa se da de alta sola y queda como encargado quien la crea. Los datos de cada una están separados por la base de datos. Durante la prueba, el alta pide un código de invitación. |
 | 🛠️ **Panel de administración** | El encargado da de alta a las personas, les crea la cuenta con un enlace de un solo uso (sin conocer nunca su contraseña), gestiona sus PIN y los datos del bar. |
 | 🤝 **Representantes de la plantilla** | Consultan y exportan todo el registro cuando quieran y ven al momento cada desacuerdo de un trabajador, sin acceso a bajas médicas ni nóminas. |
 | 🕵️ **Inspección bajo demanda** | Cuenta de solo lectura que solo funciona mientras el encargado le da acceso, con fecha de caducidad. Cada acceso queda registrado. |
@@ -144,9 +145,9 @@ El código y sus comentarios están en inglés; la documentación, en castellano
 | Comando | Qué comprueba |
 | --- | --- |
 | `npm test` | Horas, horas extra, ausencias, correcciones, cadena de huellas, recibos, cola sin conexión, reglas de la tablet, representantes, administración y versiones exactas de las librerías |
-| `npm run test:db` | 78 reglas de la base de datos en un Postgres real: hora del servidor, nada se borra, bloqueo de PIN, QR, presencia, correcciones, acceso de la Inspección, representantes, doble factor, administración y detección de manipulaciones |
+| `npm run test:db` | 98 reglas de la base de datos en un Postgres real: hora del servidor, nada se borra, bloqueo de PIN, QR, presencia, correcciones, acceso de la Inspección, representantes, alta de empresas, doble factor, administración y detección de manipulaciones |
 | `npm run test:e2e` | Todos los perfiles en un navegador real, los dos idiomas, sin conexión, la tablet, el QR y el panel de administración |
-| `npm run test:supabase` | La misma web contra un **Supabase de verdad** levantado en local: inicio de sesión, alta de cuentas con la función de servidor, fichaje con la hora del servidor, representantes y verificación de integridad |
+| `npm run test:supabase` | La misma web contra un **Supabase de verdad** levantado en local: alta de una empresa con código, inicio de sesión, alta de cuentas con la función de servidor, fichaje con la hora del servidor, representantes y verificación de integridad |
 | `npm run lint` | ESLint |
 
 Las cinco se ejecutan en cada PR con [GitHub Actions](.github/workflows/ci.yml).
@@ -167,6 +168,8 @@ Las cinco se ejecutan en cada PR con [GitHub Actions](.github/workflows/ci.yml).
 - [x] Panel de administración con altas de cuentas por enlace de un solo uso
 - [x] Perfil de representantes de la plantilla y aviso de desacuerdos
 - [x] Librerías con versión exacta
+- [x] Alta de empresas desde la web, con código de invitación durante la prueba
+- [ ] Correo propio (SMTP), captcha y contrato de encargo del tratamiento para abrir el alta a todo el mundo
 - [x] Integración continua, infraestructura del archivo y flujo de sello de tiempo (inactivos hasta configurarlos)
 - [ ] Revisión por la gestoría y ajuste al convenio colectivo
 - [ ] Organización de Supabase a nombre del bar, en plan Pro

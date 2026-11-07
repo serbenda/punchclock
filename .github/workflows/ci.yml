@@ -98,12 +98,20 @@ jobs:
         run: |
           python -m http.server 8000 >/dev/null 2>&1 &
           sleep 1
+          mkdir -p shots
           python tests/e2e/supabase_smoke.py
         env:
+          SHOTS_DIR: shots
           BASE_URL: http://localhost:8000
           API_URL: ${{ env.LOCAL_API_URL }}
-          SERVICE_ROLE_KEY: ${{ env.LOCAL_SERVICE_ROLE_KEY }}
           DB_URL: ${{ env.LOCAL_DB_URL }}
+      - name: Screenshots for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: supabase-screenshots
+          path: shots/
+          retention-days: 7
       - name: Edge Function logs
         if: failure()
         run: docker logs $(docker ps -qf name=supabase_edge_runtime) 2>&1 | tail -50 || true

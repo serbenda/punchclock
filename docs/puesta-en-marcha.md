@@ -6,9 +6,9 @@ Pasos para pasar de la demo a usar **jornada** con Supabase. Van en orden: cada 
 
 ```mermaid
 flowchart TD
-    A[1 · Base de datos y función de servidor] --> B[2 · Configurar el inicio de sesión]
-    B --> C[3 · Crear el primer encargado<br/>la única vez que se usa Supabase a mano]
-    C --> D[4 · Todo lo demás desde el<br/>panel de Administración de la app]
+    A[1 · Base de datos y función de servidor] --> B[2 · Inicio de sesión, captcha y correo]
+    B --> C[3 · Elegir quién puede crear empresas<br/>y dar los códigos de invitación]
+    C --> D[4 · Cada empresa se da de alta sola<br/>y lo demás va en su panel de Administración]
     D --> E[5 · Tablet del bar]
     D --> F[6 · Inspección y representantes]
     D --> G[7 · Archivo y sello de tiempo]
@@ -21,36 +21,52 @@ flowchart TD
 3. Despliega la función [`supabase/functions/admin-accounts`](../supabase/functions/admin-accounts/index.ts) (*Edge Functions → Deploy new function*), con **Verify JWT** activado. No hay que configurarle ninguna clave: Supabase se la da.
 4. Revisa **Advisors → Security**. Solo deben quedar avisos sobre funciones que la app necesita llamar (cada una comprueba dentro quién la llama) y sobre tablas sin reglas de acceso que nadie debe leer (PIN y secretos).
 
-## 2. Configurar el inicio de sesión
+## 2. Configurar el inicio de sesión y el alta de empresas
 
-En **Authentication**:
+Cada negocio se da de alta solo desde la web: quien lo crea queda como encargado y después invita a su equipo. Para eso, en **Authentication**:
 
 1. **URL Configuration:**
    - **Site URL:** la dirección de la web: `https://jornada.bendi.dev/`.
    - **Redirect URLs:** añade esa misma dirección (y `http://localhost:8000/` si vas a probar en local).
 
-   Sin esto, los enlaces de alta llevan a una página que no existe.
-2. **Sign In / Providers:** desactiva **Allow new users to sign up**. Las cuentas solo las crea el encargado.
-3. En la configuración de contraseñas, pon una **longitud mínima de 8 caracteres**.
+   Sin esto, los enlaces de los correos llevan a una página que no existe.
+2. **Sign In / Providers:**
+   - Deja **activado** *Allow new users to sign up*. Una cuenta nueva no ve nada hasta que crea su empresa, y para unirse a una que ya existe hace falta la invitación del encargado.
+   - En el proveedor **Email**, deja activado *Confirm email*: nadie crea una empresa sin confirmar su correo.
+   - **No** desactives el registro dentro del proveedor Email: eso bloquea también el inicio de sesión con correo.
+3. **Contraseñas:** longitud mínima de **8 caracteres**.
+4. **Attack Protection → Captcha:** activa **Cloudflare Turnstile** (gratis). Crea el widget en Cloudflare, pega la clave secreta en Supabase y la clave pública (*site key*) en `captchaSiteKey` de [`js/config.js`](../js/config.js).
+5. **Emails → SMTP Settings:** pon un servicio de correo propio, por ejemplo [Resend](https://resend.com) o [Brevo](https://www.brevo.com), que tienen plan gratuito. El correo que trae Supabase de serie solo envía unos pocos mensajes por hora y no sirve para dar altas de verdad. El servicio te pedirá añadir unos registros en el DNS de `bendi.dev`.
 
-## 3. El primer encargado
+## 3. Quién puede crear una empresa
 
-Es lo único que se hace a mano en Supabase:
+Se decide con un ajuste de la base de datos, sin tocar el código. Ejecútalo en el *SQL Editor*:
 
-1. En **Authentication → Users → Add user → Create new user**, crea tu usuario con **Auto Confirm User** marcado.
-2. En el *SQL Editor*, crea la empresa y enlaza tu usuario como encargado:
+| Modo | Qué pasa | Cómo activarlo |
+| --- | --- | --- |
+| **Con código** (el de partida) | Solo crea empresa quien tenga un código que le das tú. Para la prueba piloto | `update public.app_settings set value = 'invite_code' where key = 'signup_mode';` |
+| **Abierto** | Cualquiera crea su empresa | `update public.app_settings set value = 'open' where key = 'signup_mode';` |
+| **Cerrado** | Nadie puede crear empresas nuevas | `update public.app_settings set value = 'closed' where key = 'signup_mode';` |
+
+Para crear un código (en mayúsculas, mínimo 6 caracteres):
 
 ```sql
-with company as (
-  insert into public.companies (name) values ('Álvaro''s Gastrobar') returning id
-)
-insert into public.workers (company_id, auth_user_id, name, role, schedule, weekly_hours)
-select company.id, u.id, 'Tu nombre', 'manager', 'full', 40
-from company, auth.users u
-where u.email = 'tu-correo@ejemplo.com';
+insert into public.signup_codes (code, note, max_uses, expires_at)
+values ('ALVAROS-2026', 'Álvaro''s Gastrobar', 1, now() + interval '30 days');
 ```
 
-3. Entra en la web con ese correo y contraseña. En **Ajustes**, activa la **verificación en dos pasos** y crea tu **PIN**.
+Para ver qué códigos se han usado y qué empresas se han creado:
+
+```sql
+select code, note, used, max_uses, expires_at from public.signup_codes order by created_at desc;
+select name, created_at from public.companies order by created_at desc;
+```
+
+> **Antes de abrirlo a todo el mundo:** al dar servicio a otras empresas pasas a ser su **encargado del tratamiento** ([RGPD, art. 28](https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32016R0679)). Necesitas un contrato de encargo con cada empresa, condiciones de uso y política de privacidad, y decidir qué pasa con sus registros de 4 años si se da de baja (lo normal: entregarle una exportación completa). Revísalo con la gestoría. Y pasa el proyecto de Supabase al plan **Pro**, porque el gratuito se pausa si no se usa.
+
+### Tu propia empresa
+
+Entra en la web, pulsa **Crear mi empresa**, rellena los datos con tu código y confirma el correo. Al volver, pulsa **Crear empresa y entrar**. Ya eres el encargado. En **Ajustes**, activa la **verificación en dos pasos** y crea tu **PIN**.
 
 ## 4. Todo lo demás, desde el panel de Administración
 

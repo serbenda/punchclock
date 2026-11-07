@@ -58,4 +58,3 @@ set role authenticated;
 select test.as_user('00000000-0000-0000-0000-0000000000f2');
 select test.expect((select count(*) = 0 from public.punches), 'a former representative sees nothing');
 reset role;
-\echo ALL DATABASE TESTS PASSED

@@ -35,13 +35,15 @@ enabled = false
 enabled = true
 site_url = "http://localhost:8000/"
 additional_redirect_urls = ["http://localhost:8000/"]
-# Accounts are only created by a manager, from the admin panel.
-enable_signup = false
+# Companies sign themselves up (an account alone sees nothing until it creates
+# its company); staff are invited by their manager.
+enable_signup = true
 minimum_password_length = 8
 
 [auth.email]
 # Keep the email provider on: turning its sign-up off disables email sign-in.
 enable_signup = true
+# Off only in this local copy, so the test needs no mailbox. Keep it ON in the real project.
 enable_confirmations = false
 
 [auth.mfa.totp]

@@ -49,7 +49,7 @@ const emptyState = () => ({
 });
 
 export class SupabaseStore {
-  constructor({ url, publishableKey }) {
+  constructor({ url, publishableKey, captchaSiteKey }) {
     this.mode = 'supabase';
     // An invite or password-reset link lands here with "type=invite|recovery"
     // in the URL; the person must then choose their password.
@@ -57,12 +57,76 @@ export class SupabaseStore {
     this.client = createClient(url, publishableKey, { auth: { persistSession: true, detectSessionInUrl: true } });
     this.state = emptyState();
     this.currentWorker = null;
+    this.captchaSiteKey = captchaSiteKey ?? null;
+    this.signupMode = 'closed';
+    // Set when a signed-in account has no company yet (it has just signed up).
+    this.pendingCompany = null;
   }
 
   async init() {
+    this.signupMode = await this.client.rpc('signup_mode').then(({ data }) => data ?? 'closed', () => 'closed');
     const { data } = await this.client.auth.getSession();
     if (!data.session) this.passwordSetup = false;
-    if (data.session && !this.passwordSetup && !(await this.needsMfa())) await this.loadSession();
+    if (data.session && !this.passwordSetup && !(await this.needsMfa())) {
+      await this.loadSession();
+      if (!this.currentWorker) await this.checkPendingCompany();
+    }
+    // The confirmation link of a sign-up leaves its tokens in the address.
+    if (/type=signup/.test(window.location.hash)) window.history.replaceState(null, '', window.location.pathname);
+  }
+
+  // ---------------------------------------------------------------- a company signs itself up
+
+  /** Creates the login account; the company is created once the email is confirmed. */
+  async signUp({ email, password, company, owner, code, captchaToken }) {
+    const { data, error } = await this.client.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: `${window.location.origin}${window.location.pathname}`,
+        data: { company_name: company, owner_name: owner, signup_code: code ?? null },
+        captchaToken: captchaToken || undefined,
+      },
+    });
+    if (error) {
+      const message = error.message ?? '';
+      if (/already|registered/i.test(message)) return { ok: false, reason: 'email_taken' };
+      if (/password/i.test(message)) return { ok: false, reason: 'weak' };
+      if (/captcha/i.test(message)) return { ok: false, reason: 'captcha' };
+      if (/not allowed|disabled/i.test(message)) return { ok: false, reason: 'signup_closed' };
+      return { ok: false, reason: 'signup_failed' };
+    }
+    // With email confirmation on (the hosted set-up), there is no session yet.
+    if (!data.session) return { ok: true, checkEmail: true };
+    await this.checkPendingCompany();
+    return { ok: true, needsCompany: true };
+  }
+
+  async checkPendingCompany() {
+    const { data } = await this.client.rpc('can_create_company');
+    if (!data) { this.pendingCompany = null; return false; }
+    const { data: user } = await this.client.auth.getUser();
+    const meta = user?.user?.user_metadata ?? {};
+    this.pendingCompany = {
+      company: meta.company_name ?? '', owner: meta.owner_name ?? '', code: meta.signup_code ?? '',
+      email: user?.user?.email ?? '',
+    };
+    return true;
+  }
+
+  async createCompany({ company, owner, code }) {
+    const { error } = await this.client.rpc('create_company', { p_company: company, p_owner: owner, p_code: code || null });
+    if (error) {
+      const message = error.message ?? '';
+      if (/invitation code/i.test(message)) return { ok: false, reason: 'bad_code' };
+      if (/closed/i.test(message)) return { ok: false, reason: 'signup_closed' };
+      if (/required|too long/i.test(message)) return { ok: false, reason: 'company_fields' };
+      raise(error);
+    }
+    this.pendingCompany = null;
+    await this.loadSession();
+    this.logAccess('login');
+    return { ok: true };
   }
 
   /** Sets the password chosen after opening an invite or reset link. */
@@ -102,6 +166,7 @@ export class SupabaseStore {
 
   async finishSignIn() {
     await this.loadSession();
+    if (!this.currentWorker && await this.checkPendingCompany()) return { ok: true, needsCompany: true };
     if (!this.currentWorker) {
       await this.signOut();
       return { ok: false, reason: 'unlinked' };
@@ -130,6 +195,7 @@ export class SupabaseStore {
   async signOut() {
     await this.client.auth.signOut();
     this.currentWorker = null;
+    this.pendingCompany = null;
     this.state = emptyState();
   }
 
