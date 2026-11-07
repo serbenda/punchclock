@@ -5,7 +5,7 @@ import { t } from '../i18n.js';
 import { addDays, escapeHtml, formatDateTime, formatDayLabel, formatHm, formatTime, monthKey, toInputValue } from '../format.js';
 import { PUNCH_TYPES, monthSummary } from '../timesheet.js';
 import { KINDS } from '../corrections.js';
-import { ROLES, canPropose } from '../roles.js';
+import { ROLES, canPropose, isReadOnly } from '../roles.js';
 import { monthNav } from './common.js';
 
 export function myMonthView(ctx) {
@@ -17,7 +17,7 @@ export function staffView(ctx) {
   const staff = [...data.byWorker.values()].map((x) => x.worker);
   const selected = ui.staffWorkerId ?? staff[0]?.id;
   return `
-    ${ui.user.role === ROLES.INSPECTOR ? `<p class="muted">${t('readOnly')}</p>` : ''}
+    ${isReadOnly(ui.user) ? `<p class="muted">${t('readOnly')}</p>` : ''}
     <div class="segmented" role="group" aria-label="${t('worker')}">
       ${staff.map((w) => `
         <button data-action="pick-staff" data-id="${w.id}" class="${w.id === selected ? 'active' : ''}" aria-pressed="${w.id === selected}">

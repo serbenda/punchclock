@@ -10,7 +10,7 @@ flowchart TD
     B --> C[3 · Crear el primer encargado<br/>la única vez que se usa Supabase a mano]
     C --> D[4 · Todo lo demás desde el<br/>panel de Administración de la app]
     D --> E[5 · Tablet del bar]
-    D --> F[6 · Inspección]
+    D --> F[6 · Inspección y representantes]
     D --> G[7 · Archivo y sello de tiempo]
 ```
 
@@ -57,7 +57,7 @@ where u.email = 'tu-correo@ejemplo.com';
 En la pestaña **Administración**:
 
 1. **Datos del bar:** nombre y, si quieres, **presencia obligatoria** (solo se ficha en la tablet o con su QR).
-2. **Añadir una persona:** nombre, perfil (trabajador, encargado, Inspección o tablet), contrato y horas semanales.
+2. **Añadir una persona:** nombre, perfil (trabajador, encargado, representante, Inspección o tablet), contrato y horas semanales.
 3. **Crear cuenta:** escribe su correo y pulsa **Generar enlace de alta**. Envíale el enlace por WhatsApp o que escanee el QR. Al abrirlo, crea **su propia contraseña**; tú nunca la conocerás. Después, crea su PIN en **Ajustes**.
 4. Si alguien olvida la contraseña: **Enlace para nueva contraseña**. Si olvida el PIN: **Borrar PIN**. Si lo bloquea por equivocarse: **Desbloquear PIN**.
 5. Si alguien deja el bar: **Dar de baja**. No puede entrar ni fichar, pero sus registros se conservan 4 años.
@@ -70,9 +70,11 @@ Todo queda en el **registro de accesos** (pestaña **Exportar**).
 2. Abre el enlace en la tablet, crea la contraseña y queda en la pantalla de fichar.
 3. Colócala en una zona interna, no a la vista de los clientes.
 
-## 6. Inspección de Trabajo
+## 6. Inspección de Trabajo y representantes
 
 Añade una persona con el perfil **Inspección** y créale cuenta. **No tiene acceso por defecto**: cuando la Inspección lo pida, en **Exportar → Acceso de la Inspección**, pulsa **Dar acceso 7 días** y facilítale el enlace de alta.
+
+Si hay **comité de empresa o delegado de personal**, añade una persona con el perfil **Representante de la plantilla** y créale cuenta. Puede consultar y exportar el registro en cualquier momento y ve los desacuerdos de la plantilla. Si el delegado también trabaja en el bar, usa otro correo (por ejemplo `nombre+delegado@gmail.com`), porque su perfil de trabajador ya tiene uno.
 
 ## 7. La web
 

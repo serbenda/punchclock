@@ -29,6 +29,7 @@ const TABS = {
   [ROLES.WORKER]: ['punch', 'month', 'corrections', 'settings'],
   [ROLES.MANAGER]: ['punch', 'now', 'staff', 'corrections', 'warnings', 'absences', 'export', 'admin', 'settings'],
   [ROLES.INSPECTOR]: ['staff', 'corrections', 'export'],
+  [ROLES.REPRESENTATIVE]: ['corrections', 'staff', 'export'],
 };
 
 const VIEWS = {

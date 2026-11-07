@@ -4,7 +4,7 @@
 import { t } from '../i18n.js';
 import { DAY, dayKey, escapeHtml, formatDate, formatDateTime, formatDayLabel, formatDuration, formatTime } from '../format.js';
 import { ABSENCE_KINDS, activeAbsences, findWarnings } from '../timesheet.js';
-import { canExport, canVerify } from '../roles.js';
+import { canExport, canSeeAccessLog, canVerify } from '../roles.js';
 import { monthNav, stateText } from './common.js';
 import { nameOf } from './corrections.js';
 
@@ -100,7 +100,7 @@ export function exportView({ ui, store, data }) {
       <button class="primary" data-action="verify">${t('verify')}</button>
       ${verifyText}` : ''}
     ${ui.user.role === 'manager' ? inspectorAccess(store, data) : ''}
-    ${accessLogBlock(store)}`;
+    ${canSeeAccessLog(ui.user) ? accessLogBlock(store) : ''}`;
 }
 
 function inspectorAccess(store, data) {

@@ -71,4 +71,3 @@ reset role;
 set role service_role;
 select test.expect_error($$delete from public.punches$$, 'permission denied|append-only', 'even the server role cannot delete punches');
 reset role;
-\echo ALL DATABASE TESTS PASSED

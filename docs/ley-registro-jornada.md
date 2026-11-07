@@ -279,6 +279,7 @@ Lo usamos porque es la mejor pista de cómo será la obligación. Si la app ya l
 **⚙️ En la app:**
 - **a)** Cada trabajador ficha con su propio PIN y la hora la pone el **servidor**, no el dispositivo.
 - **b)** Flujo de correcciones: una persona **propone**, la otra **acepta** o **rechaza con su discrepancia**. Si el encargado la aplica sin acuerdo, la discrepancia queda visible. Ver `js/corrections.js`.
+  En cuanto un trabajador rechaza una corrección del encargado, **los representantes la ven** en su apartado **Desacuerdos de la plantilla**, y el registro de accesos apunta que se les ha informado (`supabase/migrations/004_representatives.sql`).
 - **d)** El encargado puede registrar una **incidencia** (un fichaje hecho a posteriori, marcado como tal y con motivo).
 - **e)** Todo requiere iniciar sesión.
 
@@ -306,7 +307,11 @@ Lo usamos porque es la mejor pista de cómo será la obligación. Si la app ya l
 - La **Inspección** tiene que poder entrar **en cualquier momento**, también **a distancia** (por internet).
 - Todo debe poder sacarse en un **formato normal** que se abra en cualquier ordenador (CSV, PDF).
 
-**⚙️ En la app:** perfil **Inspección** de solo lectura y botón de **exportar a CSV** (se abre en Excel) e **imprimir/guardar en PDF** el resumen mensual. Ver `js/export.js`.
+**⚙️ En la app:**
+- **Trabajador:** ve y descarga lo suyo, y confirma el resumen de cada nómina.
+- **Representante de la plantilla** (comité de empresa o delegado de personal): ve **todos los fichajes y todas las correcciones**, en cualquier momento y sin fecha de caducidad, puede exportarlos y verificar que nadie los ha tocado. **No ve** ausencias (incluyen bajas médicas, que son datos de salud), acuses de nómina ni el registro de accesos, porque no forman parte del registro de jornada.
+- **Inspección:** solo lectura, cuando el encargado le da acceso.
+- **Formatos:** exportar a **CSV** (se abre en Excel) e **imprimir/guardar en PDF** el resumen mensual. Ver `js/export.js`.
 
 ### 3.6 Artículo 7 · El protocolo
 
@@ -342,8 +347,10 @@ Lo usamos porque es la mejor pista de cómo será la obligación. Si la app ya l
 | Pausas | Proyecto RD art. 3.d | 🕓 | Eventos Pausa / Volver |
 | Tipo de hora | Proyecto RD art. 3.f | 🕓 | `js/timesheet.js` |
 | Correcciones con acuerdo o discrepancia | Proyecto RD art. 4.b | 🕓 | `js/corrections.js` |
+| Informar a los representantes de los desacuerdos | Proyecto RD art. 4.b | 🕓 | Apartado *Desacuerdos de la plantilla* y registro de accesos |
 | Incidencias técnicas | Proyecto RD art. 4.d | 🕓 | Cola sin conexión (`js/offline.js`) y correcciones de incidencia |
 | No accesible al público | Proyecto RD art. 4.e | 🕓 | Inicio de sesión obligatorio |
+| Consulta y copia por los representantes | Proyecto RD art. 6.2 | 🕓 | Perfil Representante de la plantilla |
 | Acceso remoto de la Inspección | Proyecto RD art. 6.3 | 🕓 | Perfil Inspección, acceso bajo demanda con caducidad |
 | Formato exportable | Proyecto RD art. 6.4 | 🕓 | `js/export.js` (CSV y PDF) |
 | Registro de ausencias | ET 12.4.c y 35.5 (totales correctos) | ✅ | Pestaña Ausencias |

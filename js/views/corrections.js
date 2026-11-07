@@ -5,7 +5,7 @@ import { escapeHtml, formatDateTime } from '../format.js';
 import {
   KINDS, STATUS, awaitingParty, canEnforce, canRespond, canWithdraw, rejectionNote,
 } from '../corrections.js';
-import { canViewAll } from '../roles.js';
+import { ROLES, canViewAll } from '../roles.js';
 
 /** Workers cannot see colleagues' records; an unknown author is a manager. */
 export function nameOf(store, id) {
@@ -19,9 +19,27 @@ export function correctionsView({ ui, data, store }) {
   const item = (c) => correctionItem(c, { ui, store });
 
   return `
+    ${ui.user.role === ROLES.REPRESENTATIVE ? disputesBlock(visible, item) : ''}
     ${needsMe.length ? `<h2>${t('needsYou')}</h2><ul class="corrections">${needsMe.map(item).join('')}</ul>` : ''}
     <h2>${canViewAll(ui.user) ? t('allCorrections') : t('myCorrections')}</h2>
     ${rest.length ? `<ul class="corrections">${rest.map(item).join('')}</ul>` : `<p class="muted">${t('noCorrections')}</p>`}`;
+}
+
+/**
+ * Draft royal decree art. 4.b: when a worker disagrees with a change, the
+ * representatives are informed. Open disagreements first, then changes the
+ * manager applied despite them.
+ */
+function disputesBlock(corrections, item) {
+  const disputes = corrections
+    .filter((c) => c.status === STATUS.DISPUTED || (c.status === STATUS.APPLIED && c.withDiscrepancy))
+    .sort((a, b) => (a.status === STATUS.DISPUTED ? 0 : 1) - (b.status === STATUS.DISPUTED ? 0 : 1));
+  return `
+    <section class="disputes">
+      <h2>${t('disputesTitle')}</h2>
+      <p class="muted">${t('disputesHint')}</p>
+      ${disputes.length ? `<ul class="corrections">${disputes.map(item).join('')}</ul>` : `<p class="muted">${t('noDisputes')}</p>`}
+    </section>`;
 }
 
 function correctionItem(c, { ui, store }) {

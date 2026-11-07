@@ -183,6 +183,10 @@ const ES = {
   // Phase 2 and new features
   testBanner: 'Entorno de pruebas conectado a Supabase: usa solo datos ficticios.',
   role_kiosk: 'Tablet del bar',
+  role_representative: 'Representante de la plantilla',
+  disputesTitle: 'Desacuerdos de la plantilla',
+  disputesHint: 'Correcciones del encargado que el trabajador ha rechazado. Las abiertas aparecen primero; después, las que el encargado aplicó igualmente, con el desacuerdo del trabajador al lado.',
+  noDisputes: 'No hay desacuerdos.',
   tab_settings: 'Ajustes',
   tab_absences: 'Ausencias',
   signInTitle: 'Inicia sesión',
@@ -266,6 +270,7 @@ const ES = {
   log_pin_changed: 'Cambió su PIN',
   log_inspector_access_granted: 'Dio acceso a la Inspección',
   log_inspector_access_revoked: 'Retiró el acceso a la Inspección',
+  log_dispute_to_representatives: 'Desacuerdo comunicado a los representantes',
 
   pinTitle: 'Tu PIN para la tablet',
   pinHint: 'De 4 a 6 cifras. Solo tú lo conoces: ni el encargado puede verlo.',
@@ -552,6 +557,10 @@ const EN = {
 
   testBanner: 'Test environment connected to Supabase: use fictional data only.',
   role_kiosk: 'Bar tablet',
+  role_representative: 'Workers\' representative',
+  disputesTitle: 'Staff disagreements',
+  disputesHint: 'Manager corrections that the worker rejected. Open ones first; then those the manager applied anyway, with the worker\'s disagreement next to them.',
+  noDisputes: 'No disagreements.',
   tab_settings: 'Settings',
   tab_absences: 'Absences',
   signInTitle: 'Sign in',
@@ -635,6 +644,7 @@ const EN = {
   log_pin_changed: 'Changed their PIN',
   log_inspector_access_granted: 'Granted inspectorate access',
   log_inspector_access_revoked: 'Revoked inspectorate access',
+  log_dispute_to_representatives: 'Disagreement reported to the representatives',
 
   pinTitle: 'Your PIN for the tablet',
   pinHint: 'From 4 to 6 digits. Only you know it: not even the manager can see it.',

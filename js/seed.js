@@ -12,6 +12,7 @@ const WORKERS = [
   { id: 'ana', name: 'Ana', role: 'manager', schedule: 'full', weeklyHours: 40, pin: '1111' },
   { id: 'luis', name: 'Luis', role: 'worker', schedule: 'full', weeklyHours: 40, pin: '2222' },
   { id: 'marta', name: 'Marta', role: 'worker', schedule: 'part', weeklyHours: 20, pin: '3333' },
+  { id: 'comite', name: 'Comité de empresa', role: 'representative', schedule: null, weeklyHours: null, pin: '8888' },
   { id: 'inspeccion', name: 'Inspección', role: 'inspector', schedule: null, weeklyHours: null, pin: '9999' },
   { id: 'tablet', name: 'Tablet del bar', role: 'kiosk', schedule: null, weeklyHours: null, pin: '0000' },
 ];

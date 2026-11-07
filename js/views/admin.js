@@ -5,7 +5,7 @@ import { t } from '../i18n.js';
 import { escapeHtml } from '../format.js';
 import { scheduleLabel } from './month.js';
 
-const ROLE_OPTIONS = ['worker', 'manager', 'inspector', 'kiosk'];
+const ROLE_OPTIONS = ['worker', 'manager', 'representative', 'inspector', 'kiosk'];
 
 export function adminView({ ui, store }) {
   const a = ui.admin;
@@ -35,7 +35,7 @@ function companyForm(ui, store) {
 }
 
 function accountChip(w) {
-  if (w.role === 'kiosk' || w.role === 'inspector' || w.role === 'worker' || w.role === 'manager') {
+  if (['kiosk', 'inspector', 'representative', 'worker', 'manager'].includes(w.role)) {
     if (!w.email && !w.accountConfirmed) return `<span class="chip">${t('accountNone')}</span>`;
     if (!w.accountConfirmed) return `<span class="chip warn">${t('accountPending')}</span>`;
     return `<span class="chip ok">${t('accountActive')}</span>`;

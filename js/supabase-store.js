@@ -157,13 +157,14 @@ export class SupabaseStore {
     if (!this.currentWorker) return;
     const staff = ['manager', 'inspector'].includes(this.currentWorker.role);
     const kiosk = this.currentWorker.role === 'kiosk';
+    const representative = this.currentWorker.role === 'representative'; // no absences or receipts
     const [companies, workers, punches, actions, absences, receipts, log] = await Promise.all([
       this.fetchAll('companies', 'name'),
       this.fetchAll('workers', 'name', 'id, name, role, schedule, weekly_hours, access_until'),
       kiosk ? [] : this.fetchAll('punches', 'seq'),
       kiosk ? [] : this.fetchAll('correction_actions', 'seq'),
-      kiosk ? [] : this.fetchAll('absences', 'recorded_at'),
-      kiosk ? [] : this.fetchAll('summary_receipts', 'acknowledged_at'),
+      kiosk || representative ? [] : this.fetchAll('absences', 'recorded_at'),
+      kiosk || representative ? [] : this.fetchAll('summary_receipts', 'acknowledged_at'),
       staff ? this.client.from('access_log').select('*').order('at', { ascending: false }).limit(100)
         .then(({ data, error }) => (error ? raise(error) : data)) : [],
     ]);

@@ -10,6 +10,7 @@
 
 import { sealEntry, verifyChain, sha256Hex } from './ledger.js';
 import { seedDemo } from './seed.js';
+import { canSeeAbsences } from './roles.js';
 
 const STORAGE_KEY = 'punchclock.demo.v2';
 const QR_WINDOW_MS = 30 * 1000;
@@ -116,8 +117,18 @@ export class DemoStore {
       recordedAt: new Date(recordedAt ?? this.now()).toISOString(),
     }, this.state.correctionActions.at(-1) ?? null);
     this.state.correctionActions.push(entry);
+    this.informRepresentatives(entry);
     this.save();
     return entry;
+  }
+
+  /** Same as the database: a worker's disagreement is logged as reported to the representatives. */
+  informRepresentatives(entry) {
+    if (entry.action !== 'reject' || !this.currentWorker) return;
+    const proposal = this.state.correctionActions.find((a) => a.correctionId === entry.correctionId && a.action === 'propose');
+    if (!proposal || proposal.by === proposal.workerId) return;
+    const representatives = this.state.workers.filter((w) => w.role === 'representative' && w.active !== false).length;
+    this.logAccess('dispute_to_representatives', { correction: entry.correctionId, worker: proposal.workerId, representatives });
   }
 
   async verify() {
@@ -223,7 +234,7 @@ export class DemoStore {
 
   // ---------------------------------------------------------------- absences and receipts
 
-  absences() { return [...this.state.absences]; }
+  absences() { return this.currentWorker && !canSeeAbsences(this.currentWorker) ? [] : [...this.state.absences]; }
 
   /** Absences are append-only: cancelling one adds a row that points to it. */
   async addAbsence({ workerId, kind, fromDate, toDate, note }, { recordedAt, by } = {}) {
@@ -246,7 +257,7 @@ export class DemoStore {
     return row;
   }
 
-  receipts() { return [...this.state.receipts]; }
+  receipts() { return this.currentWorker && !canSeeAbsences(this.currentWorker) ? [] : [...this.state.receipts]; }
 
   async acknowledgeSummary({ workerId, month, summaryHash }, { acknowledgedAt } = {}) {
     const exists = this.state.receipts.some((r) => r.workerId === workerId && r.month === month && r.summaryHash === summaryHash);
@@ -265,7 +276,7 @@ export class DemoStore {
 
   async adminStaff() {
     this.requireManager();
-    const rank = (w) => (w.active === false ? 10 : 0) + ({ kiosk: 2, inspector: 1 }[w.role] ?? 0);
+    const rank = (w) => (w.active === false ? 10 : 0) + ({ kiosk: 2, inspector: 1, representative: 1 }[w.role] ?? 0);
     return [...this.state.workers]
       .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name))
       .map((w) => ({

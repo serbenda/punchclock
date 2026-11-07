@@ -7,7 +7,7 @@
 
 Se ficha en la tablet del bar con un PIN o desde el móvil con un código QR que cambia cada 30 segundos.
 Los registros no se pueden modificar ni borrar, cada cambio deja rastro,
-y el trabajador, el encargado y la Inspección de Trabajo ven exactamente lo que la ley les permite.
+y el trabajador, el encargado, los representantes de la plantilla y la Inspección de Trabajo ven exactamente lo que la ley les permite.
 
 [![CI](https://github.com/serbenda/punchclock/actions/workflows/ci.yml/badge.svg?branch=development)](https://github.com/serbenda/punchclock/actions/workflows/ci.yml)
 ![Estado](https://img.shields.io/badge/estado-entorno%20de%20pruebas-a9781f)
@@ -55,6 +55,7 @@ Los errores se arreglan con **correcciones**, nunca editando: una parte propone 
 | 🧮 **Horas que cuadran** | Turnos partidos, cierres pasada la medianoche, horas extra (jornada completa) y complementarias (tiempo parcial), ausencias y avisos de descansos y jornadas largas. |
 | 🧾 **Resumen mensual** | Imprimible o en PDF, para entregar con la nómina. El trabajador confirma que lo ha recibido y se le avisa si cambia después. |
 | 🛠️ **Panel de administración** | El encargado da de alta a las personas, les crea la cuenta con un enlace de un solo uso (sin conocer nunca su contraseña), gestiona sus PIN y los datos del bar. |
+| 🤝 **Representantes de la plantilla** | Consultan y exportan todo el registro cuando quieran y ven al momento cada desacuerdo de un trabajador, sin acceso a bajas médicas ni nóminas. |
 | 🕵️ **Inspección bajo demanda** | Cuenta de solo lectura que solo funciona mientras el encargado le da acceso, con fecha de caducidad. Cada acceso queda registrado. |
 | 📴 **Funciona sin conexión** | Los fichajes hechos sin internet se guardan y se envían después como incidencia técnica. |
 | 🌍 **Castellano e inglés** | Se cambia cuando quieras; las fechas siguen el idioma. |
@@ -106,7 +107,7 @@ Es la base de datos la que hace cumplir todas las reglas; el navegador solo mues
 | Capa | Qué garantiza |
 | --- | --- |
 | **Triggers de Postgres** | Hora del servidor, orden de los fichajes (no se puede entrar dos veces seguidas), nada se modifica ni se borra, cadena de huellas, reglas de las correcciones |
-| **Seguridad por filas (RLS)** | Cada trabajador ve lo suyo; el encargado y la Inspección, lo de su empresa; la tablet, solo los nombres |
+| **Seguridad por filas (RLS)** | Cada trabajador ve lo suyo; el encargado, los representantes y la Inspección, lo de su empresa; la tablet, solo los nombres |
 | **Funciones con permisos propios** | PIN de la tablet con bloqueo, código QR rotativo, acceso de la Inspección, verificación de integridad y panel de administración |
 | **Función de servidor** | Altas de cuentas y enlaces de nueva contraseña. Es el único sitio donde existe la clave maestra de Supabase |
 | **Autenticación** | Correo y contraseña, doble factor para encargados (exigido por la base de datos) y altas libres cerradas |
@@ -139,8 +140,8 @@ El código y sus comentarios están en inglés; la documentación, en castellano
 
 | Comando | Qué comprueba |
 | --- | --- |
-| `npm test` | Horas, horas extra, ausencias, correcciones, cadena de huellas, recibos, cola sin conexión, reglas de la tablet y administración |
-| `npm run test:db` | 59 reglas de la base de datos en un Postgres real: hora del servidor, nada se borra, bloqueo de PIN, QR, presencia, correcciones, acceso de la Inspección, doble factor, administración y detección de manipulaciones |
+| `npm test` | Horas, horas extra, ausencias, correcciones, cadena de huellas, recibos, cola sin conexión, reglas de la tablet, representantes, administración y versiones exactas de las librerías |
+| `npm run test:db` | 78 reglas de la base de datos en un Postgres real: hora del servidor, nada se borra, bloqueo de PIN, QR, presencia, correcciones, acceso de la Inspección, representantes, doble factor, administración y detección de manipulaciones |
 | `npm run test:e2e` | Todos los perfiles en un navegador real, los dos idiomas, sin conexión, la tablet, el QR y el panel de administración |
 | `npm run lint` | ESLint |
 
@@ -160,6 +161,8 @@ Las cuatro se ejecutan en cada PR con [GitHub Actions](.github/workflows/ci.yml)
 - [x] Proyecto de pruebas en Supabase (Fráncfort) con todas las reglas en la base de datos
 - [x] Tablet, código QR, modo sin conexión, ausencias, recibos, acceso de la Inspección, registro de accesos y doble factor
 - [x] Panel de administración con altas de cuentas por enlace de un solo uso
+- [x] Perfil de representantes de la plantilla y aviso de desacuerdos
+- [x] Librerías con versión exacta
 - [x] Integración continua, infraestructura del archivo y flujo de sello de tiempo (inactivos hasta configurarlos)
 - [ ] Revisión por la gestoría y ajuste al convenio colectivo
 - [ ] Organización de Supabase a nombre del bar, en plan Pro

@@ -95,6 +95,18 @@ async def main():
         await page.locator('.reject-form button[type="submit"]').click()
         await sign_out(page)
 
+        # The workers' representatives see the disagreement, and nothing outside the record.
+        await sign_in(page, "Comité", "8888")
+        await expect(page.locator(".disputes")).to_contain_text("recogiendo la sala")
+        await expect(page.locator('nav.tabs [data-action="tab"]', has_text="Ausencias")).to_have_count(0)
+        await expect(page.locator('nav.tabs [data-action="tab"]', has_text="Fichar")).to_have_count(0)
+        await tab(page, "Exportar")
+        await expect(page.get_by_role("button", name="Descargar fichajes del mes (CSV)")).to_be_visible()
+        await expect(page.locator(".log")).to_have_count(0)
+        await shot(page, "07-representatives")
+        await sign_out(page)
+        print("ok - representatives see disagreements, export, and no absences or access log")
+
         # Manager: enforce with discrepancy, warnings, absences, inspector access.
         await sign_in(page, "Ana", "1111")
         await tab(page, "Correcciones")

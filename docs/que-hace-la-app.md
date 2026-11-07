@@ -40,7 +40,8 @@ flowchart TD
     C -->|Acepta| D[Se aplica]
     C -->|Rechaza y explica por qué| E{¿Quién la propuso?}
     E -->|El trabajador| F[No se aplica]
-    E -->|El encargado| G[El encargado puede aplicarla igualmente<br/>pero el desacuerdo del trabajador<br/>queda escrito al lado para siempre]
+    E -->|El encargado| R[Los representantes de la plantilla<br/>ven el desacuerdo al momento]
+    R --> G[El encargado puede aplicarla igualmente<br/>pero el desacuerdo del trabajador<br/>queda escrito al lado para siempre]
     D --> H[(El fichaje original NO se borra:<br/>queda marcado como corregido)]
     G --> H
 ```
@@ -78,6 +79,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | **Trabajador** | Solo lo suyo | Fichar, ver sus horas y ausencias, proponer correcciones, responder a las que le propongan, imprimir y confirmar su resumen, crear su PIN | [ET 34.9](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a34); proyecto RD art. 6.1 |
 | **Encargado** | Todo | Lo anterior, ver quién trabaja ahora, avisos, ausencias, correcciones de cualquiera, exportar, dar acceso a la Inspección y **administrar** (personas, cuentas, PIN y datos del bar) | ET 34.9 ("la empresa garantizará") |
+| **Representante de la plantilla** | Todos los fichajes y correcciones, solo lectura | Consultar, exportar, verificar integridad y ver los **desacuerdos**. Sin fecha de caducidad. No ve ausencias, acuses de nómina ni el registro de accesos | ET 34.9; proyecto RD art. 4.b y 6.2 |
 | **Inspección** | Todo, solo lectura | Consultar, exportar, verificar integridad. **Solo mientras el encargado le da acceso** | ET 34.9; proyecto RD art. 6.3 |
 | **Tablet del bar** | Solo los nombres | Mostrar el teclado de PIN y el código QR. No ve fichajes | Proyecto RD art. 4.a y 4.e |
 
@@ -177,9 +179,27 @@ Tres capas, de dentro afuera:
 - Cuando la Inspección lo pide, el encargado pulsa **"Dar acceso 7 días"** en **Exportar**. Puede retirarlo cuando quiera.
 - Mientras tiene acceso, la Inspección puede **consultar a distancia**, exportar y verificar ([proyecto RD art. 6.3](https://ceoecantabria.es/wp-content/uploads/2025/10/4.-Registro-de-jornada-laboral.pdf)).
 
+## Los representantes de la plantilla
+
+Si el bar tiene **comité de empresa** o **delegado de personal**, la ley les da derecho a ver y copiar el registro ([proyecto RD art. 6.2](https://ceoecantabria.es/wp-content/uploads/2025/10/4.-Registro-de-jornada-laboral.pdf)) y a enterarse cuando un trabajador no está de acuerdo con una corrección (art. 4.b).
+
+- El encargado les crea una cuenta con el perfil **Representante de la plantilla**, en **Administración**.
+- Al entrar, lo primero que ven es **Desacuerdos de la plantilla**: las correcciones que un trabajador ha rechazado, primero las que siguen abiertas y después las que el encargado aplicó igualmente.
+- Pueden ver el mes de cualquier persona, exportar a CSV y verificar la integridad. **No pueden** fichar, proponer correcciones ni administrar.
+- **No ven** ausencias (pueden incluir bajas médicas, que son datos de salud), acuses de nómina ni el registro de accesos: solo lo que forma parte del registro de jornada.
+- Si el delegado también trabaja en el bar, tiene **dos perfiles**: el suyo de trabajador, para fichar, y el de representante. Cada uno con su correo (vale `nombre+delegado@gmail.com`).
+
+```mermaid
+flowchart LR
+    A[El encargado propone<br/>cambiar un fichaje] --> B[El trabajador lo rechaza<br/>y explica por qué]
+    B --> C[(Registro de accesos:<br/>desacuerdo comunicado<br/>a los representantes)]
+    B --> D[Los representantes lo ven en<br/>Desacuerdos de la plantilla]
+    D --> E[Pueden hablar con la empresa<br/>antes de que se aplique]
+```
+
 ## Registro de accesos
 
-Queda apuntado, sin posibilidad de borrarlo, **quién** inicia sesión, exporta, imprime resúmenes, verifica la integridad, cambia su PIN o da y retira acceso a la Inspección.
+Queda apuntado, sin posibilidad de borrarlo, **quién** inicia sesión, exporta, imprime resúmenes, verifica la integridad, cambia su PIN o da y retira acceso a la Inspección, y **cada desacuerdo comunicado a los representantes**.
 
 ## Seguridad de las cuentas
 
@@ -204,7 +224,7 @@ flowchart TD
 | Qué | Para qué |
 | --- | --- |
 | **Datos del bar** | Nombre y **presencia obligatoria** (solo se ficha en la tablet o con su QR) |
-| **Añadir / Editar** | Nombre, perfil (trabajador, encargado, Inspección o tablet), contrato y horas semanales |
+| **Añadir / Editar** | Nombre, perfil (trabajador, encargado, representante, Inspección o tablet), contrato y horas semanales |
 | **Crear cuenta** | Genera el enlace de alta. El encargado **nunca conoce** la contraseña |
 | **Enlace para nueva contraseña** | Si alguien la olvida |
 | **Borrar PIN / Desbloquear PIN** | Si alguien olvida su PIN o lo bloquea por equivocarse 5 veces |
@@ -221,8 +241,8 @@ En la **demo** no hay correos: al crear una cuenta, la app enseña un PIN tempor
 | Qué | Formato | Quién |
 | --- | --- | --- |
 | Resumen mensual de una persona | Página imprimible o PDF | Trabajador, encargado, Inspección |
-| Todos los fichajes de un mes | CSV (se abre en Excel) | Encargado, Inspección |
-| Correcciones de un mes | CSV | Encargado, Inspección |
+| Todos los fichajes de un mes | CSV (se abre en Excel) | Encargado, representantes, Inspección |
+| Correcciones de un mes | CSV | Encargado, representantes, Inspección |
 
 Los CSV incluyen la huella de cada registro.
 
@@ -237,6 +257,7 @@ Abre la web con `?demo=1` al final de la dirección. Se cargan datos ficticios c
 | **Ana** | Encargada | Completa, 40 h | `1111` | Una corrección de Luis pendiente y un día largo sin pausa |
 | **Luis** | Trabajador | Completa, 40 h | `2222` | Turnos partidos, cierres pasada la medianoche, horas extra y vacaciones próximas |
 | **Marta** | Trabajadora | Parcial, 20 h | `3333` | Horas complementarias, un día de baja y una corrección del encargado pendiente de responder |
+| **Comité de empresa** | Representante | — | `8888` | Ve los desacuerdos de la plantilla |
 | **Inspección** | Inspección | — | `9999` | Acceso concedido 7 días |
 | **Tablet del bar** | Tablet | — | `0000` | Pantalla de fichar con PIN y código QR |
 
@@ -245,9 +266,10 @@ Abre la web con `?demo=1` al final de la dirección. Se cargan datos ficticios c
 1. Entra como **Luis** y ficha **Entrar**, **Pausa**, **Volver** y **Salir**.
 2. En **Ajustes**, cámbiale el PIN. En **Mi mes**, ve al mes anterior y pulsa **He recibido mi resumen**.
 3. Entra como **Marta** y **rechaza** la corrección del encargado escribiendo tu desacuerdo.
-4. Entra como **Ana**: aplícala igualmente y comprueba que el desacuerdo sigue visible. Revisa **Avisos** y registra una **ausencia**.
-5. En **Exportar**, **retira el acceso** a la Inspección e intenta entrar como Inspección: no podrá. Dale acceso otra vez.
-6. En **Administración**, añade a una persona, pulsa **Crear cuenta** y entra con el PIN temporal que te enseña. Después, dala de baja.
-7. Entra como **Tablet del bar**: toca a Marta, escribe `3333` y ficha. Prueba también un PIN equivocado.
-8. Entra como **Inspección**: exporta el mes en CSV y pulsa **Verificar integridad**.
-9. Para empezar de cero: **Reiniciar demo**, abajo del todo.
+4. Entra como **Comité de empresa**: el desacuerdo de Marta aparece arriba del todo.
+5. Entra como **Ana**: aplícala igualmente y comprueba que el desacuerdo sigue visible. Revisa **Avisos** y registra una **ausencia**.
+6. En **Exportar**, **retira el acceso** a la Inspección e intenta entrar como Inspección: no podrá. Dale acceso otra vez.
+7. En **Administración**, añade a una persona, pulsa **Crear cuenta** y entra con el PIN temporal que te enseña. Después, dala de baja.
+8. Entra como **Tablet del bar**: toca a Marta, escribe `3333` y ficha. Prueba también un PIN equivocado.
+9. Entra como **Inspección**: exporta el mes en CSV y pulsa **Verificar integridad**.
+10. Para empezar de cero: **Reiniciar demo**, abajo del todo.

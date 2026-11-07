@@ -3,7 +3,7 @@
 # Usage: PGHOST=... PGUSER=postgres tests/sql/run.sh
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-files=(tests/sql/supabase_stub.sql supabase/migrations/*.sql tests/sql/rules.sql tests/sql/admin.sql)
+files=(tests/sql/supabase_stub.sql supabase/migrations/*.sql tests/sql/rules.sql tests/sql/admin.sql tests/sql/representatives.sql)
 args=()
 for f in "${files[@]}"; do args+=(-f "$f"); done
 psql -q -v ON_ERROR_STOP=1 "${args[@]}"
