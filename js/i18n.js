@@ -2,7 +2,8 @@
 // because the people who clock in are Spanish-speaking staff.
 
 const ES = {
-  appName: 'punchclock',
+  appName: 'jornada',
+  pageTitle: 'jornada · registro horario',
   demoBanner: 'Modo demo: datos ficticios guardados solo en este navegador. No uses datos reales.',
   resetDemo: 'Reiniciar demo',
   resetConfirm: '¿Borrar todos los fichajes de prueba y volver a cargar los datos de ejemplo?',
@@ -296,6 +297,7 @@ const ES = {
 
 const EN = {
   appName: 'punchclock',
+  pageTitle: 'punchclock · working-time records',
   demoBanner: 'Demo mode: fictional data stored only in this browser. Do not use real data.',
   resetDemo: 'Reset demo',
   resetConfirm: 'Delete all test punches and reload the sample data?',
@@ -599,6 +601,7 @@ export function setLang(lang) {
   if (hasBrowser) {
     window.localStorage.setItem(LANG_KEY, lang);
     document.documentElement.lang = lang;
+    document.title = t('pageTitle'); // the app is called "jornada" in Spanish and "punchclock" in English
   }
 }
 

@@ -159,8 +159,10 @@ export function activeAbsences(absences) {
 export function absenceByDay(absences, workerId) {
   const days = new Map();
   for (const a of activeAbsences(absences).filter((x) => x.workerId === workerId)) {
-    for (let d = fromKey(a.fromDate); dayKey(d) <= a.toDate; d.setDate(d.getDate() + 1)) {
+    const d = fromKey(a.fromDate);
+    while (dayKey(d) <= a.toDate) {
       days.set(dayKey(d), a.kind);
+      d.setDate(d.getDate() + 1);
     }
   }
   return days;
