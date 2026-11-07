@@ -69,7 +69,7 @@ Si no se registra la jornada: **multa de 751 a 7.500 €** ([LISOS](#15-lisos--l
 **💬 En sencillo:** hay que **guardar los fichajes 4 años**, y durante ese tiempo tienen que poder verlos **tres personas o grupos**: el propio trabajador, sus representantes (comité o delegados, si existen) y la Inspección de Trabajo. **Nadie más.**
 
 **⚙️ En punchclock:**
-- **4 años:** los fichajes nunca se borran (ver `js/ledger.js`; en Supabase, `supabase/schema.sql` quita el permiso de borrar).
+- **4 años:** los fichajes nunca se borran (ver `js/ledger.js`; en Supabase, `supabase/migrations/` quita el permiso de borrar).
 - **Quién lo ve:** tres perfiles de acceso. El **trabajador** ve solo lo suyo; el **encargado** ve todo y corrige; la **Inspección** ve todo en solo lectura y puede exportar. Ver `js/roles.js`.
 
 ---
@@ -193,7 +193,7 @@ Los fichajes son **datos personales**: dicen quién trabaja, cuándo y cuánto. 
 
 **💬 En sencillo:** los datos tienen que estar protegidos: que nadie sin permiso pueda verlos, cambiarlos o perderlos.
 
-**⚙️ En punchclock (versión Supabase):** acceso solo con usuario y contraseña, cada perfil ve solo lo que le toca, conexión cifrada (HTTPS), copias de seguridad diarias y servidores en la UE. Ver `supabase/schema.sql`.
+**⚙️ En punchclock (versión Supabase):** acceso solo con usuario y contraseña, cada perfil ve solo lo que le toca, conexión cifrada (HTTPS), copias de seguridad diarias y servidores en la UE. Ver `supabase/migrations/`.
 
 ### 2.4 [LOPDGDD, artículo 90](https://www.boe.es/buscar/act.php?id=BOE-A-2018-16673#a90) — geolocalización
 
@@ -328,7 +328,7 @@ Lo usamos porque es la mejor pista de cómo será la obligación. Si la app ya l
 | Requisito | Norma | Estado | Dónde está en punchclock |
 | --- | --- | --- | --- |
 | Hora de entrada y salida cada día | [ET 34.9](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a34) | ✅ | `js/ledger.js`, `js/timesheet.js` |
-| Conservar 4 años | [ET 34.9](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a34) | ✅ | Nada se borra; `supabase/schema.sql` |
+| Conservar 4 años | [ET 34.9](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a34) | ✅ | Nada se borra; `supabase/migrations/` |
 | Acceso de trabajador, representantes e Inspección | [ET 34.9](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a34) | ✅ | `js/roles.js` |
 | Total mensual y copia con la nómina (parcial) | [ET 12.4.c](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a12) | ✅ | `js/timesheet.js`, `js/export.js` |
 | Total y copia con la nómina (horas extra) | [ET 35.5](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a35) | ✅ | `js/timesheet.js`, `js/export.js` |

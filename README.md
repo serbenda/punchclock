@@ -33,7 +33,7 @@ No build step and no dependencies: it is plain HTML, CSS and ES modules, so it r
 | `js/seed.js` | Fictional demo data with the hard cases (split shifts, closings after midnight, disputes) |
 | `js/i18n.js` | Spanish and English interface strings |
 | `js/app.js` | User interface |
-| `supabase/schema.sql` | Phase 2 database: server time, append-only tables, hash chain and row-level security |
+| `supabase/migrations/` | Phase 2 database: server time, append-only tables, hash chain and row-level security |
 
 ## Roadmap
 

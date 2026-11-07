@@ -3,7 +3,7 @@
 // The store only exposes *append* operations: there is no method to edit or
 // delete a punch or a correction step. Phase 2 replaces this class with a
 // Supabase-backed store that offers the same methods, where the database
-// itself refuses UPDATE and DELETE (see supabase/schema.sql).
+// itself refuses UPDATE and DELETE (see supabase/migrations/).
 //
 // Data minimisation (GDPR art. 5.1.c): per worker we keep only a name, a role,
 // the type of contract and the contracted weekly hours.
