@@ -101,6 +101,15 @@ create trigger correction_actions_append_only
 
 revoke update, delete, truncate on public.punches, public.correction_actions from anon, authenticated;
 
+-- Explicit grants: the project is created with "Automatically expose new tables"
+-- turned off, so only what is granted here is reachable through the Data API.
+-- Anonymous visitors get nothing; signed-in users are further limited by RLS below.
+revoke all on public.companies, public.workers, public.punches, public.correction_actions from anon;
+grant usage on schema public to authenticated;
+grant select on public.companies, public.workers to authenticated;
+grant select, insert on public.punches, public.correction_actions to authenticated;
+grant execute on function public.current_worker() to authenticated;
+
 -- ---------------------------------------------------------------- punches: time, sequence, chain
 
 create or replace function public.seal_punch()
@@ -289,6 +298,9 @@ create policy "read corrections" on public.correction_actions
 
 create policy "write correction steps" on public.correction_actions
   for insert to authenticated with check ((public.current_worker()).role in ('worker', 'manager'));
+
+-- Defined after the grants block above, so granted here.
+grant execute on function public.correction_status(uuid) to authenticated;
 
 -- ---------------------------------------------------------------- retention (4 years)
 
