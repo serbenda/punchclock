@@ -143,9 +143,10 @@ El código y sus comentarios están en inglés; la documentación, en castellano
 | `npm test` | Horas, horas extra, ausencias, correcciones, cadena de huellas, recibos, cola sin conexión, reglas de la tablet, representantes, administración y versiones exactas de las librerías |
 | `npm run test:db` | 78 reglas de la base de datos en un Postgres real: hora del servidor, nada se borra, bloqueo de PIN, QR, presencia, correcciones, acceso de la Inspección, representantes, doble factor, administración y detección de manipulaciones |
 | `npm run test:e2e` | Todos los perfiles en un navegador real, los dos idiomas, sin conexión, la tablet, el QR y el panel de administración |
+| `npm run test:supabase` | La misma web contra un **Supabase de verdad** levantado en local: inicio de sesión, alta de cuentas con la función de servidor, fichaje con la hora del servidor, representantes y verificación de integridad |
 | `npm run lint` | ESLint |
 
-Las cuatro se ejecutan en cada PR con [GitHub Actions](.github/workflows/ci.yml).
+Las cinco se ejecutan en cada PR con [GitHub Actions](.github/workflows/ci.yml).
 
 ## Documentación
 

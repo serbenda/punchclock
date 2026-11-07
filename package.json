@@ -10,7 +10,8 @@
     "test:db": "tests/sql/run.sh",
     "test:e2e": "python3 tests/e2e/smoke.py",
     "lint": "npx --yes eslint@9 .",
-    "vendor": "node scripts/vendor.mjs"
+    "vendor": "node scripts/vendor.mjs",
+    "test:supabase": "python3 tests/e2e/supabase_smoke.py"
   },
   "engines": {
     "node": ">=20"

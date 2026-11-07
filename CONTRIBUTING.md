@@ -24,6 +24,23 @@ PGHOST=... PGUSER=postgres npm run test:db # reglas de la base de datos en un Po
 npm start & BASE_URL=http://localhost:8000 npm run test:e2e   # navegador (necesita Playwright)
 ```
 
+### Contra un Supabase de verdad, en tu ordenador
+
+Necesitas Docker y la [CLI de Supabase](https://supabase.com/docs/guides/local-development). `supabase start` levanta una copia local con todas las migraciones y la función de servidor; nada sale de tu ordenador.
+
+```sh
+supabase start
+eval "$(supabase status -o env)"
+# Apunta la web a la copia local (no hagas commit de este cambio):
+echo "export const SUPABASE = Object.freeze({ url: '$API_URL', publishableKey: '$ANON_KEY' });" > js/config.js
+npm start &
+API_URL=$API_URL SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY DB_URL=$DB_URL npm run test:supabase
+git checkout js/config.js
+supabase stop
+```
+
+Las claves que imprime `supabase status` son las de la copia local, iguales para todo el mundo. **No** son las del proyecto de verdad.
+
 ## Librerías de terceros
 
 La web solo usa dos librerías: **supabase-js** (conexión con la base de datos) y **qrcode-generator** (dibujo del QR). Las dos tienen **versión exacta**, sin rangos tipo `^2`, para que nadie pueda cambiar el código que se ejecuta sin que lo veamos.

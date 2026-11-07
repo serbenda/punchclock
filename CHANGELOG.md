@@ -5,6 +5,7 @@ Los cambios importantes del proyecto. El formato sigue [Keep a Changelog](https:
 ## [Sin publicar]
 
 ### Añadido
+- **Prueba en navegador contra un Supabase real** en la integración continua: `supabase start` aplica las migraciones y sirve la función de servidor, y la prueba recorre el alta de cuentas, el fichaje, los representantes y la verificación.
 - **Representantes de la plantilla** (proyecto de RD, art. 4.b y 6.2): nuevo perfil que consulta, exporta y verifica todo el registro sin fecha de caducidad, con un apartado de **desacuerdos** de la plantilla. Cada rechazo de un trabajador a una corrección del encargado queda en el registro de accesos como comunicado a los representantes. No ven ausencias, acuses ni el registro de accesos. Migración `004_representatives.sql`.
 - **Librerías con versión exacta** (supabase-js 2.118.0 y qrcode-generator 1.4.4), declaradas en un único sitio, [`js/libs.js`](js/libs.js), y script `npm run vendor` para copiarlas dentro del repositorio con su huella SHA-384. Una prueba impide cargar código de un CDN desde cualquier otro archivo.
 - **Panel de administración** para encargados: datos del bar, "presencia obligatoria", alta y edición de personas (perfil, contrato y horas), bajas y reactivaciones, borrar o desbloquear PIN.
