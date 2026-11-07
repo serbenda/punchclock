@@ -2,7 +2,8 @@
 // always shows recent activity. It deliberately includes the hard cases:
 // split shifts, closings after midnight, short rest between days, a part-time
 // worker with complementary hours, a forgotten clock-out fixed by a
-// correction, and corrections waiting for an answer.
+// correction, corrections waiting for an answer, absences, and the bar's
+// tablet account.
 
 import { addDays, dayKey } from './format.js';
 import { PUNCH_TYPES as P } from './timesheet.js';
@@ -12,7 +13,10 @@ const WORKERS = [
   { id: 'luis', name: 'Luis', role: 'worker', schedule: 'full', weeklyHours: 40, pin: '2222' },
   { id: 'marta', name: 'Marta', role: 'worker', schedule: 'part', weeklyHours: 20, pin: '3333' },
   { id: 'inspeccion', name: 'Inspección', role: 'inspector', schedule: null, weeklyHours: null, pin: '9999' },
+  { id: 'tablet', name: 'Tablet del bar', role: 'kiosk', schedule: null, weeklyHours: null, pin: '0000' },
 ];
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 const DAYS_BACK = 21;
 
@@ -32,7 +36,11 @@ function lastWeekday(weekday) {
 
 export async function seedDemo(store) {
   store.setCompany({ name: 'Bar de prueba (demo)' });
-  WORKERS.forEach((w) => store.addWorker({ ...w }));
+  WORKERS.forEach((w) => store.addWorker({
+    ...w,
+    // The inspectorate can sign in for the next 7 days; a manager can extend or revoke it.
+    accessUntil: w.role === 'inspector' ? new Date(Date.now() + 7 * DAY_MS).toISOString() : null,
+  }));
 
   const punches = [];
   const add = (workerId, type, date, key) => punches.push({ id: crypto.randomUUID(), workerId, type, at: date, key });
@@ -137,6 +145,12 @@ export async function seedDemo(store) {
   for (const a of actions.filter((x) => x.recordedAt <= now)) {
     await store.appendCorrectionAction(a.fields, { recordedAt: a.recordedAt });
   }
+
+  // Luis has a week of holidays starting in 10 days; Marta was off sick 9 days ago.
+  await store.addAbsence({ workerId: 'luis', kind: 'vacation', fromDate: dayKey(addDays(now, 10)), toDate: dayKey(addDays(now, 14)), note: null },
+    { by: 'ana', recordedAt: at(3, '11:00') });
+  await store.addAbsence({ workerId: 'marta', kind: 'sick_leave', fromDate: dayKey(addDays(now, -9)), toDate: dayKey(addDays(now, -9)), note: 'Baja de un día' },
+    { by: 'ana', recordedAt: at(8, '10:00') });
 
   return { seededAt: dayKey(now) };
 }

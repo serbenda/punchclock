@@ -8,6 +8,7 @@ export const ROLES = Object.freeze({
   WORKER: 'worker',
   MANAGER: 'manager',
   INSPECTOR: 'inspector',
+  KIOSK: 'kiosk', // the bar's tablet: shows names, PIN pad and QR code; reads no records
 });
 
 /** Inspectors only read. Everyone else clocks in for themselves. */

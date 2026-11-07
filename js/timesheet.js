@@ -144,9 +144,46 @@ export function dailyTotals(worker, shifts) {
   return ordered;
 }
 
+export const ABSENCE_KINDS = Object.freeze(['vacation', 'sick_leave', 'leave', 'holiday', 'other']);
+
+/**
+ * Absences in force: rows that were not cancelled later. Absences are
+ * append-only, so a cancellation is a new row whose `cancels` points back.
+ */
+export function activeAbsences(absences) {
+  const cancelled = new Set(absences.filter((a) => a.cancels).map((a) => a.cancels));
+  return absences.filter((a) => !a.cancels && !cancelled.has(a.id));
+}
+
+/** Map of 'YYYY-MM-DD' -> absence kind for one worker. */
+export function absenceByDay(absences, workerId) {
+  const days = new Map();
+  for (const a of activeAbsences(absences).filter((x) => x.workerId === workerId)) {
+    for (let d = fromKey(a.fromDate); dayKey(d) <= a.toDate; d.setDate(d.getDate() + 1)) {
+      days.set(dayKey(d), a.kind);
+    }
+  }
+  return days;
+}
+
+function fromKey(key) {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
 /** Everything the monthly summary (handed out with the payslip) needs. */
-export function monthSummary(worker, shifts, month) {
-  const days = dailyTotals(worker, shifts).filter((d) => d.dayKey.startsWith(month));
+export function monthSummary(worker, shifts, month, absences = []) {
+  const absent = absenceByDay(absences, worker.id);
+  const worked = dailyTotals(worker, shifts).filter((d) => d.dayKey.startsWith(month));
+  const byKey = new Map(worked.map((d) => [d.dayKey, { ...d, absence: absent.get(d.dayKey) ?? null }]));
+  for (const [key, kind] of absent) {
+    if (key.startsWith(month) && !byKey.has(key)) {
+      byKey.set(key, { dayKey: key, shifts: [], workedMs: 0, breakMs: 0, ordinaryMs: 0, extraMs: 0, absence: kind });
+    }
+  }
+  const days = [...byKey.values()].sort((a, b) => a.dayKey.localeCompare(b.dayKey));
+  const absenceDays = {};
+  for (const d of days) if (d.absence) absenceDays[d.absence] = (absenceDays[d.absence] ?? 0) + 1;
   const totals = days.reduce(
     (t, d) => ({
       workedMs: t.workedMs + d.workedMs,
@@ -159,7 +196,7 @@ export function monthSummary(worker, shifts, month) {
   return {
     month,
     days,
-    totals,
+    totals: { ...totals, absenceDays },
     extraKind: worker.schedule === 'part' ? 'complementary' : 'extra',
   };
 }
@@ -168,9 +205,16 @@ export function monthSummary(worker, shifts, month) {
  * Possible breaches of the Workers' Statute, for a manager to review.
  * The app never blocks anyone: it only points things out.
  */
-export function findWarnings(worker, shifts, anomalies, { since, now = new Date() } = {}) {
+export function findWarnings(worker, shifts, anomalies, { since, now = new Date(), absences = [] } = {}) {
   const warnings = [];
   const days = dailyTotals(worker, shifts);
+  const absent = absenceByDay(absences, worker.id);
+
+  for (const day of days) {
+    if (day.workedMs > 0 && absent.has(day.dayKey)) {
+      warnings.push({ type: 'workedDuringAbsence', at: day.shifts[0].start, workerId: worker.id, kind: absent.get(day.dayKey) });
+    }
+  }
 
   for (const day of days) {
     if (day.workedMs > LIMITS.maxDailyWork) {
