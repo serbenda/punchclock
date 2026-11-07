@@ -24,6 +24,22 @@ PGHOST=... PGUSER=postgres npm run test:db # reglas de la base de datos en un Po
 npm start & BASE_URL=http://localhost:8000 npm run test:e2e   # navegador (necesita Playwright)
 ```
 
+## Librerías de terceros
+
+La web solo usa dos librerías: **supabase-js** (conexión con la base de datos) y **qrcode-generator** (dibujo del QR). Las dos tienen **versión exacta**, sin rangos tipo `^2`, para que nadie pueda cambiar el código que se ejecuta sin que lo veamos.
+
+- Las versiones se declaran **solo** en [`js/libs.js`](js/libs.js) y en `devDependencies` de `package.json`, y tienen que coincidir. `npm test` lo comprueba.
+- Mientras no se copien al repositorio, se cargan de jsDelivr con esa versión exacta.
+- Para copiarlas dentro del repositorio (recomendado antes de usar la app de verdad):
+
+  ```sh
+  npm ci          # instala exactamente las versiones de package.json
+  npm run vendor  # las empaqueta en js/vendor/ y anota su huella SHA-384
+  ```
+
+  Haz commit de `js/vendor/`. A partir de ahí la web no descarga nada de terceros, y `npm test` comprueba que cada archivo coincide con su huella.
+- Para actualizar una librería: cambia la versión en los dos sitios, revisa sus notas de versión, vuelve a ejecutar `npm run vendor` y abre una PR solo con ese cambio.
+
 ## Secretos
 
 No subas nunca secretos al repositorio. La URL de Supabase y la clave *publishable* de `js/config.js` son públicas por diseño. La clave `service_role`, las contraseñas de la base de datos y `terraform.tfvars` no deben estar nunca en el repositorio. La función de servidor recibe la clave `service_role` de Supabase como variable de entorno; no hay que configurarla a mano.

@@ -5,6 +5,7 @@
 import { getLang, setLang, t } from './i18n.js';
 import { formatTime, monthKey } from './format.js';
 import { SUPABASE } from './config.js';
+import { loadLib } from './libs.js';
 import { DemoStore } from './store.js';
 import { allowedPunches, buildShifts, currentStatus, monthSummary } from './timesheet.js';
 import { KINDS, canEnforce, canRespond, canWithdraw, deriveCorrections, effectivePunches } from './corrections.js';
@@ -23,7 +24,6 @@ import { adminView } from './views/admin.js';
 
 const IDLE_LOGOUT_MS = 2 * 60 * 1000; // shared device: sign out after 2 minutes without activity
 const KIOSK_RESET_MS = 30 * 1000;     // tablet: close an unfinished PIN entry after 30 seconds
-const QR_LIBRARY = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm';
 
 const TABS = {
   [ROLES.WORKER]: ['punch', 'month', 'corrections', 'settings'],
@@ -207,7 +207,7 @@ async function refreshQr() {
 /** Draws a QR code as SVG, or returns null if the library can't be loaded. */
 async function qrSvg(text) {
   try {
-    const { default: qrcode } = await import(QR_LIBRARY);
+    const { default: qrcode } = await loadLib('qrcode');
     const qr = qrcode(0, 'M');
     qr.addData(text);
     qr.make();

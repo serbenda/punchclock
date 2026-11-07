@@ -5,6 +5,7 @@ Los cambios importantes del proyecto. El formato sigue [Keep a Changelog](https:
 ## [Sin publicar]
 
 ### Añadido
+- **Librerías con versión exacta** (supabase-js 2.118.0 y qrcode-generator 1.4.4), declaradas en un único sitio, [`js/libs.js`](js/libs.js), y script `npm run vendor` para copiarlas dentro del repositorio con su huella SHA-384. Una prueba impide cargar código de un CDN desde cualquier otro archivo.
 - **Panel de administración** para encargados: datos del bar, "presencia obligatoria", alta y edición de personas (perfil, contrato y horas), bajas y reactivaciones, borrar o desbloquear PIN.
 - **Altas de cuentas por enlace de un solo uso**, generado por una función de servidor (Edge Function). El encargado nunca conoce la contraseña, y la clave maestra de Supabase nunca llega al navegador.
 - Pantalla **"Crea tu contraseña"** al abrir un enlace de alta o de nueva contraseña.

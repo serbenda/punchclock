@@ -3,8 +3,10 @@
 // server time, append-only tables, who may clock in or answer a correction,
 // the tablet PIN lock, the QR code, inspector access and Row Level Security.
 
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+import { loadLib } from './libs.js';
 import { OfflineError } from './store.js';
+
+const { createClient } = await loadLib('supabase');
 
 const PAGE = 1000; // PostgREST returns at most 1,000 rows per request
 

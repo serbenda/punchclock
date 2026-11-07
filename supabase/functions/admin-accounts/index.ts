@@ -15,7 +15,7 @@
 // company, through current_worker() and the same rules as the rest of the app
 // (including two-factor for managers who enrolled it).
 
-import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
