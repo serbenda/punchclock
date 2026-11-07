@@ -1,39 +1,99 @@
 /* punchclock: a time clock for a bar's back room.
    One typeface (Archivo) used across its width axis: condensed and heavy for
    the stamped clock and times, normal width for the interface.
-   Colour carries meaning: green = clock in, red = clock out, brass = pause. */
+   Colour carries meaning, as on a traffic light: green = clock in,
+   amber = pause, red = clock out. Cobalt is the brand (logo, main buttons,
+   active tab) and never means a state. Two themes, day and night. */
 
 :root {
-  --ink: #1c2a23;
-  --paper: #edf0ea;
-  --surface: #f7f9f5;
-  --rule: #c5cfc6;
-  --muted: #56655b;
-  --in: #2d7a4b;
-  --out: #a8382b;
-  --pause: #8a6a12;
-  --brass: #a9781f;
-  --focus: #1f5fbf;
+  /* Day ("la sala"): calm, cool light, cobalt like Spanish tiles. */
+  --ink: #1c2230;
+  --paper: #f2f4f7;
+  --surface: #ffffff;
+  --rule: #dde2ea;
+  --muted: #5b6474;
+  --brand: #2b59c3;
+  --brand-strong: #1f449c;
+  --brand-soft: #e8eefb;
+  --in: #1d7f46;
+  --in-soft: #e3f4ea;
+  --out: #c93a3a;
+  --pause: #a85a07;
+  --pause-soft: #fbeedb;
+  --brass: #a85a07;
+  --focus: #2b59c3;
   --on-color: #ffffff;
-  --radius-control: 10px;
+  --header-bg: #ffffff;
+  --header-fg: #1c2230;
+  --header-muted: #5b6474;
+  --banner-bg: #fdeab3;
+  --banner-fg: #1c2230;
+  --shadow: 0 1px 2px rgba(28, 34, 48, 0.06), 0 4px 14px rgba(28, 34, 48, 0.06);
+  --avatar-l: 92%;
+  --avatar-text-l: 30%;
+  --radius-control: 12px;
   --space: 1rem;
-  color-scheme: light dark;
+  color-scheme: light;
 }
 
+/* Night: follows the device unless the person picked day or night (js/theme.js). */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --ink: #e2e8e1;
-    --paper: #121a16;
-    --surface: #1a241f;
-    --rule: #33443a;
-    --muted: #9aaa9f;
-    --in: #4caf74;
-    --out: #e06a5b;
-    --pause: #d5a73e;
-    --brass: #d5a73e;
-    --focus: #7fb0ff;
-    --on-color: #0e1511;
+  :root:not([data-theme="day"]) {
+    /* Night ("la barra"): deep navy for the closing shift, colours that glow without glare. */
+    --ink: #e9edf5;
+    --paper: #0e1420;
+    --surface: #172033;
+    --rule: #2a354d;
+    --muted: #9ba7bf;
+    --brand: #7d9cff;
+    --brand-strong: #a9bdff;
+    --brand-soft: #1c2742;
+    --in: #3ccf7f;
+    --in-soft: #11291f;
+    --out: #ff7b7b;
+    --pause: #f6b93b;
+    --pause-soft: #2d2412;
+    --brass: #f6b93b;
+    --focus: #a9bdff;
+    --on-color: #0b111c;
+    --header-bg: #121a2a;
+    --header-fg: #e9edf5;
+    --header-muted: #9ba7bf;
+    --banner-bg: #3a3014;
+    --banner-fg: #fde3a1;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --avatar-l: 26%;
+    --avatar-text-l: 86%;
+    color-scheme: dark;
   }
+}
+:root[data-theme="night"] {
+  /* Night ("la barra"): deep navy for the closing shift, colours that glow without glare. */
+  --ink: #e9edf5;
+  --paper: #0e1420;
+  --surface: #172033;
+  --rule: #2a354d;
+  --muted: #9ba7bf;
+  --brand: #7d9cff;
+  --brand-strong: #a9bdff;
+  --brand-soft: #1c2742;
+  --in: #3ccf7f;
+  --in-soft: #11291f;
+  --out: #ff7b7b;
+  --pause: #f6b93b;
+  --pause-soft: #2d2412;
+  --brass: #f6b93b;
+  --focus: #a9bdff;
+  --on-color: #0b111c;
+  --header-bg: #121a2a;
+  --header-fg: #e9edf5;
+  --header-muted: #9ba7bf;
+  --banner-bg: #3a3014;
+  --banner-fg: #fde3a1;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --avatar-l: 26%;
+  --avatar-text-l: 86%;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -70,8 +130,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .demo-banner {
   margin: 0;
   padding: 0.5rem var(--space);
-  background: var(--brass);
-  color: var(--on-color);
+  background: var(--banner-bg);
+  color: var(--banner-fg);
   font-size: 0.9rem;
   font-weight: 600;
   text-align: center;
@@ -79,22 +139,60 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .topbar {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 1rem;
-  padding: 0.75rem var(--space);
-  border-bottom: 2px solid var(--ink);
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.7rem var(--space);
+  background: var(--header-bg);
+  color: var(--header-fg);
+  border-bottom: 1px solid var(--rule);
 }
+.topbar-main { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+.topbar-user { display: flex; align-items: center; gap: 0.6rem; }
+.topbar-user .avatar { width: 2rem; height: 2rem; margin: 0; font-size: 0.8rem; }
+.topbar-user .link { margin-left: auto; color: var(--header-muted); }
+.who { font-weight: 700; }
+.who-role { font-weight: 500; color: var(--header-muted); margin-left: 0.25rem; }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex: none;
+  color: var(--brand-strong);
   font-stretch: 75%;
   font-weight: 800;
-  font-size: 1.5rem;
+  font-size: 1.55rem;
   letter-spacing: -0.01em;
 }
+.brand .logo { width: 1.9rem; height: 1.9rem; flex: none; }
+.topbar .company { color: var(--header-muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.settings-bar { display: inline-flex; gap: 0.4rem; align-items: center; margin-left: auto; flex: none; }
+.topbar .settings-bar .lang { margin: 0; }
 
-.company { color: var(--muted); }
-.who { margin-left: auto; font-weight: 600; }
+@media (min-width: 46rem) {
+  .topbar { flex-direction: row; align-items: center; gap: 1.25rem; }
+  .topbar-main { flex: 1; }
+  .topbar-user { display: flex; order: 2; }
+  .topbar-user .link { margin-left: 0.5rem; }
+}
+
+.theme-toggle {
+  min-height: 2.25rem;
+  padding: 0.2rem 0.7rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.theme-toggle:hover { border-color: var(--brand); }
+.theme-toggle { display: inline-flex; align-items: center; gap: 0.35rem; }
+@media (max-width: 30rem) {
+  .theme-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .theme-toggle { padding: 0.2rem 0.55rem; }
+}
 
 .content, .login {
   width: 100%;
@@ -121,8 +219,9 @@ button { cursor: pointer; }
   border: 2px solid transparent;
   font-weight: 700;
 }
-.primary { background: var(--ink); color: var(--paper); }
-.secondary { background: transparent; border-color: var(--ink); }
+.primary { background: var(--brand); color: #ffffff; border-color: var(--brand); }
+.primary:hover { background: var(--brand-strong); }
+.secondary { background: var(--surface); border-color: var(--brand); color: var(--brand-strong); }
 .danger { background: var(--out); color: var(--on-color); }
 
 .link {
@@ -163,7 +262,7 @@ input, select, textarea {
 .kinds { border: none; padding: 0; margin: 0 0 1rem; }
 .kinds legend { font-weight: 600; margin-bottom: 0.4rem; }
 .kinds label { display: flex; align-items: center; gap: 0.6rem; padding: 0.35rem 0; }
-.kinds input { width: 1.25rem; min-height: 1.25rem; accent-color: var(--ink); }
+.kinds input { width: 1.25rem; min-height: 1.25rem; accent-color: var(--brand); }
 
 .flash { padding: 0.75rem 1rem; border-left: 5px solid var(--in); background: var(--surface); font-weight: 600; }
 .flash.error { border-left-color: var(--out); }
@@ -200,7 +299,7 @@ input, select, textarea {
   font-weight: 600;
   color: var(--muted);
 }
-.tab.active { color: var(--ink); border-bottom-color: var(--ink); }
+.tab.active { color: var(--brand-strong); border-bottom-color: var(--brand); }
 
 .segmented { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
 .segmented button {
@@ -211,7 +310,7 @@ input, select, textarea {
   background: var(--surface);
   font-weight: 600;
 }
-.segmented button.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.segmented button.active { background: var(--brand); color: #ffffff; border-color: var(--brand); }
 
 /* ---------------------------------------------------------------- the clock */
 
@@ -223,8 +322,8 @@ input, select, textarea {
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   padding: 0.5rem 0 0.35rem;
-  border-top: 3px double var(--ink);
-  border-bottom: 3px double var(--ink);
+  border-top: 3px solid var(--brand);
+  border-bottom: 3px solid var(--brand);
   text-align: center;
 }
 
@@ -258,9 +357,25 @@ input, select, textarea {
   align-items: flex-start;
   gap: 0.15rem;
   text-align: left;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--rule);
+  border-left: 6px solid var(--brand);
   border-radius: var(--radius-control);
   background: var(--surface);
+}
+.person:hover { border-color: var(--brand); }
+.person { box-shadow: var(--shadow); border-left-width: 2px; border-left-color: var(--rule); }
+
+.avatar {
+  width: 2.75rem;
+  height: 2.75rem;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  background: hsl(var(--hue) 70% var(--avatar-l));
+  color: hsl(var(--hue) 60% var(--avatar-text-l));
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: 0.02em;
 }
 .person-name { font-stretch: 80%; font-weight: 800; font-size: 1.6rem; line-height: 1.1; }
 .person-role { color: var(--muted); }
@@ -286,7 +401,7 @@ input, select, textarea {
 
 .pin-dots { display: flex; justify-content: center; gap: 0.9rem; margin: 1rem 0; }
 .pin-dots span { width: 1rem; height: 1rem; border-radius: 50%; border: 2px solid var(--ink); }
-.pin-dots span.filled { background: var(--ink); }
+.pin-dots span.filled { background: var(--brand); border-color: var(--brand); }
 
 .pin-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
 .pin-keys button {
@@ -450,9 +565,7 @@ tfoot th, tfoot td { font-weight: 800; border-top: 2px solid var(--ink); border-
   font-size: 0.85rem;
   color: var(--muted);
 }
-.lang button.active { background: var(--ink); color: var(--paper); }
-.topbar .lang { margin-left: auto; align-self: center; }
-.topbar .who ~ .lang { margin-left: 0; }
+.lang button.active { background: var(--brand); color: #ffffff; }
 
 /* ---------------------------------------------------------------- reminders */
 
@@ -490,7 +603,7 @@ tfoot th, tfoot td { font-weight: 800; border-top: 2px solid var(--ink); border-
   position: sticky;
   top: 1rem;
   padding: 1.25rem;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--brand);
   border-radius: 14px;
   background: var(--surface);
   text-align: center;
@@ -499,7 +612,7 @@ tfoot th, tfoot td { font-weight: 800; border-top: 2px solid var(--ink); border-
 .qr-image { background: #fff; padding: 0.75rem; border-radius: 8px; margin: 0 auto 0.75rem; max-width: 15rem; }
 .qr-image svg, .qr-image img { display: block; width: 100%; height: auto; }
 .qr-image.small { max-width: 12rem; margin: 0 0 0.75rem; }
-.qr-fallback { margin: 0; padding: 2rem 0; font-stretch: 62%; font-weight: 800; font-size: 2rem; letter-spacing: 0.05em; color: #1c2a23; }
+.qr-fallback { margin: 0; padding: 2rem 0; font-stretch: 62%; font-weight: 800; font-size: 2rem; letter-spacing: 0.05em; color: #1b1f3b; }
 .kiosk-actions .punch-actions { margin: 1rem 0; }
 .kiosk-actions .punch-button { flex-basis: 100%; }
 
@@ -565,7 +678,7 @@ tr.is-absence th { color: var(--muted); }
 
 .admin-form { max-width: 34rem; }
 .check { display: flex; gap: 0.75rem; align-items: flex-start; margin-bottom: 1rem; }
-.check input { width: 1.4rem; min-height: 1.4rem; margin-top: 0.15rem; accent-color: var(--ink); flex: none; }
+.check input { width: 1.4rem; min-height: 1.4rem; margin-top: 0.15rem; accent-color: var(--brand); flex: none; }
 
 .staff-admin { list-style: none; padding: 0; margin: 0 0 1rem; }
 .staff-admin > li {
@@ -610,3 +723,96 @@ tr.is-absence th { color: var(--muted); }
   .staff-admin > li { grid-template-columns: 1fr; }
   .chips { justify-content: flex-start; }
 }
+
+/* ---------------------------------------------------------------- punch screen: state first */
+
+.now-line { margin: 0.25rem 0 1rem; color: var(--muted); font-stretch: 87%; }
+.now-time { font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; font-size: 1.15rem; margin-right: 0.25rem; }
+
+.status-card {
+  padding: 1.25rem 1.25rem 1.4rem;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow);
+}
+.status-working .status-card { background: var(--in-soft); border-color: color-mix(in srgb, var(--in) 35%, transparent); }
+.status-break .status-card { background: var(--pause-soft); border-color: color-mix(in srgb, var(--pause) 35%, transparent); }
+
+.status-label {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-stretch: 75%;
+  font-weight: 800;
+  font-size: clamp(2rem, 9vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+.status-dot { width: 0.85rem; height: 0.85rem; border-radius: 50%; background: var(--muted); flex: none; }
+.status-out .status-label { color: var(--ink); }
+.status-working .status-dot { background: var(--in); box-shadow: 0 0 0 6px color-mix(in srgb, var(--in) 22%, transparent); }
+.status-break .status-dot { background: var(--pause); box-shadow: 0 0 0 6px color-mix(in srgb, var(--pause) 22%, transparent); }
+.status-working .status-label { color: var(--in); }
+.status-break .status-label { color: var(--pause); }
+.status-meta { margin: 0.5rem 0 1.25rem; color: var(--muted); font-size: 1.05rem; }
+
+.status-card .punch-actions { justify-content: stretch; }
+.status-card .punch-button { max-width: none; min-height: 4.75rem; border-radius: 16px; font-size: 2rem; }
+/* While working, Salir is the main action and Pausa the quieter one. */
+.status-card .punch-break_start { order: 2; min-height: 3.75rem; font-size: 1.6rem; background: transparent; color: var(--pause); border: 2px solid var(--pause); }
+@media (prefers-reduced-motion: no-preference) {
+  .status-working .status-dot { animation: pulse 2.4s ease-in-out infinite; }
+}
+@keyframes pulse { 50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--in) 8%, transparent); } }
+
+/* Today as a bar ticket: the one piece of the bar's own vernacular. */
+.today { margin-top: 1.75rem; }
+.ticket {
+  position: relative;
+  max-width: 26rem;
+  padding: 1rem 1.25rem 1.5rem;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  border-radius: 6px 6px 0 0;
+  --tooth: 10px;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--tooth)) 100%;
+          mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--tooth)) 100%;
+  padding-bottom: calc(1.25rem + var(--tooth));
+}
+.ticket-title { margin: 0 0 0.75rem; display: flex; justify-content: space-between; align-items: baseline; font-size: 1.15rem; }
+.ticket-title span { color: var(--muted); font-weight: 600; font-size: 0.95rem; }
+.ticket .card-stamps { flex-direction: column; flex-wrap: nowrap; gap: 0; margin: 0; }
+.ticket .card-stamp {
+  flex-direction: row;
+  align-items: baseline;
+  gap: 0.9rem;
+  padding: 0.45rem 0;
+  border-left: none;
+  border-bottom: 1px dashed var(--rule);
+  background: none;
+}
+.ticket .card-stamp::before { content: ''; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--muted); align-self: center; flex: none; }
+.ticket .stamp-clock_in::before { background: var(--in); }
+.ticket .stamp-clock_out::before { background: var(--out); }
+.ticket .stamp-break_start::before, .ticket .stamp-break_end::before { background: var(--pause); }
+.ticket .card-time { font-size: 1.35rem; }
+.ticket .card-type { font-size: 1rem; color: var(--ink); }
+.ticket-total { display: flex; justify-content: space-between; margin: 0.75rem 0 0; font-size: 1.05rem; }
+.ticket-total strong { font-stretch: 75%; font-size: 1.35rem; }
+.ticket-empty { margin: 0; }
+
+/* Name cards: initials beside the name, so a column of people reads like a list. */
+.person {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto auto;
+  column-gap: 0.85rem;
+  align-items: center;
+  align-content: center;
+  min-height: 5.25rem;
+}
+.person .avatar { grid-row: 1 / span 3; }
+.person-name, .person-role, .person-pin { grid-column: 2; }
+.people { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); }

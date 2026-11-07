@@ -118,7 +118,8 @@ async def main():
 async def steps(browser, manager):
     """The whole journey; main() prints what the browser saw if a step fails."""
     await manager.goto(BASE_URL)
-    await expect(manager.locator("body")).to_contain_text("Entorno de pruebas conectado a Supabase")
+    await expect(manager.locator('form[data-form="login"]')).to_be_visible()
+    await expect(manager.locator(".demo-banner")).to_have_count(0)
     await manager.locator('form[data-form="login"] input[name="email"]').fill("ana@example.com")
     await manager.locator('form[data-form="login"] input[name="password"]').fill(PASSWORD)
     await manager.locator('form[data-form="login"] button[type="submit"]').click()
@@ -131,7 +132,7 @@ async def steps(browser, manager):
 
     luis = await accept_invite(browser, link)
     await luis.get_by_role("button", name="Entrar", exact=True).click()
-    await expect(luis.locator(".content")).to_contain_text("Trabajando desde las")
+    await expect(luis.locator(".status-working .status-label")).to_contain_text("Trabajando")
     row = sql("select via || ' ' || (abs(extract(epoch from now() - at)) < 120)::text from public.punches")
     assert row == "app true", row
     print("ok - the new worker sets their password and clocks in; the server sets the time")

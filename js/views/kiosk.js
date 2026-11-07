@@ -5,7 +5,7 @@
 import { t } from '../i18n.js';
 import { escapeHtml, formatLongDate, formatTime } from '../format.js';
 import { allowedPunches } from '../timesheet.js';
-import { banner, flash, pinPad, stateText, topbar } from './common.js';
+import { avatar, banner, flash, pinPad, stateText, topbar } from './common.js';
 
 export function kioskView({ ui, store }) {
   const k = ui.kiosk;
@@ -15,6 +15,7 @@ export function kioskView({ ui, store }) {
   const people = staff.map((w) => `
     <li>
       <button class="person" data-action="kiosk-pick" data-id="${w.id}">
+        ${avatar(w)}
         <span class="person-name">${escapeHtml(w.name)}</span>
         ${store.mode === 'demo' && w.pin ? `<span class="person-pin">${t('demoPin', { pin: w.pin })}</span>` : ''}
       </button>

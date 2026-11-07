@@ -116,6 +116,14 @@ Solo aparece el botón que tiene sentido en cada momento:
 
 Si se cae internet al fichar desde el móvil, el fichaje **se guarda en el móvil** con su hora. Al volver la conexión se envía como una **corrección marcada como "incidencia técnica"**, que el encargado confirma ([proyecto RD art. 4.d](https://ceoecantabria.es/wp-content/uploads/2025/10/4.-Registro-de-jornada-laboral.pdf)).
 
+### Colores de día y de noche
+
+En la cabecera hay un botón para cambiar entre **modo día** (claro y tranquilo) y **modo noche** (oscuro, para el turno de cierre). Cada móvil o tablet recuerda su elección; si nadie lo toca, sigue el ajuste del dispositivo.
+
+| Día | Noche |
+| --- | --- |
+| <img src="img/punch-day.png" alt="Fichar en modo día: Trabajando, con los botones Salir y Pausa" width="300"> | <img src="img/punch-night.png" alt="Lo mismo en modo noche" width="300"> |
+
 ### Sesión en dispositivos compartidos
 
 La sesión **se cierra sola tras 2 minutos sin uso**, para que nadie fiche por otro. En la tablet, si alguien deja el PIN a medias, se cancela a los 30 segundos.

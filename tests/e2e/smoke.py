@@ -212,6 +212,16 @@ async def main():
         await shot(page, "08-english")
         print("ok - English interface")
 
+        # Day and night colours, remembered after reloading.
+        await page.locator('[data-action="theme"]').click()
+        theme = await page.evaluate("document.documentElement.dataset.theme")
+        assert theme in ("day", "night"), theme
+        await page.reload()
+        assert await page.evaluate("document.documentElement.dataset.theme") == theme
+        await page.locator('[data-action="theme"]').click()
+        assert await page.evaluate("document.documentElement.dataset.theme") != theme
+        print("ok - day and night colours switch and are remembered")
+
         await browser.close()
         if errors:
             raise SystemExit(f"Console errors: {errors}")

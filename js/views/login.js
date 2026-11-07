@@ -3,7 +3,7 @@
 
 import { t } from '../i18n.js';
 import { escapeHtml, formatLongDate, formatTime } from '../format.js';
-import { banner, footer, pinPad, topbar } from './common.js';
+import { avatar, banner, footer, pinPad, topbar } from './common.js';
 
 export function loginView({ ui, store, passwordSetup = false }) {
   let body;
@@ -25,6 +25,7 @@ function demoLogin(ui, store) {
   const people = store.workers.filter((w) => w.active !== false).map((w) => `
     <li>
       <button class="person" data-action="pick-person" data-id="${w.id}">
+        ${avatar(w)}
         <span class="person-name">${escapeHtml(w.name)}</span>
         <span class="person-role">${t(`role_${w.role}`)}</span>
         <span class="person-pin">${w.pin ? t('demoPin', { pin: w.pin }) : t('noAccountYet')}</span>
