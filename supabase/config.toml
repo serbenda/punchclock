@@ -40,7 +40,8 @@ enable_signup = false
 minimum_password_length = 8
 
 [auth.email]
-enable_signup = false
+# Keep the email provider on: turning its sign-up off disables email sign-in.
+enable_signup = true
 enable_confirmations = false
 
 [auth.mfa.totp]
