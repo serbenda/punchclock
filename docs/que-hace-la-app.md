@@ -77,7 +77,7 @@ flowchart LR
 | Perfil | Qué ve | Qué puede hacer | Por qué (ley) |
 | --- | --- | --- | --- |
 | **Trabajador** | Solo lo suyo | Fichar, ver sus horas y ausencias, proponer correcciones, responder a las que le propongan, imprimir y confirmar su resumen, crear su PIN | [ET 34.9](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a34); proyecto RD art. 6.1 |
-| **Encargado** | Todo | Lo anterior, ver quién trabaja ahora, avisos, ausencias, correcciones de cualquiera, exportar, dar acceso a la Inspección | ET 34.9 ("la empresa garantizará") |
+| **Encargado** | Todo | Lo anterior, ver quién trabaja ahora, avisos, ausencias, correcciones de cualquiera, exportar, dar acceso a la Inspección y **administrar** (personas, cuentas, PIN y datos del bar) | ET 34.9 ("la empresa garantizará") |
 | **Inspección** | Todo, solo lectura | Consultar, exportar, verificar integridad. **Solo mientras el encargado le da acceso** | ET 34.9; proyecto RD art. 6.3 |
 | **Tablet del bar** | Solo los nombres | Mostrar el teclado de PIN y el código QR. No ve fichajes | Proyecto RD art. 4.a y 4.e |
 
@@ -184,7 +184,35 @@ Queda apuntado, sin posibilidad de borrarlo, **quién** inicia sesión, exporta,
 ## Seguridad de las cuentas
 
 - Los encargados pueden activar la **verificación en dos pasos** (contraseña + código de una app como Google Authenticator) en **Ajustes**. Una vez activada, su cuenta **no ve nada** sin el código.
-- No se puede crear una cuenta por libre: las da de alta la empresa.
+- No se puede crear una cuenta por libre: las crea el encargado desde el panel de administración.
+
+---
+
+## Panel de administración
+
+El encargado lo gestiona todo desde la pestaña **Administración**, sin entrar en Supabase:
+
+```mermaid
+flowchart TD
+    A[El encargado añade a la persona<br/>nombre, perfil, contrato y horas] --> B[Pulsa Crear cuenta<br/>y escribe su correo]
+    B --> C[La app genera un enlace de alta<br/>de un solo uso, también como QR]
+    C --> D[Se lo envía por WhatsApp<br/>o se lo enseña para escanearlo]
+    D --> E[La persona lo abre<br/>y crea SU contraseña]
+    E --> F[En Ajustes crea su PIN<br/>para la tablet del bar]
+```
+
+| Qué | Para qué |
+| --- | --- |
+| **Datos del bar** | Nombre y **presencia obligatoria** (solo se ficha en la tablet o con su QR) |
+| **Añadir / Editar** | Nombre, perfil (trabajador, encargado, Inspección o tablet), contrato y horas semanales |
+| **Crear cuenta** | Genera el enlace de alta. El encargado **nunca conoce** la contraseña |
+| **Enlace para nueva contraseña** | Si alguien la olvida |
+| **Borrar PIN / Desbloquear PIN** | Si alguien olvida su PIN o lo bloquea por equivocarse 5 veces |
+| **Dar de baja / Reactivar** | Quien deja el bar no puede entrar ni fichar, pero sus registros se conservan 4 años |
+
+Las cuentas las crea una **función en el servidor de Supabase**: es el único sitio donde existe la clave maestra, que nunca llega al navegador. Cada acción queda en el **registro de accesos**, con el antes y el después.
+
+En la **demo** no hay correos: al crear una cuenta, la app enseña un PIN temporal que la persona cambia en **Ajustes**.
 
 ---
 
@@ -219,6 +247,7 @@ Abre la web con `?demo=1` al final de la dirección. Se cargan datos ficticios c
 3. Entra como **Marta** y **rechaza** la corrección del encargado escribiendo tu desacuerdo.
 4. Entra como **Ana**: aplícala igualmente y comprueba que el desacuerdo sigue visible. Revisa **Avisos** y registra una **ausencia**.
 5. En **Exportar**, **retira el acceso** a la Inspección e intenta entrar como Inspección: no podrá. Dale acceso otra vez.
-6. Entra como **Tablet del bar**: toca a Marta, escribe `3333` y ficha. Prueba también un PIN equivocado.
-7. Entra como **Inspección**: exporta el mes en CSV y pulsa **Verificar integridad**.
-8. Para empezar de cero: **Reiniciar demo**, abajo del todo.
+6. En **Administración**, añade a una persona, pulsa **Crear cuenta** y entra con el PIN temporal que te enseña. Después, dala de baja.
+7. Entra como **Tablet del bar**: toca a Marta, escribe `3333` y ficha. Prueba también un PIN equivocado.
+8. Entra como **Inspección**: exporta el mes en CSV y pulsa **Verificar integridad**.
+9. Para empezar de cero: **Reiniciar demo**, abajo del todo.

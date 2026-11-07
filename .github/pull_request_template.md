@@ -1,14 +1,14 @@
-## What changes
+## Qué cambia
 
-<!-- One or two sentences. -->
+<!-- Una o dos frases. -->
 
-## Why
+## Por qué
 
-<!-- The problem or the article of the law it addresses. -->
+<!-- El problema que resuelve o el artículo de la ley al que responde. -->
 
-## Checks
+## Comprobaciones
 
-- [ ] Tests added or updated
-- [ ] New interface strings in Spanish and English
-- [ ] Database changes in a new migration, with tests in `tests/sql/rules.sql`
-- [ ] Spanish docs updated if behaviour changed
+- [ ] Pruebas añadidas o actualizadas
+- [ ] Textos nuevos de la interfaz en castellano y en inglés
+- [ ] Cambios en la base de datos en una migración nueva, con pruebas en `tests/sql/`
+- [ ] Documentación actualizada si cambia el comportamiento

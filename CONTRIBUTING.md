@@ -1,29 +1,29 @@
-# Contributing
+# Cómo contribuir
 
-## Workflow
+## Flujo de trabajo
 
-1. Work on the `development` branch, never directly on `main`.
-2. Open a pull request from `development` to `main`. The maintainer reviews and merges it.
-3. Every pull request must pass CI: unit tests, database rules, end-to-end tests and lint.
+1. Trabaja en la rama `development`, nunca directamente en `main`.
+2. Abre una PR de `development` a `main`. El responsable la revisa y la fusiona.
+3. Cada PR tiene que pasar la integración continua: pruebas unitarias, reglas de la base de datos, pruebas en navegador y linter.
 
-## Conventions
+## Normas
 
-- **Code, comments and commit messages in English. User documentation in Spanish** (`docs/`), and the interface in both languages (`js/i18n.js`: add every new string in Spanish *and* English).
-- No build step and no runtime dependencies. Plain ES modules that run as-is on GitHub Pages.
-- Business rules live in the database (`supabase/migrations/`). The browser only displays and asks; never rely on it to enforce a rule.
-- Database changes are new numbered migrations. Never edit a migration that has already been applied.
-- Records are append-only. A change to a record is a new record that references it.
-- Comment *why* a rule exists, citing the article of the law when there is one.
+- **Código, comentarios y mensajes de commit en inglés. Documentación en castellano** (`docs/`, README y demás `.md`). La interfaz, en los dos idiomas: cada texto nuevo va en `js/i18n.js` en castellano **y** en inglés.
+- Sin paso de compilación ni dependencias en tiempo de ejecución: módulos de JavaScript que funcionan tal cual en GitHub Pages.
+- Las reglas de negocio viven en la base de datos (`supabase/migrations/`). El navegador solo muestra y pide; nunca confíes en él para hacer cumplir una regla.
+- Cada cambio en la base de datos es una **migración nueva numerada**. No se edita una migración que ya se haya aplicado.
+- Los registros solo se añaden. Un cambio sobre un registro es un registro nuevo que lo referencia.
+- Comenta **por qué** existe cada regla, citando el artículo de la ley cuando lo haya.
 
-## Running checks locally
+## Ejecutar las comprobaciones en local
 
 ```sh
-npm test                                   # unit tests (Node 20+)
+npm test                                   # pruebas unitarias (Node 20+)
 npm run lint                               # ESLint
-PGHOST=... PGUSER=postgres npm run test:db # database rules on an empty Postgres
-npm start & BASE_URL=http://localhost:8000 npm run test:e2e   # browser (needs Playwright)
+PGHOST=... PGUSER=postgres npm run test:db # reglas de la base de datos en un Postgres vacío
+npm start & BASE_URL=http://localhost:8000 npm run test:e2e   # navegador (necesita Playwright)
 ```
 
-## Secrets
+## Secretos
 
-Never commit secrets. The Supabase URL and publishable key in `js/config.js` are public by design; the `service_role` key, database passwords and `terraform.tfvars` must never be in the repository.
+No subas nunca secretos al repositorio. La URL de Supabase y la clave *publishable* de `js/config.js` son públicas por diseño. La clave `service_role`, las contraseñas de la base de datos y `terraform.tfvars` no deben estar nunca en el repositorio. La función de servidor recibe la clave `service_role` de Supabase como variable de entorno; no hay que configurarla a mano.

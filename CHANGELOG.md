@@ -1,32 +1,37 @@
-# Changelog
+# Registro de cambios
 
-All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Los cambios importantes del proyecto. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
-## [Unreleased]
+## [Sin publicar]
 
-### Added
-- Bar tablet: workers tap their name and type a personal PIN (bcrypt-hashed, locked for 15 minutes after 5 failures).
-- Rotating QR code on the tablet (changes every 30 s) to clock in from a phone; optional "presence required" per company.
-- Supabase backend: email sign-in, server time, append-only tables, hash chain and Row Level Security.
-- Two-factor authentication (TOTP) for managers, enforced in the database.
-- Labour Inspectorate access on demand, with an expiry date.
-- Access log of sign-ins, exports, printed summaries, integrity checks and access changes.
-- Absences (holidays, sick leave, leave, public holidays), append-only, shown in monthly summaries.
-- Monthly summary receipts with a fingerprint of the exact summary acknowledged.
-- Offline queue: punches made without a connection are sent later as technical-incident corrections.
-- Reminders for pending corrections, open shifts, queued punches and missing PIN.
-- Monthly archive to a Cloud Storage bucket with a 4-year retention lock (Terraform, Workload Identity Federation).
-- Daily RFC 3161 timestamp of the hash chain heads.
-- CI: unit, database, end-to-end and lint checks on every pull request.
-- Spanish templates: protocol, GDPR notice and record of processing activities.
-- The app is called *jornada* in Spanish and *punchclock* in English.
+### Añadido
+- **Panel de administración** para encargados: datos del bar, "presencia obligatoria", alta y edición de personas (perfil, contrato y horas), bajas y reactivaciones, borrar o desbloquear PIN.
+- **Altas de cuentas por enlace de un solo uso**, generado por una función de servidor (Edge Function). El encargado nunca conoce la contraseña, y la clave maestra de Supabase nunca llega al navegador.
+- Pantalla **"Crea tu contraseña"** al abrir un enlace de alta o de nueva contraseña.
+- **Tablet del bar:** cada persona toca su nombre y escribe su PIN (cifrado con bcrypt; se bloquea 15 minutos tras 5 fallos).
+- **Código QR rotativo** en la tablet (cambia cada 30 s) para fichar desde el móvil, y opción de **presencia obligatoria**.
+- **Supabase:** inicio de sesión con correo, hora del servidor, tablas en las que solo se añade, cadena de huellas y seguridad por filas.
+- **Doble factor (TOTP)** para encargados, exigido por la base de datos.
+- **Acceso de la Inspección bajo demanda**, con fecha de caducidad.
+- **Registro de accesos:** inicios de sesión, exportaciones, resúmenes impresos, verificaciones, cambios de acceso y acciones de administración, con el antes y el después.
+- **Ausencias** (vacaciones, bajas, permisos, festivos), que no se borran y aparecen en los resúmenes.
+- **Acuse de recibo del resumen mensual**, con la huella del resumen exacto que se confirmó.
+- **Cola sin conexión:** los fichajes sin internet se envían después como corrección de incidencia técnica.
+- **Recordatorios:** correcciones pendientes, jornadas sin salida, fichajes guardados sin conexión y PIN sin crear.
+- **Archivo mensual** en un bucket de Cloud Storage con bloqueo de retención de 4 años (Terraform, Workload Identity Federation).
+- **Sello de tiempo diario** RFC 3161 del último eslabón de cada cadena de huellas.
+- **Integración continua:** pruebas unitarias, de base de datos, en navegador y linter en cada PR.
+- **Plantillas en castellano:** protocolo, información a la plantilla y registro de actividades de tratamiento.
+- La app se llama *jornada* en castellano y *punchclock* en inglés.
 
-### Changed
-- The interface is split into one module per screen under `js/views/`.
-- Hashes in the database use a fixed UTC timestamp format, so verification never depends on the session's time zone.
+### Cambiado
+- La interfaz está dividida en un módulo por pantalla, en `js/views/`.
+- Las huellas de la base de datos usan siempre la hora en UTC, para que la verificación no dependa de la zona horaria de la sesión.
+- El bloqueo del PIN cuenta los fallos desde el último acierto o desbloqueo.
+- Toda la documentación está en castellano.
 
 ## [0.1.0] - 2026-11-07
 
-### Added
-- Proof of concept in the browser: clocking in, split shifts, closings after midnight, overtime and complementary hours, corrections with disagreement, hash chain, CSV export, printable monthly summary, warnings, Spanish and English interface.
-- Spanish legal guide and functional description.
+### Añadido
+- Prueba de concepto en el navegador: fichar, turnos partidos, cierres pasada la medianoche, horas extra y complementarias, correcciones con desacuerdo, cadena de huellas, exportación CSV, resumen mensual imprimible, avisos e interfaz en castellano e inglés.
+- Guía legal y descripción funcional en castellano.

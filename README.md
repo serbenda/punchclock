@@ -1,161 +1,169 @@
 <div align="center">
 
-# ⏱ punchclock
+# ⏱ jornada
 
-**Working-time records for small businesses in Spain, built for a bar.**
-*In Spanish the app is called **jornada**.*
+**Registro de jornada para pequeños negocios en España, hecho para un bar.**
+*En inglés, la app se llama **punchclock**.*
 
-Clock in on the bar's tablet with a PIN or from your phone with a rotating QR code.
-Records can't be edited or deleted, every change leaves a trace,
-and the worker, the manager and the Labour Inspectorate each see what the law lets them see.
+Se ficha en la tablet del bar con un PIN o desde el móvil con un código QR que cambia cada 30 segundos.
+Los registros no se pueden modificar ni borrar, cada cambio deja rastro,
+y el trabajador, el encargado y la Inspección de Trabajo ven exactamente lo que la ley les permite.
 
 [![CI](https://github.com/serbenda/punchclock/actions/workflows/ci.yml/badge.svg?branch=development)](https://github.com/serbenda/punchclock/actions/workflows/ci.yml)
-![Status](https://img.shields.io/badge/status-test%20environment-a9781f)
-![Interface](https://img.shields.io/badge/interface-ES%20%7C%20EN-1c2a23)
-![Data](https://img.shields.io/badge/data-EU%20only-2d7a4b)
+![Estado](https://img.shields.io/badge/estado-entorno%20de%20pruebas-a9781f)
+![Interfaz](https://img.shields.io/badge/interfaz-ES%20%7C%20EN-1c2a23)
+![Datos](https://img.shields.io/badge/datos-solo%20en%20la%20UE-2d7a4b)
 
-**🇪🇸 [Léelo en castellano: qué hace la app](docs/que-hace-la-app.md) · [La ley, artículo por artículo](docs/ley-registro-jornada.md) · [Puesta en marcha](docs/puesta-en-marcha.md)**
+**[Qué hace la app](docs/que-hace-la-app.md) · [La ley, artículo por artículo](docs/ley-registro-jornada.md) · [Puesta en marcha](docs/puesta-en-marcha.md)**
 
-<img src="docs/img/tablet.png" alt="The bar's tablet: a large clock, a name to tap per worker and a rotating code to clock in from a phone" width="820">
+<img src="docs/img/tablet.png" alt="La tablet del bar: un reloj grande, un botón con el nombre de cada persona y un código para fichar desde el móvil" width="820">
 
 </div>
 
 > [!WARNING]
-> **Test environment.** Use fictional data only until a payroll advisor or labour lawyer has reviewed the setup. This is not legal advice.
+> **Entorno de pruebas.** Usa solo datos ficticios hasta que una gestoría o un abogado laboralista revise la configuración. Esto no es asesoramiento jurídico.
 
 ---
 
-## How it works
+## Cómo funciona
 
-Anyone can follow this, no technical knowledge needed.
+Para entenderlo no hace falta saber nada de informática.
 
 ```mermaid
 flowchart LR
-    A([Arrive at the bar]) --> B{Where?}
-    B -->|Bar tablet| C[Tap your name<br/>type your PIN]
-    B -->|Your phone| D[Scan the tablet's<br/>QR code]
-    C --> E[Clock in]
+    A([Llegas al bar]) --> B{¿Dónde fichas?}
+    B -->|Tablet del bar| C[Tocas tu nombre<br/>y escribes tu PIN]
+    B -->|Tu móvil| D[Escaneas el código QR<br/>de la tablet]
+    C --> E[Fichas]
     D --> E
-    E --> F[The server writes<br/>the exact time]
-    F --> G[(Saved with a fingerprint.<br/>Can't be edited or deleted)]
-    G --> H[Monthly summary<br/>with the payslip]
-    G --> I[Archived<br/>for 4 years]
-    G --> J[Inspectorate access<br/>when the manager grants it]
+    E --> F[El servidor apunta<br/>la hora exacta]
+    F --> G[(Se guarda con una huella.<br/>No se puede cambiar ni borrar)]
+    G --> H[Resumen mensual<br/>con la nómina]
+    G --> I[Archivo<br/>durante 4 años]
+    G --> J[La Inspección consulta<br/>cuando el encargado le da acceso]
 ```
 
-Mistakes are fixed with **corrections**, never by editing: one side proposes, the other accepts or rejects. If a worker disagrees with a manager's correction, the manager can still apply it, but the worker's disagreement stays on record next to it forever. [See all three flows, in Spanish →](docs/que-hace-la-app.md#cómo-funciona-en-tres-dibujos)
+Los errores se arreglan con **correcciones**, nunca editando: una parte propone y la otra acepta o rechaza. Si un trabajador no está de acuerdo con una corrección del encargado, el encargado puede aplicarla, pero el desacuerdo del trabajador queda escrito al lado para siempre. [Ver los tres flujos completos →](docs/que-hace-la-app.md#cómo-funciona-en-tres-dibujos)
 
-## Features
+## Qué incluye
 
 | | |
 | --- | --- |
-| 🟢 **Clock in three ways** | Bar tablet with a personal PIN, phone with a QR code that changes every 30 s, or the app. Optionally require presence at the bar. No GPS, no fingerprints, no face recognition. |
-| 🔒 **Tamper-proof** | Append-only tables, server time, SHA-256 hash chain, a one-click integrity check and a daily RFC 3161 timestamp from an external authority. |
-| ✍️ **Corrections with consent** | Propose, accept, reject with a reason, or apply over a recorded disagreement, as the draft Royal Decree requires. |
-| 🧮 **Hours that add up** | Split shifts, closings after midnight, overtime (full-time) vs complementary hours (part-time), absences, and warnings on rest and long days. |
-| 🧾 **Monthly summary** | Printable or PDF, to hand out with the payslip; the worker confirms receipt and is told if it changes later. |
-| 🕵️ **Inspectorate on demand** | Read-only account that only works while the manager grants access, with an expiry date. Every access is logged. |
-| 📴 **Works offline** | Punches made without a connection are queued and sent later as technical-incident corrections. |
-| 🌍 **Spanish and English** | Switch any time; dates follow the language. |
+| 🟢 **Tres formas de fichar** | Tablet del bar con PIN personal, móvil con un código QR que cambia cada 30 s, o la app. Opción de exigir estar en el bar. Sin GPS, sin huella dactilar, sin reconocimiento facial. |
+| 🔒 **A prueba de manipulaciones** | Tablas en las que solo se puede añadir, hora del servidor, cadena de huellas SHA-256, verificación de integridad con un clic y sello de tiempo diario RFC 3161 de una autoridad externa. |
+| ✍️ **Correcciones con consentimiento** | Proponer, aceptar, rechazar con motivo, o aplicar dejando constancia del desacuerdo, como pide el proyecto de real decreto. |
+| 🧮 **Horas que cuadran** | Turnos partidos, cierres pasada la medianoche, horas extra (jornada completa) y complementarias (tiempo parcial), ausencias y avisos de descansos y jornadas largas. |
+| 🧾 **Resumen mensual** | Imprimible o en PDF, para entregar con la nómina. El trabajador confirma que lo ha recibido y se le avisa si cambia después. |
+| 🛠️ **Panel de administración** | El encargado da de alta a las personas, les crea la cuenta con un enlace de un solo uso (sin conocer nunca su contraseña), gestiona sus PIN y los datos del bar. |
+| 🕵️ **Inspección bajo demanda** | Cuenta de solo lectura que solo funciona mientras el encargado le da acceso, con fecha de caducidad. Cada acceso queda registrado. |
+| 📴 **Funciona sin conexión** | Los fichajes hechos sin internet se guardan y se envían después como incidencia técnica. |
+| 🌍 **Castellano e inglés** | Se cambia cuando quieras; las fechas siguen el idioma. |
 
 <table>
   <tr>
-    <td width="66%"><img src="docs/img/month.png" alt="A worker's month: shifts, absences, ordinary and overtime hours"></td>
-    <td width="34%"><img src="docs/img/mobile-punch.png" alt="Clocking in from a phone"></td>
+    <td width="66%"><img src="docs/img/month.png" alt="El mes de un trabajador: tramos, ausencias, horas ordinarias y extra"></td>
+    <td width="34%"><img src="docs/img/mobile-punch.png" alt="Fichar desde el móvil"></td>
   </tr>
 </table>
 
-## Try it
+## Probarlo
 
 ```sh
-npm start                  # serves the site on http://localhost:8000
+npm start                  # sirve la web en http://localhost:8000
 open "http://localhost:8000/?demo=1"
 ```
 
-`?demo=1` runs everything in the browser with fictional data; the demo PINs are on the sign-in screen. Without it, the app connects to the Supabase project in [`js/config.js`](js/config.js).
+Con `?demo=1` todo funciona en el navegador con datos ficticios; los PIN de prueba aparecen en la pantalla de inicio. Sin él, la app se conecta al proyecto de Supabase de [`js/config.js`](js/config.js).
 
-No build step and no runtime dependencies: plain HTML, CSS and ES modules, served as-is by GitHub Pages.
+No hay que compilar nada ni instalar dependencias: es HTML, CSS y módulos de JavaScript, que GitHub Pages sirve tal cual.
 
-## Architecture
+## Arquitectura
 
 ```mermaid
 flowchart LR
-    subgraph Browser["Browser · GitHub Pages"]
-        UI[Views<br/>js/views/] --> APP[js/app.js]
-        APP --> LOGIC[Hours, corrections,<br/>receipts, offline queue]
-        APP --> STORE{Store}
+    subgraph Navegador["Navegador · GitHub Pages"]
+        UI[Pantallas<br/>js/views/] --> APP[js/app.js]
+        APP --> LOGIC[Horas, correcciones,<br/>recibos, cola sin conexión]
+        APP --> STORE{Almacenamiento}
     end
     STORE -->|?demo=1| DEMO[(localStorage)]
-    STORE -->|default| SB
-    subgraph Supabase["Supabase · Frankfurt"]
-        SB[Auth + Data API] --> DB[(Postgres<br/>RLS · triggers · hash chain)]
+    STORE -->|por defecto| SB
+    subgraph Supabase["Supabase · Fráncfort"]
+        SB[Auth + API de datos] --> DB[(Postgres<br/>seguridad por filas · triggers · huellas)]
+        FN[Función de servidor<br/>admin-accounts] --> SB
     end
-    subgraph Archive["Google Cloud · Madrid"]
-        GCS[(Bucket with<br/>4-year retention lock)]
+    APP -->|altas y contraseñas| FN
+    subgraph Archivo["Google Cloud · Madrid"]
+        GCS[(Bucket con bloqueo<br/>de retención de 4 años)]
     end
-    GH[GitHub Actions] -->|monthly export<br/>daily timestamp| GCS
-    GH -.->|read-only role| DB
-    TSA[Time Stamping<br/>Authority] -->|RFC 3161| GH
+    GH[GitHub Actions] -->|exportación mensual<br/>sello de tiempo diario| GCS
+    GH -.->|usuario de solo lectura| DB
+    TSA[Autoridad de<br/>sellado de tiempo] -->|RFC 3161| GH
 ```
 
-The database enforces every rule; the browser only displays. See [`supabase/migrations/`](supabase/migrations/).
+Es la base de datos la que hace cumplir todas las reglas; el navegador solo muestra y pide. Ver [`supabase/migrations/`](supabase/migrations/).
 
-| Layer | What it guarantees |
+| Capa | Qué garantiza |
 | --- | --- |
-| **Postgres triggers** | Server time, punch sequence (no two clock-ins in a row), append-only, hash chain, correction rules |
-| **Row Level Security** | Workers see their own rows; managers and the inspectorate see their company's; the tablet sees only names |
-| **Security definer functions** | Tablet PIN check with lockout, rotating QR code, inspector access grants, integrity check |
-| **Auth** | Email and password, TOTP two-factor for managers (enforced in the database), sign-ups closed |
+| **Triggers de Postgres** | Hora del servidor, orden de los fichajes (no se puede entrar dos veces seguidas), nada se modifica ni se borra, cadena de huellas, reglas de las correcciones |
+| **Seguridad por filas (RLS)** | Cada trabajador ve lo suyo; el encargado y la Inspección, lo de su empresa; la tablet, solo los nombres |
+| **Funciones con permisos propios** | PIN de la tablet con bloqueo, código QR rotativo, acceso de la Inspección, verificación de integridad y panel de administración |
+| **Función de servidor** | Altas de cuentas y enlaces de nueva contraseña. Es el único sitio donde existe la clave maestra de Supabase |
+| **Autenticación** | Correo y contraseña, doble factor para encargados (exigido por la base de datos) y altas libres cerradas |
 
-## Project structure
+## Estructura del proyecto
 
 ```
 js/
-  app.js               entry point: state, actions, routing by role
-  views/               one module per screen (login, tablet, clock, month, corrections, management)
-  timesheet.js         punches → shifts, totals, overtime, absences, warnings
-  corrections.js       propose / accept / reject / enforce / withdraw
-  ledger.js            append-only hash chain
-  store.js             demo store (localStorage), same interface as…
-  supabase-store.js    …the Supabase store
-  offline.js           offline queue
-  receipts.js          monthly summary fingerprints
-  i18n.js              Spanish and English strings
-supabase/migrations/   database schema, rules and security
-terraform/archive/     4-year archive bucket with Workload Identity Federation
-scripts/               monthly export and daily timestamp
-tests/                 unit (Node), database (SQL) and end-to-end (Playwright)
-docs/                  Spanish documentation and templates
+  app.js                 punto de entrada: estado, acciones y pantallas según el perfil
+  views/                 un módulo por pantalla (inicio, tablet, fichar, mes, correcciones, gestión, administración)
+  timesheet.js           fichajes → jornadas, totales, horas extra, ausencias y avisos
+  corrections.js         proponer / aceptar / rechazar / aplicar / retirar
+  ledger.js              cadena de huellas en la que solo se añade
+  store.js               almacenamiento de la demo (localStorage), con los mismos métodos que…
+  supabase-store.js      …el almacenamiento con Supabase
+  offline.js             cola sin conexión
+  receipts.js            huella del resumen mensual
+  i18n.js                textos en castellano e inglés
+supabase/migrations/     esquema, reglas y seguridad de la base de datos
+supabase/functions/      función de servidor para altas de cuentas
+terraform/archive/       bucket del archivo de 4 años con Workload Identity Federation
+scripts/                 exportación mensual y sello de tiempo diario
+tests/                   pruebas unitarias (Node), de base de datos (SQL) y en navegador (Playwright)
+docs/                    documentación y plantillas
 ```
 
-## Tests
+El código y sus comentarios están en inglés; la documentación, en castellano.
 
-| Command | What it checks |
+## Pruebas
+
+| Comando | Qué comprueba |
 | --- | --- |
-| `npm test` | Hours, overtime, absences, corrections, hash chain, receipts, offline queue, tablet rules |
-| `npm run test:db` | 37 database rules on a real Postgres: server time, append-only, PIN lockout, QR, presence, corrections, inspector access, 2FA, tampering detection |
-| `npm run test:e2e` | Every role in a real browser, both languages, offline mode, tablet and QR |
+| `npm test` | Horas, horas extra, ausencias, correcciones, cadena de huellas, recibos, cola sin conexión, reglas de la tablet y administración |
+| `npm run test:db` | 59 reglas de la base de datos en un Postgres real: hora del servidor, nada se borra, bloqueo de PIN, QR, presencia, correcciones, acceso de la Inspección, doble factor, administración y detección de manipulaciones |
+| `npm run test:e2e` | Todos los perfiles en un navegador real, los dos idiomas, sin conexión, la tablet, el QR y el panel de administración |
 | `npm run lint` | ESLint |
 
-All four run on every pull request in [GitHub Actions](.github/workflows/ci.yml).
+Las cuatro se ejecutan en cada PR con [GitHub Actions](.github/workflows/ci.yml).
 
-## Documentation (Spanish)
+## Documentación
 
-- 📖 [Qué hace la app](docs/que-hace-la-app.md): roles, clocking, hours, corrections, with flow diagrams
-- ⚖️ [La ley, artículo por artículo](docs/ley-registro-jornada.md): each requirement with a link to the BOE, the literal text, a plain explanation and where the app handles it
-- 🚀 [Puesta en marcha](docs/puesta-en-marcha.md): from the demo to a real deployment
-- 🗄️ [Archivo y sello de tiempo](docs/archivo.md): the 4-year archive and daily timestamps
-- 📝 [Plantillas](docs/plantillas/): protocol, GDPR notice and processing record, to review with the payroll advisor
+- 📖 [Qué hace la app](docs/que-hace-la-app.md): perfiles, cómo se ficha, horas, correcciones y administración, con diagramas
+- ⚖️ [La ley, artículo por artículo](docs/ley-registro-jornada.md): cada requisito con su enlace al BOE, el texto literal, una explicación sencilla y dónde lo cumple la app
+- 🚀 [Puesta en marcha](docs/puesta-en-marcha.md): de la demo al uso real
+- 🗄️ [Archivo y sello de tiempo](docs/archivo.md): el archivo de 4 años y los sellos diarios
+- 📝 [Plantillas](docs/plantillas/): protocolo, información a la plantilla y registro de actividades, para revisar con la gestoría
 
-## Status
+## Estado
 
-- [x] Proof of concept in the browser
-- [x] Supabase test project in Frankfurt with all rules enforced in the database
-- [x] Tablet, QR code, offline mode, absences, receipts, inspectorate access, access log, 2FA
-- [x] CI, archive infrastructure and timestamp workflow (inactive until configured)
-- [ ] Review by a payroll advisor and adjustment to the collective agreement
-- [ ] Bar's own Supabase organisation on the Pro plan
-- [ ] Archive bucket applied and retention locked
-- [ ] Qualified (eIDAS) timestamp provider
+- [x] Prueba de concepto en el navegador
+- [x] Proyecto de pruebas en Supabase (Fráncfort) con todas las reglas en la base de datos
+- [x] Tablet, código QR, modo sin conexión, ausencias, recibos, acceso de la Inspección, registro de accesos y doble factor
+- [x] Panel de administración con altas de cuentas por enlace de un solo uso
+- [x] Integración continua, infraestructura del archivo y flujo de sello de tiempo (inactivos hasta configurarlos)
+- [ ] Revisión por la gestoría y ajuste al convenio colectivo
+- [ ] Organización de Supabase a nombre del bar, en plan Pro
+- [ ] Bucket del archivo creado y retención bloqueada
+- [ ] Prestador de sellado de tiempo cualificado (eIDAS)
 
-See the [changelog](CHANGELOG.md) and [how to contribute](CONTRIBUTING.md). Security issues: [SECURITY.md](SECURITY.md).
+Consulta el [registro de cambios](CHANGELOG.md) y [cómo contribuir](CONTRIBUTING.md). Para problemas de seguridad: [SECURITY.md](SECURITY.md).
