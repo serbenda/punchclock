@@ -68,7 +68,7 @@ export class DemoStore {
   /** Demo sign-in with name and PIN. Inspectors only while access is granted. */
   async signInWithPin(workerId, pin) {
     const worker = this.findWorker(workerId);
-    if (!worker || worker.pin !== pin) return { ok: false, reason: 'wrong_pin' };
+    if (!worker || worker.active === false || !worker.pin || worker.pin !== pin) return { ok: false, reason: 'wrong_pin' };
     if (worker.role === 'inspector' && !(new Date(worker.accessUntil) > this.now())) {
       return { ok: false, reason: 'no_access' };
     }
@@ -89,6 +89,9 @@ export class DemoStore {
   /** Records a punch. `at` and `recordedAt` are only passed when seeding. */
   async appendPunch({ id, workerId, type, at, via = 'app' }, { recordedAt } = {}) {
     if (globalThis.navigator && navigator.onLine === false) throw new OfflineError();
+    if (via === 'app' && !recordedAt && this.state.company?.requirePresence) {
+      throw new Error('presence required: clock in on the bar tablet or scan its QR code');
+    }
     const now = this.now();
     const entry = await sealEntry({
       id: id ?? crypto.randomUUID(),
@@ -143,14 +146,21 @@ export class DemoStore {
   async kioskVerify(workerId, pin) {
     const target = this.findWorker(workerId);
     if (!target || !['worker', 'manager'].includes(target.role)) return { ok: false, reason: 'unknown_worker' };
-    const since = this.now().getTime() - PIN_LOCK.minutes * 60 * 1000;
-    const failures = this.state.pinAttempts.filter((a) => a.workerId === workerId && !a.ok && new Date(a.at) > since).length;
-    if (failures >= PIN_LOCK.attempts) return { ok: false, reason: 'locked' };
-    const ok = target.pin === pin;
+    if (target.active === false) return { ok: false, reason: 'unknown_worker' };
+    if (this.pinLocked(workerId)) return { ok: false, reason: 'locked' };
+    const ok = Boolean(target.pin) && target.pin === pin;
     this.state.pinAttempts.push({ workerId, ok, at: this.now().toISOString() });
     this.save();
     if (!ok) return { ok: false, reason: 'wrong_pin' };
     return { ok: true, name: target.name, ...this.workerState(workerId) };
+  }
+
+  /** Five failures since the last success (or a manager's unlock), within 15 minutes. */
+  pinLocked(workerId) {
+    const attempts = this.state.pinAttempts.filter((a) => a.workerId === workerId);
+    const lastOk = Math.max(0, ...attempts.filter((a) => a.ok).map((a) => new Date(a.at).getTime()));
+    const since = Math.max(this.now().getTime() - PIN_LOCK.minutes * 60 * 1000, lastOk);
+    return attempts.filter((a) => !a.ok && new Date(a.at).getTime() > since).length >= PIN_LOCK.attempts;
   }
 
   async kioskPunch(workerId, pin, type) {
@@ -245,5 +255,97 @@ export class DemoStore {
     this.state.receipts.push(row);
     this.save();
     return row;
+  }
+
+  // ---------------------------------------------------------------- administration (managers)
+
+  requireManager() {
+    if (this.currentWorker?.role !== 'manager') throw new Error('only a manager can administer the company');
+  }
+
+  async adminStaff() {
+    this.requireManager();
+    const rank = (w) => (w.active === false ? 10 : 0) + ({ kiosk: 2, inspector: 1 }[w.role] ?? 0);
+    return [...this.state.workers]
+      .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name))
+      .map((w) => ({
+        id: w.id, name: w.name, role: w.role, schedule: w.schedule, weeklyHours: w.weeklyHours,
+        active: w.active !== false, accessUntil: w.accessUntil, email: w.email ?? null,
+        accountConfirmed: Boolean(w.pin), hasPin: Boolean(w.pin), pinLocked: this.pinLocked(w.id),
+      }));
+  }
+
+  async adminUpdateCompany({ name, requirePresence }) {
+    this.requireManager();
+    if (!name?.trim()) throw new Error('the company needs a name');
+    const before = { ...this.state.company };
+    this.state.company = { ...this.state.company, name: name.trim(), requirePresence: Boolean(requirePresence) };
+    this.logAccess('company_updated', { before, after: this.state.company });
+    this.save();
+  }
+
+  async adminSaveWorker({ id, name, role, schedule, weeklyHours }) {
+    this.requireManager();
+    const staff = role === 'worker' || role === 'manager';
+    if (!name?.trim()) throw new Error('a name is required');
+    if (staff && (!['full', 'part'].includes(schedule) || !(weeklyHours > 0 && weeklyHours <= 40))) {
+      throw new Error('staff need a contract type and weekly hours between 1 and 40');
+    }
+    const fields = { name: name.trim(), role, schedule: staff ? schedule : null, weeklyHours: staff ? Number(weeklyHours) : null };
+    if (!id) {
+      const worker = { id: crypto.randomUUID(), ...fields, pin: null, active: true, accessUntil: null };
+      this.state.workers.push(worker);
+      this.logAccess('worker_created', { worker: worker.id });
+      this.save();
+      return worker.id;
+    }
+    const worker = this.findWorker(id);
+    if (!worker) throw new Error('unknown worker');
+    if (worker.id === this.currentWorker.id && role !== 'manager') throw new Error('you cannot remove your own manager role');
+    const before = { name: worker.name, role: worker.role, schedule: worker.schedule, weeklyHours: worker.weeklyHours };
+    Object.assign(worker, fields);
+    this.logAccess('worker_updated', { worker: id, before, after: fields });
+    this.save();
+    return id;
+  }
+
+  async adminSetActive(workerId, active) {
+    this.requireManager();
+    if (workerId === this.currentWorker.id && !active) throw new Error('you cannot deactivate yourself');
+    this.findWorker(workerId).active = active;
+    this.logAccess(active ? 'worker_activated' : 'worker_deactivated', { worker: workerId });
+    this.save();
+  }
+
+  async adminClearPin(workerId) {
+    this.requireManager();
+    this.findWorker(workerId).pin = null;
+    this.logAccess('pin_cleared', { worker: workerId });
+    this.save();
+  }
+
+  async adminUnlockPin(workerId) {
+    this.requireManager();
+    this.state.pinAttempts.push({ workerId, ok: true, at: this.now().toISOString() });
+    this.logAccess('pin_unlocked', { worker: workerId });
+    this.save();
+  }
+
+  /**
+   * The demo has no email accounts: "creating an account" gives the person a
+   * temporary PIN shown once to the manager, which they change in Settings.
+   * The real version returns a one-time link instead (see SupabaseStore).
+   */
+  async adminAccountLink(action, workerId, email) {
+    this.requireManager();
+    const worker = this.findWorker(workerId);
+    if (!worker || worker.active === false) return { error: 'unknown_worker' };
+    if (action === 'invite' && email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { error: 'bad_email' };
+    const pin = String(Math.floor(1000 + Math.random() * 9000));
+    worker.pin = pin;
+    if (email) worker.email = email.trim().toLowerCase();
+    this.logAccess(action === 'invite' ? 'account_invited' : 'password_reset_link', { worker: workerId });
+    this.save();
+    return { demoPin: pin };
   }
 }

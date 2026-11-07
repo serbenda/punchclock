@@ -5,8 +5,10 @@ import { t } from '../i18n.js';
 import { escapeHtml, formatLongDate, formatTime } from '../format.js';
 import { banner, footer, pinPad, topbar } from './common.js';
 
-export function loginView({ ui, store }) {
-  const body = store.mode === 'demo' ? demoLogin(ui, store) : emailLogin(ui);
+export function loginView({ ui, store, passwordSetup = false }) {
+  let body;
+  if (passwordSetup) body = setPasswordForm(ui);
+  else body = store.mode === 'demo' ? demoLogin(ui, store) : emailLogin(ui);
   return `
     ${banner(store)}
     ${topbar(store, null)}
@@ -20,12 +22,12 @@ export function loginView({ ui, store }) {
 }
 
 function demoLogin(ui, store) {
-  const people = store.workers.map((w) => `
+  const people = store.workers.filter((w) => w.active !== false).map((w) => `
     <li>
       <button class="person" data-action="pick-person" data-id="${w.id}">
         <span class="person-name">${escapeHtml(w.name)}</span>
         <span class="person-role">${t(`role_${w.role}`)}</span>
-        <span class="person-pin">${t('demoPin', { pin: w.pin })}</span>
+        <span class="person-pin">${w.pin ? t('demoPin', { pin: w.pin }) : t('noAccountYet')}</span>
       </button>
     </li>`).join('');
   return `<h1>${t('whoAreYou')}</h1><ul class="people">${people}</ul>`;
@@ -61,5 +63,20 @@ function emailLogin(ui) {
         <input type="password" name="password" autocomplete="current-password" required></label>
       ${ui.loginError ? `<p class="error" role="alert">${t(`loginError_${ui.loginError}`)}</p>` : ''}
       <button type="submit" class="primary">${t('signIn')}</button>
+    </form>`;
+}
+
+/** After opening an invite or reset link: the person chooses their password. */
+function setPasswordForm(ui) {
+  return `
+    <h1>${t('setPasswordTitle')}</h1>
+    <p class="muted">${t('setPasswordHint')}</p>
+    <form data-form="set-password" class="login-form" novalidate>
+      <label class="field"><span>${t('newPassword')}</span>
+        <input type="password" name="password" autocomplete="new-password" minlength="8" required data-autofocus></label>
+      <label class="field"><span>${t('repeatPassword')}</span>
+        <input type="password" name="password2" autocomplete="new-password" minlength="8" required></label>
+      ${ui.loginError ? `<p class="error" role="alert">${t(`loginError_${ui.loginError}`)}</p>` : ''}
+      <button type="submit" class="primary">${t('savePassword')}</button>
     </form>`;
 }

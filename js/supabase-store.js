@@ -49,14 +49,28 @@ const emptyState = () => ({
 export class SupabaseStore {
   constructor({ url, publishableKey }) {
     this.mode = 'supabase';
-    this.client = createClient(url, publishableKey, { auth: { persistSession: true } });
+    // An invite or password-reset link lands here with "type=invite|recovery"
+    // in the URL; the person must then choose their password.
+    this.passwordSetup = /type=(invite|recovery)/.test(window.location.hash);
+    this.client = createClient(url, publishableKey, { auth: { persistSession: true, detectSessionInUrl: true } });
     this.state = emptyState();
     this.currentWorker = null;
   }
 
   async init() {
     const { data } = await this.client.auth.getSession();
-    if (data.session && !(await this.needsMfa())) await this.loadSession();
+    if (!data.session) this.passwordSetup = false;
+    if (data.session && !this.passwordSetup && !(await this.needsMfa())) await this.loadSession();
+  }
+
+  /** Sets the password chosen after opening an invite or reset link. */
+  async setPassword(password) {
+    const { error } = await this.client.auth.updateUser({ password });
+    if (error) return { ok: false, reason: /weak|short|characters/i.test(error.message) ? 'weak' : 'auth' };
+    this.passwordSetup = false;
+    window.history.replaceState(null, '', window.location.pathname);
+    if (await this.needsMfa()) return { ok: true, needsMfa: true };
+    return this.finishSignIn();
   }
 
   // ---------------------------------------------------------------- sign-in and two-factor
@@ -152,7 +166,7 @@ export class SupabaseStore {
         .then(({ data, error }) => (error ? raise(error) : data)) : [],
     ]);
     this.state = {
-      company: { name: companies[0]?.name ?? '' },
+      company: { name: companies[0]?.name ?? '', requirePresence: Boolean(companies[0]?.require_presence) },
       workers: workers.map(toWorker),
       punches: punches.map(toPunch),
       correctionActions: actions.map(toAction),
@@ -291,5 +305,64 @@ export class SupabaseStore {
     const row = toReceipt(await this.insert('summary_receipts', { worker_id: workerId, month, summary_hash: summaryHash }));
     this.state.receipts.push(row);
     return row;
+  }
+
+  // ---------------------------------------------------------------- administration (managers)
+
+  async adminStaff() {
+    const rows = await this.rpc('admin_staff');
+    return rows.map((r) => ({
+      id: r.id, name: r.name, role: r.role, schedule: r.schedule,
+      weeklyHours: r.weekly_hours === null ? null : Number(r.weekly_hours),
+      active: r.active, accessUntil: r.access_until, email: r.email,
+      accountConfirmed: r.account_confirmed, hasPin: r.has_pin, pinLocked: r.pin_locked,
+    }));
+  }
+
+  async adminUpdateCompany({ name, requirePresence }) {
+    await this.rpc('admin_update_company', { p_name: name, p_require_presence: Boolean(requirePresence) });
+    await this.refresh();
+  }
+
+  async adminSaveWorker({ id, name, role, schedule, weeklyHours }) {
+    const saved = await this.rpc('admin_save_worker', {
+      p_id: id || null, p_name: name, p_role: role,
+      p_schedule: schedule || null, p_weekly_hours: [null, undefined, ''].includes(weeklyHours) ? null : Number(weeklyHours),
+    });
+    await this.refresh();
+    return saved;
+  }
+
+  async adminSetActive(workerId, active) {
+    await this.rpc('admin_set_active', { p_worker: workerId, p_active: active });
+    await this.refresh();
+  }
+
+  async adminClearPin(workerId) {
+    await this.rpc('admin_clear_pin', { p_worker: workerId });
+  }
+
+  async adminUnlockPin(workerId) {
+    await this.rpc('admin_unlock_pin', { p_worker: workerId });
+  }
+
+  /**
+   * Asks the server (Edge Function `admin-accounts`) for a one-time link:
+   * 'invite' creates the login account, 'reset' lets the person set a new
+   * password. Returns { link } or { error }.
+   */
+  async adminAccountLink(action, workerId, email) {
+    if (navigator.onLine === false) throw new OfflineError();
+    const redirectTo = `${window.location.origin}${window.location.pathname}`;
+    const { data, error } = await this.client.functions.invoke('admin-accounts', {
+      body: { action, workerId, email, redirectTo },
+    });
+    if (!error) return data;
+    try {
+      const body = await error.context.json();
+      return { error: body.error ?? 'server' };
+    } catch {
+      return { error: 'server' };
+    }
   }
 }

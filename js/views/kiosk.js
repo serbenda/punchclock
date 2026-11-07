@@ -9,14 +9,14 @@ import { banner, flash, pinPad, stateText, topbar } from './common.js';
 
 export function kioskView({ ui, store }) {
   const k = ui.kiosk;
-  const staff = store.workers.filter((w) => ['worker', 'manager'].includes(w.role));
+  const staff = store.workers.filter((w) => ['worker', 'manager'].includes(w.role) && w.active !== false);
   const picked = k.workerId && store.findWorker(k.workerId);
 
   const people = staff.map((w) => `
     <li>
       <button class="person" data-action="kiosk-pick" data-id="${w.id}">
         <span class="person-name">${escapeHtml(w.name)}</span>
-        ${store.mode === 'demo' ? `<span class="person-pin">${t('demoPin', { pin: w.pin })}</span>` : ''}
+        ${store.mode === 'demo' && w.pin ? `<span class="person-pin">${t('demoPin', { pin: w.pin })}</span>` : ''}
       </button>
     </li>`).join('');
 

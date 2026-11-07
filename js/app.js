@@ -19,6 +19,7 @@ import { punchView } from './views/punch.js';
 import { myMonthView, staffView } from './views/month.js';
 import { correctionsView } from './views/corrections.js';
 import { absencesView, exportView, nowView, settingsView, warningsView } from './views/manage.js';
+import { adminView } from './views/admin.js';
 
 const IDLE_LOGOUT_MS = 2 * 60 * 1000; // shared device: sign out after 2 minutes without activity
 const KIOSK_RESET_MS = 30 * 1000;     // tablet: close an unfinished PIN entry after 30 seconds
@@ -26,13 +27,13 @@ const QR_LIBRARY = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm';
 
 const TABS = {
   [ROLES.WORKER]: ['punch', 'month', 'corrections', 'settings'],
-  [ROLES.MANAGER]: ['punch', 'now', 'staff', 'corrections', 'warnings', 'absences', 'export', 'settings'],
+  [ROLES.MANAGER]: ['punch', 'now', 'staff', 'corrections', 'warnings', 'absences', 'export', 'admin', 'settings'],
   [ROLES.INSPECTOR]: ['staff', 'corrections', 'export'],
 };
 
 const VIEWS = {
   punch: punchView, now: nowView, staff: staffView, month: myMonthView, corrections: correctionsView,
-  warnings: warningsView, absences: absencesView, export: exportView, settings: settingsView,
+  warnings: warningsView, absences: absencesView, export: exportView, admin: adminView, settings: settingsView,
 };
 
 const params = new URLSearchParams(window.location.search);
@@ -57,6 +58,7 @@ const ui = {
   qrCode: params.get('code'),
   currentFingerprint: null,
   kiosk: { workerId: null, pin: '', status: null, error: null, qr: null, qrSvg: null, touchedAt: 0 },
+  admin: { staff: [], editId: null, inviteFor: null, link: null },
   lastActivity: Date.now(),
 };
 
@@ -93,7 +95,9 @@ async function receiptFor(data) {
 
 async function render() {
   let html;
-  if (!ui.user) {
+  if (store.passwordSetup) {
+    html = loginView({ ui, store, passwordSetup: true });
+  } else if (!ui.user) {
     html = loginView({ ui, store });
   } else if (ui.user.role === ROLES.KIOSK) {
     html = kioskView({ ui, store });
@@ -119,7 +123,14 @@ async function render() {
   }
   root.innerHTML = html;
   root.querySelectorAll('form[data-form="propose"]').forEach(syncProposeFields);
+  root.querySelectorAll('form[data-form="person"]').forEach(syncPersonFields);
   root.querySelector('[data-autofocus]')?.focus();
+}
+
+/** Contract fields only apply to people who clock in. */
+function syncPersonFields(form) {
+  const staff = ['worker', 'manager'].includes(form.querySelector('select[name="role"]')?.value);
+  form.querySelectorAll('[data-staff-only]').forEach((field) => { field.hidden = !staff; });
 }
 
 /** Shows only the fields that apply to the chosen kind of correction. */
@@ -143,6 +154,11 @@ function errorText(error) {
   if (/presence required/i.test(message)) return t('presenceRequired');
   if (/not allowed after/i.test(message)) return t('sequenceError');
   if (/4 to 6 digits|pin_format/i.test(message)) return t('pinFormat');
+  if (/only a manager/i.test(message)) return t('adminError_forbidden');
+  if (/own manager role/i.test(message)) return t('adminError_selfDemote');
+  if (/deactivate yourself/i.test(message)) return t('adminError_selfDeactivate');
+  if (/contract type|weekly hours/i.test(message)) return t('hoursInvalid');
+  if (/name is required|needs a name/i.test(message)) return t('nameRequired');
   return t('genericError');
 }
 
@@ -184,16 +200,44 @@ async function refreshQr() {
   if (k.qr && new Date(k.qr.expiresAt) > new Date(Date.now() + 2000)) return false;
   k.qr = await store.kioskQr();
   const url = `${window.location.origin}${window.location.pathname}?code=${k.qr.code}${useSupabase ? '' : '&demo=1'}`;
+  k.qrSvg = await qrSvg(url); // without the library the code itself is shown
+  return true;
+}
+
+/** Draws a QR code as SVG, or returns null if the library can't be loaded. */
+async function qrSvg(text) {
   try {
     const { default: qrcode } = await import(QR_LIBRARY);
     const qr = qrcode(0, 'M');
-    qr.addData(url);
+    qr.addData(text);
     qr.make();
-    k.qrSvg = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+    return qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
   } catch {
-    k.qrSvg = null; // without the library the code itself is shown
+    return null;
   }
-  return true;
+}
+
+// ---------------------------------------------------------------- administration
+
+async function loadAdmin() {
+  try {
+    ui.admin.staff = await store.adminStaff();
+  } catch (error) {
+    setFlash('error', errorText(error));
+  }
+}
+
+/** Shows the one-time link (or, in the demo, the temporary PIN). */
+async function showAccountLink(workerId, result) {
+  if (result.error) {
+    setFlash('error', t(`adminError_${result.error}`));
+    return;
+  }
+  ui.admin.inviteFor = null;
+  ui.admin.link = result.demoPin
+    ? { workerId, demoPin: result.demoPin }
+    : { workerId, url: result.link, qrSvg: await qrSvg(result.link) };
+  await loadAdmin();
 }
 
 async function kioskKey(key) {
@@ -273,7 +317,9 @@ async function handleAction(el) {
     // navigation
     case 'tab':
       Object.assign(ui, { tab: el.dataset.tab, flash: null, rejecting: null, formError: null, verifyResult: null });
+      Object.assign(ui.admin, { editId: null, inviteFor: null, link: null });
       await store.refresh().catch(() => {});
+      if (ui.tab === 'admin') await loadAdmin();
       break;
     case 'month': {
       const [y, m] = ui.month.split('-').map(Number);
@@ -375,6 +421,55 @@ async function handleAction(el) {
     case 'mfa-start':
       try { ui.mfaEnroll = await store.enrollMfa(); } catch (error) { setFlash('error', errorText(error)); }
       break;
+    // administration
+    case 'admin-edit':
+      Object.assign(ui.admin, { editId: id, inviteFor: null });
+      ui.formError = null;
+      await render();
+      document.getElementById('person-form')?.scrollIntoView({ behavior: 'smooth' });
+      return;
+    case 'admin-edit-cancel':
+      ui.admin.editId = null; ui.formError = null; break;
+    case 'admin-invite-start':
+      ui.admin.inviteFor = id; break;
+    case 'admin-invite-cancel':
+      ui.admin.inviteFor = null; break;
+    case 'admin-reset':
+      try { await showAccountLink(id, await store.adminAccountLink('reset', id)); } catch (error) { setFlash('error', errorText(error)); }
+      break;
+    case 'admin-unlock-pin':
+      await run(() => store.adminUnlockPin(id), t('pinUnlocked'));
+      await loadAdmin();
+      break;
+    case 'admin-clear-pin':
+      if (window.confirm(t('clearPinConfirm'))) {
+        await run(() => store.adminClearPin(id), t('pinCleared'));
+        await loadAdmin();
+      }
+      break;
+    case 'admin-active': {
+      const active = el.dataset.active === 'true';
+      if (active || window.confirm(t('deactivateConfirm'))) {
+        await run(() => store.adminSetActive(id, active), active ? t('personReactivated') : t('personDeactivated'));
+        await loadAdmin();
+      }
+      break;
+    }
+    case 'admin-link-copy':
+      try {
+        await navigator.clipboard.writeText(ui.admin.link.url);
+        setFlash('ok', t('linkCopied'));
+      } catch {
+        root.querySelector('.link-box')?.select();
+        return;
+      }
+      break;
+    case 'admin-link-share':
+      try { await navigator.share({ title: t('pageTitle'), url: ui.admin.link.url }); } catch { /* the person closed the share sheet */ }
+      return;
+    case 'admin-link-close':
+      ui.admin.link = null; break;
+
     case 'reset-demo':
       if (!window.confirm(t('resetConfirm'))) return;
       await store.reset();
@@ -424,6 +519,39 @@ async function handleSubmit(form) {
         setFlash('error', t('loginError_mfa'));
       }
       break;
+    case 'set-password': {
+      if ((values.password ?? '').length < 8) { ui.loginError = 'weak'; break; }
+      if (values.password !== values.password2) { ui.loginError = 'mismatch'; break; }
+      const result = await store.setPassword(values.password);
+      if (!result.ok) ui.loginError = result.reason;
+      else if (result.needsMfa) ui.mfaPending = true;
+      else { await afterSignIn(); setFlash('ok', t('passwordSaved')); }
+      break;
+    }
+    case 'company':
+      await run(() => store.adminUpdateCompany({ name: values.name, requirePresence: values.requirePresence === 'on' }), t('companySaved'));
+      break;
+    case 'person': {
+      const id = form.dataset.id || null;
+      const staffRole = ['worker', 'manager'].includes(values.role);
+      if (!values.name?.trim()) { ui.formError = t('nameRequired'); break; }
+      if (staffRole && !(Number(values.weeklyHours) > 0 && Number(values.weeklyHours) <= 40)) { ui.formError = t('hoursInvalid'); break; }
+      try {
+        await store.adminSaveWorker({ id, name: values.name, role: values.role, schedule: staffRole ? values.schedule : null, weeklyHours: staffRole ? Number(values.weeklyHours) : null });
+        setFlash('ok', id ? t('personUpdated') : t('personAdded'));
+        ui.admin.editId = null;
+      } catch (error) {
+        ui.formError = errorText(error);
+      }
+      await loadAdmin();
+      break;
+    }
+    case 'admin-invite': {
+      const email = values.email?.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email ?? '')) { setFlash('error', t('adminError_bad_email')); break; }
+      try { await showAccountLink(form.dataset.id, await store.adminAccountLink('invite', form.dataset.id, email)); } catch (error) { setFlash('error', errorText(error)); }
+      break;
+    }
     case 'reject': {
       const note = values.note?.trim();
       if (!note) { ui.formError = t('noteRequired'); break; }
@@ -498,6 +626,8 @@ root.addEventListener('submit', (event) => {
 root.addEventListener('change', (event) => {
   const form = event.target.closest('form[data-form="propose"]');
   if (form) syncProposeFields(form);
+  const person = event.target.closest('form[data-form="person"]');
+  if (person) syncPersonFields(person);
 });
 
 document.addEventListener('keydown', (event) => {

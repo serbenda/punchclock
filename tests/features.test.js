@@ -113,3 +113,42 @@ test('demo inspector can only sign in while access is granted', async () => {
   assert.equal((await store.signInWithPin('inspeccion', '9999')).reason, 'no_access');
   assert.ok(store.accessLog().some((e) => e.action === 'inspector_access_revoked'));
 });
+
+test('demo admin: add a person, create their account, edit, lock and deactivate', async () => {
+  const store = new DemoStore(memoryStorage());
+  await store.init();
+  await assert.rejects(store.adminStaff(), /only a manager/);
+
+  await store.signInWithPin('ana', '1111');
+  await assert.rejects(store.adminSaveWorker({ name: 'Pepe', role: 'worker' }), /contract type/);
+  const id = await store.adminSaveWorker({ name: 'Pepe', role: 'worker', schedule: 'part', weeklyHours: 20 });
+  assert.equal((await store.adminStaff()).find((w) => w.id === id).hasPin, false);
+
+  const { demoPin } = await store.adminAccountLink('invite', id, 'pepe@example.com');
+  assert.match(demoPin, /^\d{4}$/);
+  assert.equal((await store.signInWithPin(id, demoPin)).ok, true);
+
+  await store.signInWithPin('ana', '1111');
+  await assert.rejects(store.adminSaveWorker({ id: 'ana', name: 'Ana', role: 'worker', schedule: 'full', weeklyHours: 40 }), /own manager role/);
+  await store.adminSaveWorker({ id, name: 'Pepe', role: 'worker', schedule: 'full', weeklyHours: 40 });
+  assert.equal(store.findWorker(id).weeklyHours, 40);
+
+  for (let i = 0; i < 5; i += 1) await store.kioskVerify(id, '0000');
+  assert.equal((await store.adminStaff()).find((w) => w.id === id).pinLocked, true);
+  await store.adminUnlockPin(id);
+  assert.equal((await store.kioskVerify(id, demoPin)).ok, true);
+
+  await assert.rejects(store.adminSetActive('ana', false), /deactivate yourself/);
+  await store.adminSetActive(id, false);
+  assert.equal((await store.signInWithPin(id, demoPin)).ok, false);
+  assert.ok(store.accessLog().some((e) => e.action === 'worker_deactivated'));
+});
+
+test('demo admin: presence required blocks plain app punches', async () => {
+  const store = new DemoStore(memoryStorage());
+  await store.init();
+  await store.signInWithPin('ana', '1111');
+  await store.adminUpdateCompany({ name: 'Bar', requirePresence: true });
+  await assert.rejects(store.appendPunch({ workerId: 'marta', type: 'clock_in' }), /presence required/);
+  await store.adminUpdateCompany({ name: 'Bar', requirePresence: false });
+});

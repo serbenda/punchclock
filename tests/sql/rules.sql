@@ -19,8 +19,8 @@ end $$;
 create function test.as_user(u text, aal text default 'aal1') returns void language sql as $$
   select set_config('request.uid', u, false), set_config('request.jwt', json_build_object('aal', aal)::text, false)
 $$;
-grant usage on schema test to authenticated;
-grant execute on all functions in schema test to authenticated;
+grant usage on schema test to authenticated, service_role;
+grant execute on all functions in schema test to authenticated, service_role;
 
 -- Fixture: one bar, a manager, two workers, an inspector and the tablet.
 insert into auth.users values
@@ -160,4 +160,4 @@ select test.expect((select broken_at = 1 from public.verify_chains() where ledge
 select test.as_user('', 'aal1');
 select test.expect((select count(*) = 0 from public.punches), 'signed-out visitors see nothing');
 reset role;
-\echo ALL DATABASE TESTS PASSED
+\echo rules.sql passed
