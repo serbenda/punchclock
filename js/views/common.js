@@ -3,10 +3,13 @@
 import { LANGUAGES, getLang, t } from '../i18n.js';
 import { escapeHtml, formatMonthLabel, formatTime } from '../format.js';
 
+/** Only the demo warns: there the data lives in this browser alone. */
 export function banner(store) {
-  const text = store.mode === 'demo' ? t('demoBanner') : t('testBanner');
-  return `<p class="demo-banner">${text}</p>`;
+  return store.mode === 'demo' ? `<p class="demo-banner">${t('demoBanner')}</p>` : '';
 }
+
+/** The clock whose hands make a tick: clocked in, and right. */
+export const LOGO = '<svg class="logo" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="30" fill="#4f46e5" stroke="#ffffff" stroke-width="3"/><circle cx="32" cy="32" r="23.5" fill="none" stroke="#c7d2fe" stroke-width="2" opacity=".7"/><g stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"><path d="M32 11.5v4"/><path d="M52.5 32h-4"/><path d="M32 52.5v-4"/><path d="M11.5 32h4"/></g><path d="M20.5 32.5 29 41l15.5-18" fill="none" stroke="#34d399" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="29" cy="41" r="3.4" fill="#fbbf24"/></svg>';
 
 export function langSwitch() {
   return `
@@ -20,7 +23,7 @@ export function langSwitch() {
 export function topbar(store, user) {
   return `
     <header class="topbar">
-      <span class="brand">${t('appName')}</span>
+      <span class="brand">${LOGO}${t('appName')}</span>
       <span class="company">${escapeHtml(store.company?.name ?? '')}</span>
       ${user ? `
         <span class="who">${escapeHtml(user.name)}${user.name === t(`role_${user.role}`) ? '' : ` · ${t(`role_${user.role}`)}`}</span>

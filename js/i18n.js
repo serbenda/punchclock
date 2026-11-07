@@ -181,7 +181,6 @@ const ES = {
   action_withdraw: 'retirada',
 
   // Phase 2 and new features
-  testBanner: 'Entorno de pruebas conectado a Supabase: usa solo datos ficticios.',
   role_kiosk: 'Tablet del bar',
   role_representative: 'Representante de la plantilla',
   disputesTitle: 'Desacuerdos de la plantilla',
@@ -555,7 +554,6 @@ const EN = {
   action_enforce: 'applied anyway',
   action_withdraw: 'withdrawn',
 
-  testBanner: 'Test environment connected to Supabase: use fictional data only.',
   role_kiosk: 'Bar tablet',
   role_representative: 'Workers\' representative',
   disputesTitle: 'Staff disagreements',

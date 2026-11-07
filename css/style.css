@@ -1,38 +1,45 @@
 /* punchclock: a time clock for a bar's back room.
    One typeface (Archivo) used across its width axis: condensed and heavy for
    the stamped clock and times, normal width for the interface.
-   Colour carries meaning: green = clock in, red = clock out, brass = pause. */
+   Colour carries meaning, as on a traffic light: green = clock in,
+   amber = pause, red = clock out. Indigo is the brand (header, main buttons). */
 
 :root {
-  --ink: #1c2a23;
-  --paper: #edf0ea;
-  --surface: #f7f9f5;
-  --rule: #c5cfc6;
-  --muted: #56655b;
-  --in: #2d7a4b;
-  --out: #a8382b;
-  --pause: #8a6a12;
-  --brass: #a9781f;
-  --focus: #1f5fbf;
+  --ink: #1b1f3b;
+  --paper: #f4f5fb;
+  --surface: #ffffff;
+  --rule: #d9dcec;
+  --muted: #5b6080;
+  --brand: #4f46e5;
+  --brand-strong: #3730a3;
+  --brand-soft: #eef0ff;
+  --in: #15803d;
+  --out: #dc2626;
+  --pause: #b45309;
+  --brass: #b45309;
+  --focus: #4f46e5;
   --on-color: #ffffff;
-  --radius-control: 10px;
+  --radius-control: 12px;
   --space: 1rem;
   color-scheme: light dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --ink: #e2e8e1;
-    --paper: #121a16;
-    --surface: #1a241f;
-    --rule: #33443a;
-    --muted: #9aaa9f;
-    --in: #4caf74;
-    --out: #e06a5b;
-    --pause: #d5a73e;
-    --brass: #d5a73e;
-    --focus: #7fb0ff;
-    --on-color: #0e1511;
+    --ink: #e6e8f5;
+    --paper: #12142a;
+    --surface: #1b1e38;
+    --rule: #33375c;
+    --muted: #a3a8c9;
+    --brand: #6d66f2;
+    --brand-strong: #a5a1ff;
+    --brand-soft: #23264a;
+    --in: #22c55e;
+    --out: #f87171;
+    --pause: #fbbf24;
+    --brass: #fbbf24;
+    --focus: #a5a1ff;
+    --on-color: #0d0f1f;
   }
 }
 
@@ -70,8 +77,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .demo-banner {
   margin: 0;
   padding: 0.5rem var(--space);
-  background: var(--brass);
-  color: var(--on-color);
+  background: #fbbf24;
+  color: #1b1f3b;
   font-size: 0.9rem;
   font-weight: 600;
   text-align: center;
@@ -83,7 +90,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   align-items: baseline;
   gap: 0.25rem 1rem;
   padding: 0.75rem var(--space);
-  border-bottom: 2px solid var(--ink);
+  background: var(--brand);
+  color: #ffffff;
 }
 
 .brand {
@@ -93,6 +101,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
   letter-spacing: -0.01em;
 }
 
+.brand { display: inline-flex; align-items: center; gap: 0.5rem; align-self: center; }
+.brand .logo { width: 2rem; height: 2rem; flex: none; }
+.topbar .company { color: rgba(255, 255, 255, 0.8); }
+.topbar .link { color: #ffffff; }
+.topbar .lang { border-color: rgba(255, 255, 255, 0.5); }
+.topbar .lang button { color: #ffffff; }
+.topbar .lang button.active { background: #ffffff; color: #3730a3; }
 .company { color: var(--muted); }
 .who { margin-left: auto; font-weight: 600; }
 
@@ -121,8 +136,9 @@ button { cursor: pointer; }
   border: 2px solid transparent;
   font-weight: 700;
 }
-.primary { background: var(--ink); color: var(--paper); }
-.secondary { background: transparent; border-color: var(--ink); }
+.primary { background: var(--brand); color: #ffffff; border-color: var(--brand); }
+.primary:hover { background: var(--brand-strong); }
+.secondary { background: var(--surface); border-color: var(--brand); color: var(--brand-strong); }
 .danger { background: var(--out); color: var(--on-color); }
 
 .link {
@@ -163,7 +179,7 @@ input, select, textarea {
 .kinds { border: none; padding: 0; margin: 0 0 1rem; }
 .kinds legend { font-weight: 600; margin-bottom: 0.4rem; }
 .kinds label { display: flex; align-items: center; gap: 0.6rem; padding: 0.35rem 0; }
-.kinds input { width: 1.25rem; min-height: 1.25rem; accent-color: var(--ink); }
+.kinds input { width: 1.25rem; min-height: 1.25rem; accent-color: var(--brand); }
 
 .flash { padding: 0.75rem 1rem; border-left: 5px solid var(--in); background: var(--surface); font-weight: 600; }
 .flash.error { border-left-color: var(--out); }
@@ -200,7 +216,7 @@ input, select, textarea {
   font-weight: 600;
   color: var(--muted);
 }
-.tab.active { color: var(--ink); border-bottom-color: var(--ink); }
+.tab.active { color: var(--brand-strong); border-bottom-color: var(--brand); }
 
 .segmented { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
 .segmented button {
@@ -211,7 +227,7 @@ input, select, textarea {
   background: var(--surface);
   font-weight: 600;
 }
-.segmented button.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.segmented button.active { background: var(--brand); color: #ffffff; border-color: var(--brand); }
 
 /* ---------------------------------------------------------------- the clock */
 
@@ -223,8 +239,8 @@ input, select, textarea {
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
   padding: 0.5rem 0 0.35rem;
-  border-top: 3px double var(--ink);
-  border-bottom: 3px double var(--ink);
+  border-top: 3px solid var(--brand);
+  border-bottom: 3px solid var(--brand);
   text-align: center;
 }
 
@@ -258,10 +274,13 @@ input, select, textarea {
   align-items: flex-start;
   gap: 0.15rem;
   text-align: left;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--rule);
+  border-left: 6px solid var(--brand);
   border-radius: var(--radius-control);
   background: var(--surface);
+  box-shadow: 0 1px 3px rgba(27, 31, 59, 0.08);
 }
+.person:hover { border-color: var(--brand); }
 .person-name { font-stretch: 80%; font-weight: 800; font-size: 1.6rem; line-height: 1.1; }
 .person-role { color: var(--muted); }
 .person-pin { margin-top: auto; font-size: 0.85rem; color: var(--brass); font-weight: 600; }
@@ -286,7 +305,7 @@ input, select, textarea {
 
 .pin-dots { display: flex; justify-content: center; gap: 0.9rem; margin: 1rem 0; }
 .pin-dots span { width: 1rem; height: 1rem; border-radius: 50%; border: 2px solid var(--ink); }
-.pin-dots span.filled { background: var(--ink); }
+.pin-dots span.filled { background: var(--brand); border-color: var(--brand); }
 
 .pin-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
 .pin-keys button {
@@ -450,7 +469,7 @@ tfoot th, tfoot td { font-weight: 800; border-top: 2px solid var(--ink); border-
   font-size: 0.85rem;
   color: var(--muted);
 }
-.lang button.active { background: var(--ink); color: var(--paper); }
+.lang button.active { background: var(--brand); color: #ffffff; }
 .topbar .lang { margin-left: auto; align-self: center; }
 .topbar .who ~ .lang { margin-left: 0; }
 
@@ -490,7 +509,7 @@ tfoot th, tfoot td { font-weight: 800; border-top: 2px solid var(--ink); border-
   position: sticky;
   top: 1rem;
   padding: 1.25rem;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--brand);
   border-radius: 14px;
   background: var(--surface);
   text-align: center;
@@ -499,7 +518,7 @@ tfoot th, tfoot td { font-weight: 800; border-top: 2px solid var(--ink); border-
 .qr-image { background: #fff; padding: 0.75rem; border-radius: 8px; margin: 0 auto 0.75rem; max-width: 15rem; }
 .qr-image svg, .qr-image img { display: block; width: 100%; height: auto; }
 .qr-image.small { max-width: 12rem; margin: 0 0 0.75rem; }
-.qr-fallback { margin: 0; padding: 2rem 0; font-stretch: 62%; font-weight: 800; font-size: 2rem; letter-spacing: 0.05em; color: #1c2a23; }
+.qr-fallback { margin: 0; padding: 2rem 0; font-stretch: 62%; font-weight: 800; font-size: 2rem; letter-spacing: 0.05em; color: #1b1f3b; }
 .kiosk-actions .punch-actions { margin: 1rem 0; }
 .kiosk-actions .punch-button { flex-basis: 100%; }
 
@@ -565,7 +584,7 @@ tr.is-absence th { color: var(--muted); }
 
 .admin-form { max-width: 34rem; }
 .check { display: flex; gap: 0.75rem; align-items: flex-start; margin-bottom: 1rem; }
-.check input { width: 1.4rem; min-height: 1.4rem; margin-top: 0.15rem; accent-color: var(--ink); flex: none; }
+.check input { width: 1.4rem; min-height: 1.4rem; margin-top: 0.15rem; accent-color: var(--brand); flex: none; }
 
 .staff-admin { list-style: none; padding: 0; margin: 0 0 1rem; }
 .staff-admin > li {
