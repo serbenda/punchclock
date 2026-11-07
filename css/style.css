@@ -5,42 +5,76 @@
    amber = pause, red = clock out. Indigo is the brand (header, main buttons). */
 
 :root {
-  --ink: #1b1f3b;
-  --paper: #f4f5fb;
+  --ink: #23263f;
+  --paper: #f6f7fb;
   --surface: #ffffff;
-  --rule: #d9dcec;
-  --muted: #5b6080;
-  --brand: #4f46e5;
-  --brand-strong: #3730a3;
-  --brand-soft: #eef0ff;
-  --in: #15803d;
-  --out: #dc2626;
+  --rule: #e1e3ef;
+  --muted: #5f6480;
+  --brand: #5b5bd6;
+  --brand-strong: #4338ca;
+  --brand-soft: #eceefe;
+  --in: #1f8a4c;
+  --out: #d14343;
   --pause: #b45309;
   --brass: #b45309;
   --focus: #4f46e5;
   --on-color: #ffffff;
+  --header-bg: #eceefe;
+  --header-fg: #23263f;
+  --header-muted: #5f6480;
+  --banner-bg: #fde68a;
+  --banner-fg: #23263f;
   --radius-control: 12px;
   --space: 1rem;
-  color-scheme: light dark;
+  color-scheme: light;
 }
 
+/* Night: follows the device unless the person picked day or night (js/theme.js). */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --ink: #e6e8f5;
-    --paper: #12142a;
-    --surface: #1b1e38;
-    --rule: #33375c;
-    --muted: #a3a8c9;
-    --brand: #6d66f2;
-    --brand-strong: #a5a1ff;
-    --brand-soft: #23264a;
+  :root:not([data-theme="day"]) {
+    --ink: #e7e8f4;
+    --paper: #0f1226;
+    --surface: #191c36;
+    --rule: #2c3056;
+    --muted: #a1a6c8;
+    --brand: #7c75ff;
+    --brand-strong: #b3afff;
+    --brand-soft: #22254a;
     --in: #22c55e;
     --out: #f87171;
     --pause: #fbbf24;
     --brass: #fbbf24;
-    --focus: #a5a1ff;
+    --focus: #b3afff;
     --on-color: #0d0f1f;
+    --header-bg: #191c36;
+    --header-fg: #e7e8f4;
+    --header-muted: #a1a6c8;
+    --banner-bg: #3b3415;
+    --banner-fg: #fde68a;
+    color-scheme: dark;
   }
+}
+:root[data-theme="night"] {
+  --ink: #e7e8f4;
+  --paper: #0f1226;
+  --surface: #191c36;
+  --rule: #2c3056;
+  --muted: #a1a6c8;
+  --brand: #7c75ff;
+  --brand-strong: #b3afff;
+  --brand-soft: #22254a;
+  --in: #22c55e;
+  --out: #f87171;
+  --pause: #fbbf24;
+  --brass: #fbbf24;
+  --focus: #b3afff;
+  --on-color: #0d0f1f;
+  --header-bg: #191c36;
+  --header-fg: #e7e8f4;
+  --header-muted: #a1a6c8;
+  --banner-bg: #3b3415;
+  --banner-fg: #fde68a;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -77,8 +111,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .demo-banner {
   margin: 0;
   padding: 0.5rem var(--space);
-  background: #fbbf24;
-  color: #1b1f3b;
+  background: var(--banner-bg);
+  color: var(--banner-fg);
   font-size: 0.9rem;
   font-weight: 600;
   text-align: center;
@@ -90,8 +124,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
   align-items: baseline;
   gap: 0.25rem 1rem;
   padding: 0.75rem var(--space);
-  background: var(--brand);
-  color: #ffffff;
+  background: var(--header-bg);
+  color: var(--header-fg);
+  border-bottom: 1px solid var(--rule);
 }
 
 .brand {
@@ -103,11 +138,24 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .brand { display: inline-flex; align-items: center; gap: 0.5rem; align-self: center; }
 .brand .logo { width: 2rem; height: 2rem; flex: none; }
-.topbar .company { color: rgba(255, 255, 255, 0.8); }
-.topbar .link { color: #ffffff; }
-.topbar .lang { border-color: rgba(255, 255, 255, 0.5); }
-.topbar .lang button { color: #ffffff; }
-.topbar .lang button.active { background: #ffffff; color: #3730a3; }
+.topbar .company { color: var(--header-muted); }
+.topbar .link { color: var(--header-fg); }
+.brand { color: var(--brand-strong); }
+.settings-bar { display: inline-flex; gap: 0.5rem; align-items: center; margin-left: auto; align-self: center; }
+.topbar .who ~ .settings-bar { margin-left: 0; }
+.topbar .settings-bar .lang { margin: 0; }
+.theme-toggle {
+  min-height: 2.25rem;
+  padding: 0.2rem 0.8rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.theme-toggle:hover { border-color: var(--brand); }
 .company { color: var(--muted); }
 .who { margin-left: auto; font-weight: 600; }
 

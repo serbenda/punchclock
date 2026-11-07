@@ -182,6 +182,9 @@ const ES = {
 
   // Phase 2 and new features
   role_kiosk: 'Tablet del bar',
+  themeDay: 'Día',
+  themeNight: 'Noche',
+  themeSwitch: 'Cambiar a modo {mode}',
   role_representative: 'Representante de la plantilla',
   disputesTitle: 'Desacuerdos de la plantilla',
   disputesHint: 'Correcciones del encargado que el trabajador ha rechazado. Las abiertas aparecen primero; después, las que el encargado aplicó igualmente, con el desacuerdo del trabajador al lado.',
@@ -555,6 +558,9 @@ const EN = {
   action_withdraw: 'withdrawn',
 
   role_kiosk: 'Bar tablet',
+  themeDay: 'Day',
+  themeNight: 'Night',
+  themeSwitch: 'Switch to {mode} mode',
   role_representative: 'Workers\' representative',
   disputesTitle: 'Staff disagreements',
   disputesHint: 'Manager corrections that the worker rejected. Open ones first; then those the manager applied anyway, with the worker\'s disagreement next to them.',

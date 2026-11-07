@@ -2,6 +2,7 @@
 
 import { LANGUAGES, getLang, t } from '../i18n.js';
 import { escapeHtml, formatMonthLabel, formatTime } from '../format.js';
+import { currentTheme } from '../theme.js';
 
 /** Only the demo warns: there the data lives in this browser alone. */
 export function banner(store) {
@@ -20,6 +21,13 @@ export function langSwitch() {
     </div>`;
 }
 
+/** Sun or moon: shows the theme you switch to. */
+export function themeToggle() {
+  const night = currentTheme() === 'night';
+  const next = night ? t('themeDay') : t('themeNight');
+  return `<button class="theme-toggle" data-action="theme" aria-label="${t('themeSwitch', { mode: next })}" title="${t('themeSwitch', { mode: next })}">${night ? '☀️' : '🌙'} ${next}</button>`;
+}
+
 export function topbar(store, user) {
   return `
     <header class="topbar">
@@ -28,7 +36,7 @@ export function topbar(store, user) {
       ${user ? `
         <span class="who">${escapeHtml(user.name)}${user.name === t(`role_${user.role}`) ? '' : ` · ${t(`role_${user.role}`)}`}</span>
         <button class="link" data-action="logout">${t('logout')}</button>` : ''}
-      ${langSwitch()}
+      <div class="settings-bar">${themeToggle()}${langSwitch()}</div>
     </header>`;
 }
 

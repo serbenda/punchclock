@@ -6,6 +6,7 @@ import { getLang, setLang, t } from './i18n.js';
 import { formatTime, monthKey } from './format.js';
 import { SUPABASE } from './config.js';
 import { loadLib } from './libs.js';
+import { applyTheme, toggleTheme } from './theme.js';
 import { DemoStore } from './store.js';
 import { allowedPunches, buildShifts, currentStatus, monthSummary } from './timesheet.js';
 import { KINDS, canEnforce, canRespond, canWithdraw, deriveCorrections, effectivePunches } from './corrections.js';
@@ -36,6 +37,8 @@ const VIEWS = {
   punch: punchView, now: nowView, staff: staffView, month: myMonthView, corrections: correctionsView,
   warnings: warningsView, absences: absencesView, export: exportView, admin: adminView, settings: settingsView,
 };
+
+applyTheme();
 
 const params = new URLSearchParams(window.location.search);
 const useSupabase = Boolean(SUPABASE.url) && !params.has('demo');
@@ -270,6 +273,8 @@ async function handleAction(el) {
   switch (action) {
     case 'lang':
       setLang(el.dataset.lang); break;
+    case 'theme':
+      toggleTheme(); break;
 
     // sign-in (demo)
     case 'pick-person':
