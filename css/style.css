@@ -559,3 +559,4 @@ tr.is-absence th { color: var(--muted); }
   .log li > span:last-child { grid-column: 1 / -1; }
   .field-row { grid-template-columns: 1fr; }
 }
+.qr-code-text { margin: 0 0 0.5rem; font-variant-numeric: tabular-nums; }

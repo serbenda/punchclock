@@ -155,7 +155,7 @@ async def main():
             await page.locator(f'[data-action="pin-key"][data-key="{digit}"]').click()
         await page.locator('.kiosk-actions [data-action="kiosk-punch"]').first.click()
         await expect(page.locator(".flash.ok")).to_contain_text("Marta")
-        code = (await page.locator(".qr-image").inner_text()).strip()
+        code = await page.locator(".qr-image").get_attribute("data-code")
         assert re.fullmatch(r"[0-9a-f]{10}", code), f"unexpected code {code!r}"
         print("ok - tablet: wrong PIN refused, right PIN clocks in, code shown")
         await sign_out(page)

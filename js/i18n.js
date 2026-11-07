@@ -200,6 +200,7 @@ const ES = {
 
   kioskWho: 'Toca tu nombre para fichar',
   qrTitle: 'O ficha desde tu móvil',
+  qrCodeText: 'Código:',
   qrHint: 'Escanea el código con la cámara. Cambia cada 30 segundos, así que solo funciona si estás en el bar.',
   kioskError_wrong_pin: 'PIN incorrecto.',
   kioskError_locked: 'Demasiados intentos fallidos. Espera 15 minutos o avisa al encargado.',
@@ -481,6 +482,7 @@ const EN = {
 
   kioskWho: 'Tap your name to clock in',
   qrTitle: 'Or clock in from your phone',
+  qrCodeText: 'Code:',
   qrHint: 'Scan the code with your camera. It changes every 30 seconds, so it only works while you are in the bar.',
   kioskError_wrong_pin: 'Wrong PIN.',
   kioskError_locked: 'Too many failed attempts. Wait 15 minutes or tell the manager.',

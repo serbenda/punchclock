@@ -4,7 +4,7 @@
 const browser = {
   window: 'readonly', document: 'readonly', navigator: 'readonly', localStorage: 'readonly',
   crypto: 'readonly', console: 'readonly', URL: 'readonly', URLSearchParams: 'readonly',
-  Blob: 'readonly', TextEncoder: 'readonly', setInterval: 'readonly', setTimeout: 'readonly',
+  Blob: 'readonly', FormData: 'readonly', TextEncoder: 'readonly', setInterval: 'readonly', setTimeout: 'readonly',
   clearInterval: 'readonly', clearTimeout: 'readonly', globalThis: 'readonly',
 };
 

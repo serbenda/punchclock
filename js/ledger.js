@@ -25,7 +25,8 @@ export async function sha256Hex(text) {
 }
 
 function hashInput(entry) {
-  const { hash, ...body } = entry;
+  const body = { ...entry };
+  delete body.hash; // an entry's own hash is not part of what it hashes
   return canonicalJson(body);
 }
 

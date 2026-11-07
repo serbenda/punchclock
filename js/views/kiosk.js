@@ -56,7 +56,8 @@ export function kioskView({ ui, store }) {
       </section>
       <aside class="kiosk-qr" aria-labelledby="qr-title">
         <h2 id="qr-title">${t('qrTitle')}</h2>
-        <div class="qr-image">${k.qrSvg ?? `<p class="qr-fallback">${escapeHtml(k.qr?.code ?? '…')}</p>`}</div>
+        <div class="qr-image" data-code="${escapeHtml(k.qr?.code ?? '')}">${k.qrSvg ?? `<p class="qr-fallback">${escapeHtml(k.qr?.code ?? '…')}</p>`}</div>
+        ${k.qrSvg ? `<p class="qr-code-text">${t('qrCodeText')} <strong>${escapeHtml(k.qr.code)}</strong></p>` : ''}
         <p class="muted">${t('qrHint')}</p>
       </aside>
     </main>
