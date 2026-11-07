@@ -75,9 +75,22 @@ async def invite(page, name, role, email):
     return link
 
 
+PAGES = []
+LOGS = []
+
+
+async def new_page(browser):
+    page = await (await browser.new_context(locale="es-ES", timezone_id="Europe/Madrid")).new_page()
+    page.on("console", lambda m: LOGS.append(f"console {m.type}: {m.text}"))
+    page.on("pageerror", lambda e: LOGS.append(f"page error: {e}"))
+    page.on("response", lambda r: LOGS.append(f"HTTP {r.status} {r.url}") if r.status >= 400 else None)
+    PAGES.append(page)
+    return page
+
+
 async def accept_invite(browser, link):
     """The person opens the link on their own phone and chooses a password."""
-    page = await (await browser.new_context(locale="es-ES", timezone_id="Europe/Madrid")).new_page()
+    page = await new_page(browser)
     await page.goto(link)
     await page.locator('form[data-form="set-password"] input[name="password"]').fill(PASSWORD)
     await page.locator('form[data-form="set-password"] input[name="password2"]').fill(PASSWORD)
@@ -89,59 +102,68 @@ async def main():
     seed()
     async with async_playwright() as p:
         browser = await p.chromium.launch()
-        manager = await (await browser.new_context(locale="es-ES", timezone_id="Europe/Madrid")).new_page()
-        errors = []
-        manager.on("pageerror", lambda e: errors.append(str(e)))
-
-        await manager.goto(BASE_URL)
-        await expect(manager.locator("body")).to_contain_text("Entorno de pruebas conectado a Supabase")
-        await manager.locator('form[data-form="login"] input[name="email"]').fill("ana@example.com")
-        await manager.locator('form[data-form="login"] input[name="password"]').fill(PASSWORD)
-        await manager.locator('form[data-form="login"] button[type="submit"]').click()
-        await expect(manager.locator('nav.tabs [data-action="tab"]', has_text="Administración")).to_be_visible()
-        print("ok - the manager signs in with email and password")
-
-        link = await invite(manager, "Luis", "worker", "luis@example.com")
-        assert sql("select auth_user_id is not null from public.workers where name = 'Luis'") == "t"
-        print("ok - the Edge Function creates the account and returns a one-time link")
-
-        luis = await accept_invite(browser, link)
-        await luis.get_by_role("button", name="Entrar", exact=True).click()
-        await expect(luis.locator(".content")).to_contain_text("Trabajando desde las")
-        row = sql("select via || ' ' || (abs(extract(epoch from now() - at)) < 120)::text from public.punches")
-        assert row == "app true", row
-        print("ok - the new worker sets their password and clocks in; the server sets the time")
-
-        assert sql("select count(*) from public.punches where at < now() - interval '1 day'") == "0"
+        manager = await new_page(browser)
         try:
-            sql("delete from public.punches")
-            raise AssertionError("punches must not be deletable")
-        except subprocess.CalledProcessError as error:
-            assert re.search(r"append-only|not allowed|cannot", error.stderr), error.stderr
-        print("ok - punches cannot be deleted, even directly in the database")
-
-        await manager.reload()
-        await tab(manager, "Ahora")
-        await expect(manager.locator(".content")).to_contain_text("Luis")
-        print("ok - the manager sees who is working now")
-
-        link = await invite(manager, "Comité", "representative", "comite@example.com")
-        rep = await accept_invite(browser, link)
-        await expect(rep.locator(".disputes")).to_be_visible()
-        await tab(rep, "Exportar")
-        await rep.get_by_role("button", name="Verificar integridad").click()
-        await expect(rep.locator(".flash.ok")).to_contain_text("Cadena intacta: 1 fichajes")
-        await expect(rep.locator(".log")).to_have_count(0)
-        print("ok - the representative signs in, sees the record and verifies it")
-
-        logged = sql("select string_agg(distinct action, ',' order by action) from public.access_log")
-        for action in ("account_invited", "login", "verify", "worker_created"):
-            assert action in logged, logged
-        print("ok - account creation, sign-ins and the check are in the access log")
-
-        assert not errors, errors
+            await steps(browser, manager)
+        except Exception:
+            for log in LOGS:
+                print(log)
+            for page in PAGES:
+                print(f"--- {page.url}\n{await page.locator('body').inner_text()}")
+            raise
         await browser.close()
     print("ALL SUPABASE END-TO-END TESTS PASSED")
+
+
+async def steps(browser, manager):
+    """The whole journey; main() prints what the browser saw if a step fails."""
+    await manager.goto(BASE_URL)
+    await expect(manager.locator("body")).to_contain_text("Entorno de pruebas conectado a Supabase")
+    await manager.locator('form[data-form="login"] input[name="email"]').fill("ana@example.com")
+    await manager.locator('form[data-form="login"] input[name="password"]').fill(PASSWORD)
+    await manager.locator('form[data-form="login"] button[type="submit"]').click()
+    await expect(manager.locator('nav.tabs [data-action="tab"]', has_text="Administración")).to_be_visible()
+    print("ok - the manager signs in with email and password")
+
+    link = await invite(manager, "Luis", "worker", "luis@example.com")
+    assert sql("select auth_user_id is not null from public.workers where name = 'Luis'") == "t"
+    print("ok - the Edge Function creates the account and returns a one-time link")
+
+    luis = await accept_invite(browser, link)
+    await luis.get_by_role("button", name="Entrar", exact=True).click()
+    await expect(luis.locator(".content")).to_contain_text("Trabajando desde las")
+    row = sql("select via || ' ' || (abs(extract(epoch from now() - at)) < 120)::text from public.punches")
+    assert row == "app true", row
+    print("ok - the new worker sets their password and clocks in; the server sets the time")
+
+    assert sql("select count(*) from public.punches where at < now() - interval '1 day'") == "0"
+    try:
+        sql("delete from public.punches")
+        raise AssertionError("punches must not be deletable")
+    except subprocess.CalledProcessError as error:
+        assert re.search(r"append-only|not allowed|cannot", error.stderr), error.stderr
+    print("ok - punches cannot be deleted, even directly in the database")
+
+    await manager.reload()
+    await tab(manager, "Ahora")
+    await expect(manager.locator(".content")).to_contain_text("Luis")
+    print("ok - the manager sees who is working now")
+
+    link = await invite(manager, "Comité", "representative", "comite@example.com")
+    rep = await accept_invite(browser, link)
+    await expect(rep.locator(".disputes")).to_be_visible()
+    await tab(rep, "Exportar")
+    await rep.get_by_role("button", name="Verificar integridad").click()
+    await expect(rep.locator(".flash.ok")).to_contain_text("Cadena intacta: 1 fichajes")
+    await expect(rep.locator(".log")).to_have_count(0)
+    print("ok - the representative signs in, sees the record and verifies it")
+
+    logged = sql("select string_agg(distinct action, ',' order by action) from public.access_log")
+    for action in ("account_invited", "login", "verify", "worker_created"):
+        assert action in logged, logged
+    print("ok - account creation, sign-ins and the check are in the access log")
+
+    assert not [log for log in LOGS if log.startswith("page error")], LOGS
 
 
 asyncio.run(main())
