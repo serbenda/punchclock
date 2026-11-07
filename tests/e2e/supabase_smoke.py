@@ -77,7 +77,7 @@ async def invite(page, name, role, email):
 
 async def accept_invite(browser, link):
     """The person opens the link on their own phone and chooses a password."""
-    page = await (await browser.new_context()).new_page()
+    page = await (await browser.new_context(locale="es-ES", timezone_id="Europe/Madrid")).new_page()
     await page.goto(link)
     await page.locator('form[data-form="set-password"] input[name="password"]').fill(PASSWORD)
     await page.locator('form[data-form="set-password"] input[name="password2"]').fill(PASSWORD)
@@ -89,7 +89,7 @@ async def main():
     seed()
     async with async_playwright() as p:
         browser = await p.chromium.launch()
-        manager = await (await browser.new_context()).new_page()
+        manager = await (await browser.new_context(locale="es-ES", timezone_id="Europe/Madrid")).new_page()
         errors = []
         manager.on("pageerror", lambda e: errors.append(str(e)))
 
