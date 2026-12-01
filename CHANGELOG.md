@@ -5,6 +5,9 @@ Los cambios importantes del proyecto. El formato sigue [Keep a Changelog](https:
 ## [Sin publicar]
 
 ### Añadido
+- **Método de trabajo de [project-template](https://github.com/serbenda/project-template):** reglas para agentes, comprobaciones de seguridad (secretos, autoría, análisis estático, dependencias, registro de cambios), modelo de amenazas, riesgos, hoja de ruta y decisiones en `docs/`.
+- **Empresa de prueba** con datos ficticios ("Bar La Esquina"), creada con `scripts/demo-company.sql`.
+- **Política de seguridad de contenido (CSP)** en la web: solo carga código propio.
 - **App instalable** en el móvil y en la tablet (PWA): icono propio, pantalla completa y apertura sin conexión. Los fichajes nunca se guardan en esa copia: siguen en la cola sin conexión de la app.
 - **La tablet no se apaga sola** mientras muestra la pantalla de fichar.
 - **Vigilancia de caídas:** cada 6 horas se comprueba que la web y la base de datos responden, y GitHub avisa por correo si no. De paso, evita que el proyecto gratuito de Supabase se pause.

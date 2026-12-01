@@ -178,4 +178,6 @@ Las cinco se ejecutan en cada PR con [GitHub Actions](.github/workflows/ci.yml).
 - [ ] Bucket del archivo creado y retención bloqueada
 - [ ] Prestador de sellado de tiempo cualificado (eIDAS)
 
+**Para quien desarrolla:** el proyecto sigue [project-template](https://github.com/serbenda/project-template). El estado, la hoja de ruta, las decisiones y el modelo de amenazas están en inglés en [`docs/STATE.md`](docs/STATE.md), [`docs/ROADMAP.md`](docs/ROADMAP.md), [`docs/decisions/`](docs/decisions/) y [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md); las reglas para agentes, en [`AGENTS.md`](AGENTS.md).
+
 Consulta el [registro de cambios](CHANGELOG.md) y [cómo contribuir](CONTRIBUTING.md). Para problemas de seguridad: [SECURITY.md](SECURITY.md).
