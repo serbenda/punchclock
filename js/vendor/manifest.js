@@ -2,15 +2,15 @@
 // Libraries copied into the repository, with the SHA-384 of each file.
 export const VENDORED = {
   "supabase": {
-    "file": "supabase-2.118.0.js",
+    "file": "supabase-2.119.2.js",
     "package": "@supabase/supabase-js",
-    "version": "2.118.0",
-    "integrity": "sha384-gmwysFVAIBVCvN/+QMaziA/eSB2DV7Pqaw05Z6SQQ/N6bBm+xPaffPxYvNhP1alU"
+    "version": "2.119.2",
+    "integrity": "sha384-GCoZgHC93duCDlO6NDTOCxgS6qyhAbldw3tfqcj4eiIsmLdiM/ec2imuN2ohGcV1"
   },
   "qrcode": {
-    "file": "qrcode-1.4.4.js",
+    "file": "qrcode-2.0.4.js",
     "package": "qrcode-generator",
-    "version": "1.4.4",
-    "integrity": "sha384-Bu5gFxLaDdmRMrYZZiB867h40BL/xKlXk3gUP1EK+Vs88Lmqnn68bQDE2emHiK8l"
+    "version": "2.0.4",
+    "integrity": "sha384-fbgWL0s6STWb6NnQvMqFbPOVzN3Nps01WRzX5CWZhyRNtHuMNmUEfvyMLazSW+Lr"
   }
 };
