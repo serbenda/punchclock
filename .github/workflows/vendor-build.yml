@@ -1,0 +1,34 @@
+name: Vendor build (temporary)
+on:
+  push:
+    branches: [tools/vendor-build]
+permissions:
+  contents: read
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npm run vendor
+      - name: The QR library still works the same way
+        run: |
+          node --input-type=module -e "
+            const { VENDORED } = await import('./js/vendor/manifest.js');
+            const qrcode = (await import('./js/vendor/' + VENDORED.qrcode.file)).default;
+            const qr = qrcode(0, 'M'); qr.addData('https://jornada.bendi.dev/?code=123'); qr.make();
+            const svg = qr.createSvgTag({ cellSize: 4, margin: 0 });
+            if (!svg.startsWith('<svg')) throw new Error('no svg');
+            console.log('qr ok', svg.length);"
+      - run: npm test
+      - name: Print the result
+        run: |
+          sha384sum js/vendor/*.js package-lock.json
+          echo "---BEGIN-VENDOR---"
+          tar czf - js/vendor package-lock.json | base64 -w 0 | fold -w 900 | sed 's/^/V:/'
+          echo "---END-VENDOR---"
