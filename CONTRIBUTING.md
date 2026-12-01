@@ -46,15 +46,15 @@ Las claves que imprime `supabase status` son las de la copia local, iguales para
 La web solo usa dos librerías: **supabase-js** (conexión con la base de datos) y **qrcode-generator** (dibujo del QR). Las dos tienen **versión exacta**, sin rangos tipo `^2`, para que nadie pueda cambiar el código que se ejecuta sin que lo veamos.
 
 - Las versiones se declaran **solo** en [`js/libs.js`](js/libs.js) y en `devDependencies` de `package.json`, y tienen que coincidir. `npm test` lo comprueba.
-- Mientras no se copien al repositorio, se cargan de jsDelivr con esa versión exacta.
-- Para copiarlas dentro del repositorio (recomendado antes de usar la app de verdad):
+- Ya están copiadas en `js/vendor/`, con su huella en `js/vendor/manifest.js`. Si faltara alguna, la app la cargaría de jsDelivr con esa misma versión exacta.
+- Para volver a generarlas (por ejemplo, al actualizar una versión):
 
   ```sh
   npm ci          # instala exactamente las versiones de package.json
   npm run vendor  # las empaqueta en js/vendor/ y anota su huella SHA-384
   ```
 
-  Haz commit de `js/vendor/`. A partir de ahí la web no descarga nada de terceros, y `npm test` comprueba que cada archivo coincide con su huella.
+  Haz commit de `js/vendor/` y de `package-lock.json`. `npm test` comprueba que cada archivo coincide con su huella.
 - Para actualizar una librería: cambia la versión en los dos sitios, revisa sus notas de versión, vuelve a ejecutar `npm run vendor` y abre una PR solo con ese cambio.
 
 ## Secretos
