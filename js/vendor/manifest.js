@@ -5,12 +5,12 @@ export const VENDORED = {
     "file": "supabase-2.118.0.js",
     "package": "@supabase/supabase-js",
     "version": "2.118.0",
-    "integrity": "sha384-d2Up8io9u+4u3Y4wOC1OMGrwTG1jnALEnVZmj3RkHuSz0kEeJnJNTZiWZH5QSaJ2"
+    "integrity": "sha384-gmwysFVAIBVCvN/+QMaziA/eSB2DV7Pqaw05Z6SQQ/N6bBm+xPaffPxYvNhP1alU"
   },
   "qrcode": {
     "file": "qrcode-1.4.4.js",
     "package": "qrcode-generator",
     "version": "1.4.4",
-    "integrity": "sha384-wO+f63j/832AgKd967DfF8QqeC7aURj+FvxxZjlDwYn8HJ9XQ3tX5LhOhTn4/nbS"
+    "integrity": "sha384-Bu5gFxLaDdmRMrYZZiB867h40BL/xKlXk3gUP1EK+Vs88Lmqnn68bQDE2emHiK8l"
   }
 };

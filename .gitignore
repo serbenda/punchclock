@@ -1,9 +1,29 @@
-node_modules/
-__pycache__/
-*.pyc
+# System
 .DS_Store
+Thumbs.db
+
+# Editors
+.vscode/
+.idea/
+
+# Dependencies and builds
+node_modules/
+dist/
+build/
+.cache/
+__pycache__/
+
+# Secrets: never in the repo
 .env
 .env.*
+*.pem
+*.key
+
+# Logs
+*.log
+
+# jornada
+*.pyc
 !.env.example
 test-results/
 screenshots/

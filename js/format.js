@@ -91,11 +91,9 @@ export function formatHm(ms) {
   return `${Math.floor(totalMinutes / 60)}:${pad(totalMinutes % 60)}`;
 }
 
+const HTML_ESCAPES = Object.freeze({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' });
+
+/** Text for HTML content and quoted attributes: the five characters HTML gives meaning to, escaped in one pass. */
 export function escapeHtml(value) {
-  return String(value ?? '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
+  return String(value ?? '').replace(/[&<>"']/g, (ch) => HTML_ESCAPES[ch]);
 }
