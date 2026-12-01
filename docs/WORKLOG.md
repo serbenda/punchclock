@@ -35,6 +35,11 @@
 - **Commits:** this one. The guardrail files would normally be committed by the owner with `GUARDRAILS_OWNER_CHANGE=1`;
   the git hooks are not installed yet in this clone (`scripts/setup-repo.sh` does it), so they arrive through this PR,
   which the owner reviews and merges.
+- **Follow-up (CI findings):** Semgrep flagged `${{ }}` interpolated into `run:` in `archive.yml` (now through `env:`,
+  and the month is validated), the inline `data:` favicon (now `icons/favicon.svg`) and the `replaceAll` chain in
+  `escapeHtml` (now one regex pass with a lookup table; same output). OSV-Scanner flagged esbuild 0.24.0
+  (GHSA-67mh-4wv8-2f99, dev server only): bumped to 0.27.5, lockfile and vendored bundles rebuilt in CI with their
+  SHA-384 checked here.
 - **Tested:** `npm test`, `npm run test:e2e` with the CSP (no violations in demo or real mode), `bash scripts/test-guard.sh`,
   `bash scripts/test-check-records.sh`, the demo company's hash chains recomputed in the database (both valid).
 - **Pending:** the owner runs `scripts/setup-repo.sh` (ruleset and git hooks) and adds jornada's CI jobs to the required
