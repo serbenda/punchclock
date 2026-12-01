@@ -33,14 +33,19 @@ jobs:
       - uses: google-github-actions/setup-gcloud@e427ad8a34f8676edf47cf7d7925499adf3eb74f  # v2.2.1
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
       - name: Export the month
-        run: scripts/archive-month.sh "${{ inputs.month }}" out
+        run: scripts/archive-month.sh "$MONTH" out
         env:
+          MONTH: ${{ inputs.month }}
           DATABASE_URL: ${{ secrets.ARCHIVE_DATABASE_URL }}
       - name: Upload (never overwrites)
+        # Inputs and variables reach the script through the environment, never interpolated into it.
+        env:
+          MONTH: ${{ inputs.month }}
+          BUCKET: ${{ vars.ARCHIVE_BUCKET }}
         run: |
-          month="${{ inputs.month }}"
-          month="${month:-$(TZ=Europe/Madrid date -d "$(TZ=Europe/Madrid date +%Y-%m-01) -1 month" +%Y-%m)}"
-          gcloud storage cp --no-clobber out/* "gs://${{ vars.ARCHIVE_BUCKET }}/records/${month}/"
+          month="${MONTH:-$(TZ=Europe/Madrid date -d "$(TZ=Europe/Madrid date +%Y-%m-01) -1 month" +%Y-%m)}"
+          case "$month" in [0-9][0-9][0-9][0-9]-[0-1][0-9]) ;; *) echo "::error::month must be YYYY-MM"; exit 1 ;; esac
+          gcloud storage cp --no-clobber out/* "gs://${BUCKET}/records/${month}/"
 
   anchor:
     if: vars.ARCHIVE_BUCKET != '' && vars.TSA_URL != '' && github.event.schedule == '43 2 * * *'
@@ -61,4 +66,6 @@ jobs:
           DATABASE_URL: ${{ secrets.ARCHIVE_DATABASE_URL }}
           TSA_URL: ${{ vars.TSA_URL }}
       - name: Upload
-        run: gcloud storage cp --no-clobber out/* "gs://${{ vars.ARCHIVE_BUCKET }}/anchors/$(TZ=Europe/Madrid date +%Y-%m-%d)/"
+        env:
+          BUCKET: ${{ vars.ARCHIVE_BUCKET }}
+        run: gcloud storage cp --no-clobber out/* "gs://${BUCKET}/anchors/$(TZ=Europe/Madrid date +%Y-%m-%d)/"
