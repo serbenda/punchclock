@@ -5,6 +5,12 @@ Los cambios importantes del proyecto. El formato sigue [Keep a Changelog](https:
 ## [Sin publicar]
 
 ### Añadido
+- **App instalable** en el móvil y en la tablet (PWA): icono propio, pantalla completa y apertura sin conexión. Los fichajes nunca se guardan en esa copia: siguen en la cola sin conexión de la app.
+- **La tablet no se apaga sola** mientras muestra la pantalla de fichar.
+- **Vigilancia de caídas:** cada 6 horas se comprueba que la web y la base de datos responden, y GitHub avisa por correo si no. De paso, evita que el proyecto gratuito de Supabase se pause.
+
+### Cambiado
+- **Las librerías van dentro del repositorio** (`js/vendor/`, con su huella SHA-384) y `package-lock.json` fija cada dependencia. La web ya no descarga código de un CDN.
 - **Alta de empresas desde la web:** cualquier negocio crea su empresa y quien la crea queda como encargado. El equipo sigue entrando solo por invitación. Durante la prueba hace falta un **código de invitación**; abrirlo, cerrarlo o exigir código es un ajuste de la base de datos (migración `005_company_signup.sql`).
 - **Primeros pasos** en Administración para empresas nuevas.
 - Captcha opcional (Cloudflare Turnstile) en el alta.

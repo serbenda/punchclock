@@ -62,6 +62,7 @@ Los errores se arreglan con **correcciones**, nunca editando: una parte propone 
 | 🕵️ **Inspección bajo demanda** | Cuenta de solo lectura que solo funciona mientras el encargado le da acceso, con fecha de caducidad. Cada acceso queda registrado. |
 | 📴 **Funciona sin conexión** | Los fichajes hechos sin internet se guardan y se envían después como incidencia técnica. |
 | 🌍 **Castellano e inglés** | Se cambia cuando quieras; las fechas siguen el idioma. |
+| 📱 **Se instala como una app** | En el móvil y en la tablet, a pantalla completa y con apertura sin conexión. La tablet no se apaga mientras espera fichajes. |
 | 🌗 **Día y noche** | Colores tranquilos de día y oscuros para el turno de cierre. Cada persona elige; si no, sigue el ajuste del móvil. |
 
 <table>
@@ -169,6 +170,7 @@ Las cinco se ejecutan en cada PR con [GitHub Actions](.github/workflows/ci.yml).
 - [x] Perfil de representantes de la plantilla y aviso de desacuerdos
 - [x] Librerías con versión exacta
 - [x] Alta de empresas desde la web, con código de invitación durante la prueba
+- [x] App instalable, tablet siempre encendida, vigilancia de caídas y librerías dentro del repositorio
 - [ ] Correo propio (SMTP), captcha y contrato de encargo del tratamiento para abrir el alta a todo el mundo
 - [x] Integración continua, infraestructura del archivo y flujo de sello de tiempo (inactivos hasta configurarlos)
 - [ ] Revisión por la gestoría y ajuste al convenio colectivo

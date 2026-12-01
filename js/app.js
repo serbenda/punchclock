@@ -39,6 +39,26 @@ const VIEWS = {
 };
 
 applyTheme();
+document.addEventListener('visibilitychange', () => keepScreenOn(ui.user?.role === ROLES.KIOSK));
+
+// Installable app: keep the app's own files so it opens without a connection
+// (sw.js). Not on localhost, so local tests always load fresh files.
+if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+  navigator.serviceWorker.register('./sw.js').catch(() => { /* works as a normal web page */ });
+}
+
+// The bar tablet stays on: no screen lock while the tablet view is open.
+let wakeLock = null;
+async function keepScreenOn(on) {
+  try {
+    if (on && !wakeLock && 'wakeLock' in navigator && document.visibilityState === 'visible') {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { wakeLock = null; });
+    } else if (!on && wakeLock) {
+      await wakeLock.release();
+    }
+  } catch { /* not supported, or the battery saver refused */ }
+}
 
 const params = new URLSearchParams(window.location.search);
 const useSupabase = Boolean(SUPABASE.url) && !params.has('demo');
@@ -126,6 +146,7 @@ async function render() {
       ${footer(store)}`;
   }
   root.innerHTML = html;
+  keepScreenOn(ui.user?.role === ROLES.KIOSK);
   root.querySelectorAll('form[data-form="propose"]').forEach(syncProposeFields);
   root.querySelectorAll('form[data-form="person"]').forEach(syncPersonFields);
   root.querySelector('[data-autofocus]')?.focus();

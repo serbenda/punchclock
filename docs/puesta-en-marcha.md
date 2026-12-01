@@ -11,7 +11,7 @@ flowchart TD
     C --> D[4 · Cada empresa se da de alta sola<br/>y lo demás va en su panel de Administración]
     D --> E[5 · Tablet del bar]
     D --> F[6 · Inspección y representantes]
-    D --> G[7 · Archivo y sello de tiempo]
+    D --> G[8 · Vigilancia de caídas<br/>y archivo de 4 años]
 ```
 
 ## 1. Base de datos y función de servidor
@@ -84,7 +84,16 @@ Todo queda en el **registro de accesos** (pestaña **Exportar**).
 
 1. En **Administración**, añade una persona con el perfil **Tablet del bar** y créale cuenta (con un correo tuyo, por ejemplo `tu-correo+tablet@gmail.com`).
 2. Abre el enlace en la tablet, crea la contraseña y queda en la pantalla de fichar.
-3. Colócala en una zona interna, no a la vista de los clientes.
+3. **Instálala como app**, para que se abra a pantalla completa, sin barra de direcciones:
+   - **Android (Chrome):** menú ⋮ → **Instalar aplicación** (o *Añadir a pantalla de inicio*).
+   - **iPad (Safari):** botón Compartir → **Añadir a pantalla de inicio**.
+4. **Déjala fija en jornada**, para que nadie salga de la app:
+   - **Android:** *Ajustes → Seguridad → Fijar aplicaciones* (o *Fijar pantalla*). Abre jornada, pulsa el botón de apps recientes y elige **Fijar**.
+   - **iPad:** *Ajustes → Accesibilidad → Acceso guiado*. Abre jornada y pulsa tres veces el botón lateral.
+5. Mientras muestra la pantalla de fichar, la tablet **no se apaga sola**. Déjala enchufada.
+6. Colócala en una zona interna, no a la vista de los clientes.
+
+Los trabajadores también pueden instalar jornada en su móvil del mismo modo. Si no hay conexión, la app se abre igualmente y los fichajes se envían cuando vuelve.
 
 ## 6. Inspección de Trabajo y representantes
 
@@ -98,10 +107,14 @@ Si hay **comité de empresa o delegado de personal**, añade una persona con el 
 2. Fusiona la PR a `main` y activa **GitHub Pages** (*Settings → Pages*, rama `main`, carpeta raíz). El dominio `jornada.bendi.dev` ya está en el archivo `CNAME`; marca también **Enforce HTTPS**.
 3. Para probar la demo sin Supabase, añade `?demo=1` a la dirección.
 
-## 8. Archivo de 4 años y sello de tiempo
+## 8. Vigilancia de caídas
+
+Cada 6 horas, GitHub comprueba que la web y la base de datos responden ([`uptime.yml`](../.github/workflows/uptime.yml)). Si algo falla, **GitHub te envía un correo**, así te enteras antes de que alguien intente fichar. Esa comprobación también mantiene despierto un proyecto de Supabase gratuito durante la prueba. Para ejecutarla a mano: *Actions → Uptime → Run workflow*.
+
+## 9. Archivo de 4 años y sello de tiempo
 
 Sigue [archivo.md](archivo.md).
 
-## 9. Papeles
+## 10. Papeles
 
 Rellena y revisa con la gestoría las [plantillas](plantillas/): protocolo, información a la plantilla y registro de actividades de tratamiento.
