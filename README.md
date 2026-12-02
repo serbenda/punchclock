@@ -5,7 +5,7 @@
 # punchclock
 
 **Working-time records for small businesses in Spain. Built for a bar, ready for any business.**
-*In Spanish the app is called **jornada**.*
+*In Spanish the app is called **jornada**. [Léelo en castellano](README.es.md).*
 
 Staff clock in on the bar's tablet with a PIN, or on their phone with a QR code that changes every 30 seconds.
 Records can't be edited or deleted, every change leaves a trace, and workers, managers, staff representatives
