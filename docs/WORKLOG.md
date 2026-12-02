@@ -16,6 +16,26 @@
 - **Pending:**
 -->
 
+## 2026-12-02 — P04: tablet without network and the forgotten clock-out
+- **Phase / issue:** P04 · PR #13
+- **What:** migration `007_kiosk_offline.sql` (`kiosk_offline_punch()`: the tablet's offline punch becomes the
+  worker's own pending proposal to add it, idempotent by the item id, times within the last 7 days, note required,
+  logged; `seal_correction_action` accepts it only from the tablet role); client queue in `js/offline.js`
+  (`punchclock.kiosk-queue`, never the PIN), flushed on `online` and every 5 s; the tablet shows the four punch
+  types when it can't check the PIN, and a pending count; "Propose the clock-out" on the open-shift warning opens
+  that person's month with the form prefilled. Roadmap: P04–P08 and the owner's list before real data.
+- **Why:** the review's "10/10" list: a Wi-Fi cut left the tablet useless, and a forgotten clock-out took several
+  steps to fix.
+- **Rejected:** checking the PIN offline (PIN hashes on the tablet); applying the punch directly (nobody confirmed
+  it was that person).
+- **Files:** supabase/migrations/007_kiosk_offline.sql, tests/sql/kiosk_offline.sql, tests/sql/run.sh, js/offline.js,
+  js/store.js, js/supabase-store.js, js/app.js, js/views/kiosk.js, js/views/manage.js, js/views/month.js, js/i18n.js,
+  css/style.css, tests/features.test.js, docs/phases/, docs/ROADMAP.md, CHANGELOG.md
+- **Commits:** this commit.
+- **Tested:** `npm test` (30 pass); demo in the browser (tablet offline → saved → sent on `online` → pending
+  proposal by Marta for Ana; the clock-out shortcut prefills kind, type, minimum time and reason); SQL tests in CI.
+- **Pending:** apply migration 007 to the test project once CI is green.
+
 ## 2026-12-02 — Review SQL tests: their own ids and presence off
 - **Phase / issue:** — (follow-up to the pre-pilot review, PR #13)
 - **What:** `tests/sql/review.sql` uses ids no other SQL test uses and switches "presence required" off before

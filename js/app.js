@@ -3,7 +3,7 @@
 // through data-action attributes. Screens live in js/views/.
 
 import { getLang, setLang, t } from './i18n.js';
-import { formatTime, monthKey } from './format.js';
+import { formatDateTime, formatTime, monthKey } from './format.js';
 import { SUPABASE } from './config.js';
 import { loadLib } from './libs.js';
 import { applyTheme, toggleTheme } from './theme.js';
@@ -12,7 +12,7 @@ import { allowedPunches, buildShifts, currentStatus, monthSummary } from './time
 import { KINDS, canEnforce, canRespond, canWithdraw, deriveCorrections, effectivePunches } from './corrections.js';
 import { ROLES, canExport, canPropose, canPunch, canVerify } from './roles.js';
 import { correctionsCsv, printMonthlySummary, punchesCsv } from './export.js';
-import { enqueuePunch, flushQueue } from './offline.js';
+import { enqueueKioskPunch, enqueuePunch, flushKioskQueue, flushQueue, kioskQueue } from './offline.js';
 import { receiptStatus, summaryFingerprint } from './receipts.js';
 import { banner, flash, footer, topbar } from './views/common.js';
 import { loginView } from './views/login.js';
@@ -305,9 +305,34 @@ async function kioskVerify() {
     if (result.ok) k.status = { state: result.state, since: result.since };
     else { k.error = result.reason; k.pin = ''; }
   } catch (error) {
-    k.error = 'offline';
     k.pin = '';
+    // Without network the PIN can't be checked: the punch is kept on the tablet and arrives as the
+    // person's own proposal, which the manager confirms (kiosk_offline_punch).
+    if (error?.offline) { k.status = { state: 'unknown', offline: true }; return; }
+    k.error = 'offline';
     setFlash('error', errorText(error));
+  }
+}
+
+/** Keeps a punch on the tablet while there is no network. */
+function saveKioskPunch(workerId, type) {
+  const at = new Date();
+  enqueueKioskPunch({ workerId, type, at });
+  const name = store.findWorker(workerId)?.name ?? '';
+  setFlash('warn', t('kioskOfflineSaved', { name, what: t(`type_${type}`), time: formatTime(at) }));
+}
+
+/** Sends the tablet's offline punches when the network is back. One run at a time. */
+let flushingKiosk = false;
+async function flushKiosk() {
+  if (flushingKiosk || !kioskQueue().length || navigator.onLine === false) return false;
+  flushingKiosk = true;
+  try {
+    const sent = await flushKioskQueue(store);
+    if (sent) setFlash('ok', t('kioskQueueSent', { count: sent }));
+    return true;
+  } finally {
+    flushingKiosk = false;
   }
 }
 
@@ -375,12 +400,14 @@ async function runAction(el) {
       await kioskVerify(); break;
     case 'kiosk-punch': {
       const k = ui.kiosk;
+      if (k.status?.offline) { saveKioskPunch(k.workerId, el.dataset.type); resetKiosk(); break; }
       try {
         const result = await store.kioskPunch(k.workerId, k.pin, el.dataset.type);
         if (result.ok) setFlash('ok', t('kioskDone', { name: result.name, what: t(`type_${result.type}`), time: formatTime(result.at) }));
         else setFlash('error', t(`kioskError_${result.reason}`));
       } catch (error) {
-        setFlash('error', errorText(error));
+        if (error?.offline) saveKioskPunch(k.workerId, el.dataset.type);
+        else setFlash('error', errorText(error));
       }
       resetKiosk();
       break;
@@ -388,7 +415,7 @@ async function runAction(el) {
 
     // navigation
     case 'tab':
-      Object.assign(ui, { tab: el.dataset.tab, flash: null, rejecting: null, formError: null, verifyResult: null });
+      Object.assign(ui, { tab: el.dataset.tab, flash: null, rejecting: null, formError: null, verifyResult: null, proposeDraft: null });
       Object.assign(ui.admin, { editId: null, inviteFor: null, link: null });
       await store.refresh().catch(() => {});
       if (ui.tab === 'admin') await loadAdmin();
@@ -399,7 +426,20 @@ async function runAction(el) {
       break;
     }
     case 'pick-staff':
-      ui.staffWorkerId = id; ui.formError = null; break;
+      ui.staffWorkerId = id; ui.formError = null; ui.proposeDraft = null; break;
+    case 'fix-open-shift': {
+      // A forgotten clock-out: open that person's month with the proposal ready to add the missing clock-out.
+      const since = new Date(el.dataset.at);
+      Object.assign(ui, {
+        tab: 'staff', staffWorkerId: id, month: monthKey(since), flash: null, formError: null,
+        proposeDraft: { workerId: id, kind: KINDS.ADD, punchType: 'clock_out', after: since.toISOString(),
+          reason: t('fixOpenShiftReason', { date: formatDateTime(since) }) },
+      });
+      await render();
+      document.getElementById('propose')?.scrollIntoView({ block: 'start' });
+      document.querySelector('#propose input[name="at"]')?.focus();
+      return;
+    }
 
     // clocking in
     case 'punch': {
@@ -709,6 +749,7 @@ async function submitProposal(form, values) {
     by: ui.user.id,
     note: reason,
   }), t('proposalSent'));
+  if (ui.flash?.kind === 'ok') ui.proposeDraft = null;
 }
 
 // ---------------------------------------------------------------- wiring
@@ -742,7 +783,11 @@ document.addEventListener('keydown', (event) => {
 ['pointerdown', 'keydown'].forEach((type) => document.addEventListener(type, () => { ui.lastActivity = Date.now(); }));
 
 window.addEventListener('online', async () => {
-  if (!ui.user || ui.user.role === ROLES.KIOSK) return;
+  if (!ui.user) return;
+  if (ui.user.role === ROLES.KIOSK) {
+    if (await flushKiosk().catch(() => false)) await render();
+    return;
+  }
   const sent = await flushQueue(store);
   if (sent) setFlash('ok', t('queueSent', { count: sent }));
   await store.refresh().catch(() => {});
@@ -757,7 +802,8 @@ setInterval(async () => {
     const stale = k.workerId && Date.now() - k.touchedAt > KIOSK_RESET_MS;
     if (stale) resetKiosk();
     const renewed = await refreshQr().catch(() => false);
-    if (stale || renewed) await render();
+    const flushed = await flushKiosk().catch(() => false);
+    if (stale || renewed || flushed) await render();
   } else if (Date.now() - ui.lastActivity > IDLE_LOGOUT_MS) {
     await logout();
     await render();

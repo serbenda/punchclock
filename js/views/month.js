@@ -104,6 +104,9 @@ function receiptBlock(ui, worker, receipt) {
 }
 
 function proposeForm({ ui, data, store }, workerId) {
+  // From the warnings tab, "propose the clock-out" opens this form ready for a missing clock-out.
+  const draft = ui.proposeDraft?.workerId === workerId ? ui.proposeDraft : null;
+  const firstKind = draft?.kind ?? Object.values(KINDS)[0];
   const since = addDays(data.now, -31);
   const raw = store.punches().filter((p) => p.workerId === workerId && new Date(p.at) >= since).reverse();
   const effectiveById = new Map(data.effective.map((p) => [p.id, p]));
@@ -116,13 +119,13 @@ function proposeForm({ ui, data, store }, workerId) {
   }).join('');
 
   return `
-    <section class="propose">
+    <section class="propose" id="propose">
       <h2>${t('proposeCorrection')}</h2>
       <form data-form="propose" data-worker="${workerId}" novalidate>
         <fieldset class="kinds">
           <legend>${t('kind')}</legend>
-          ${Object.values(KINDS).map((k, i) => `
-            <label><input type="radio" name="kind" value="${k}" ${i === 0 ? 'checked' : ''}> ${t(`kind_${k}`)}</label>`).join('')}
+          ${Object.values(KINDS).map((k) => `
+            <label><input type="radio" name="kind" value="${k}" ${k === firstKind ? 'checked' : ''}> ${t(`kind_${k}`)}</label>`).join('')}
         </fieldset>
         <label class="field" data-show="amend void">
           <span>${t('pickPunch')}</span>
@@ -131,16 +134,16 @@ function proposeForm({ ui, data, store }, workerId) {
         <label class="field" data-show="add">
           <span>${t('punchType')}</span>
           <select name="punchType">
-            ${Object.values(PUNCH_TYPES).map((type) => `<option value="${type}">${t(`type_${type}`)}</option>`).join('')}
+            ${Object.values(PUNCH_TYPES).map((type) => `<option value="${type}" ${draft?.punchType === type ? 'selected' : ''}>${t(`type_${type}`)}</option>`).join('')}
           </select>
         </label>
         <label class="field" data-show="amend add">
           <span>${t('newTime')}</span>
-          <input type="datetime-local" name="at" max="${toInputValue(data.now)}">
+          <input type="datetime-local" name="at" max="${toInputValue(data.now)}" ${draft?.after ? `min="${toInputValue(new Date(draft.after))}"` : ''}>
         </label>
         <label class="field">
           <span>${t('reason')}</span>
-          <textarea name="reason" rows="2" placeholder="${t('reasonPlaceholder')}"></textarea>
+          <textarea name="reason" rows="2" placeholder="${t('reasonPlaceholder')}">${draft?.reason ? escapeHtml(draft.reason) : ''}</textarea>
           ${ui.user.role === ROLES.MANAGER ? `<small class="muted">${t('incidentHint')}</small>` : ''}
         </label>
         ${ui.formError ? `<p class="error" role="alert">${escapeHtml(ui.formError)}</p>` : ''}

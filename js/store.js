@@ -159,6 +159,7 @@ export class DemoStore {
   }
 
   async kioskVerify(workerId, pin) {
+    if (globalThis.navigator && navigator.onLine === false) throw new OfflineError();
     const target = this.findWorker(workerId);
     if (!target || !['worker', 'manager'].includes(target.role)) return { ok: false, reason: 'unknown_worker' };
     if (target.active === false) return { ok: false, reason: 'unknown_worker' };
@@ -176,6 +177,16 @@ export class DemoStore {
     const lastOk = Math.max(0, ...attempts.filter((a) => a.ok).map((a) => new Date(a.at).getTime()));
     const since = Math.max(this.now().getTime() - PIN_LOCK.minutes * 60 * 1000, lastOk);
     return attempts.filter((a) => !a.ok && new Date(a.at).getTime() > since).length >= PIN_LOCK.attempts;
+  }
+
+  /** Same as the database: the tablet's offline punch becomes the person's own proposal to add it. */
+  async kioskOfflinePunch({ ref, workerId, type, at, note }) {
+    const target = this.findWorker(workerId);
+    if (!target || !['worker', 'manager'].includes(target.role) || target.active === false) return { ok: false, reason: 'unknown_worker' };
+    if (this.state.correctionActions.some((a) => a.correctionId === ref)) return { ok: true, duplicate: true };
+    const when = new Date(Math.min(new Date(at).getTime(), this.now().getTime()));
+    await this.appendCorrectionAction({ action: 'propose', correctionId: ref, kind: 'add', workerId, punchType: type, at: when, note, by: workerId });
+    return { ok: true, name: target.name };
   }
 
   async kioskPunch(workerId, pin, type) {

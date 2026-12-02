@@ -524,8 +524,9 @@ tfoot th, tfoot td { font-weight: 800; border-top: 2px solid var(--ink); border-
 .warnings { list-style: none; padding: 0; margin: 0; }
 .warning {
   display: grid;
-  grid-template-columns: 6rem 6rem 1fr;
+  grid-template-columns: 6rem 6rem 1fr auto;
   gap: 0.75rem;
+  align-items: center;
   padding: 0.7rem 0;
   border-bottom: 1px solid var(--rule);
 }
@@ -534,7 +535,8 @@ tfoot th, tfoot td { font-weight: 800; border-top: 2px solid var(--ink); border-
 
 @media (max-width: 34rem) {
   .warning { grid-template-columns: 1fr 1fr; }
-  .warning > span:last-child { grid-column: 1 / -1; }
+  .warning > span:nth-child(3), .warning > button { grid-column: 1 / -1; }
+  .warning > button { justify-self: start; }
   .who { margin-left: 0; }
   .punch-button { flex-basis: 100%; }
 }

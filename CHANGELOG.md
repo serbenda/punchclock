@@ -10,6 +10,8 @@ Los cambios importantes del proyecto. El formato sigue [Keep a Changelog](https:
 - **Política de seguridad de contenido (CSP)** en la web: solo carga código propio.
 - **App instalable** en el móvil y en la tablet (PWA): icono propio, pantalla completa y apertura sin conexión. Los fichajes nunca se guardan en esa copia: siguen en la cola sin conexión de la app.
 - **La tablet no se apaga sola** mientras muestra la pantalla de fichar.
+- **La tablet ficha sin conexión:** si se cae la red, tras el PIN deja elegir el fichaje y lo guarda en la tablet (nunca el PIN). Al volver la red llega como propuesta de la propia persona, marcada como incidencia técnica, y el encargado la confirma (migración `007_kiosk_offline.sql`).
+- **«Proponer la salida»** en el aviso de turno sin cerrar: abre el mes de esa persona con la corrección preparada.
 - **Vigilancia de caídas:** cada 6 horas se comprueba que la web y la base de datos responden, y GitHub avisa por correo si no. De paso, evita que el proyecto gratuito de Supabase se pause.
 
 ### Cambiado
