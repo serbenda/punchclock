@@ -84,6 +84,7 @@ function monthBlock(ctx, workerId) {
       ${absenceTotals ? `<p class="muted">${escapeHtml(absenceTotals)}</p>` : ''}
       <div class="row-actions">
         <button class="secondary" data-action="print" data-id="${worker.id}">${t('printSummary')}</button>
+        ${ui.user.id === worker.id ? `<button class="secondary" data-action="csv-mine">${t('exportMine')}</button>` : ''}
         ${receiptBlock(ui, worker, receipt)}
       </div>
     </section>

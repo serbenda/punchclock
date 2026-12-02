@@ -9,7 +9,7 @@
 //    Statute art. 12.4.c). This is a simplification: the real computation
 //    depends on the applicable collective agreement.
 
-import { HOUR, dayKey, weekStartKey } from './format.js';
+import { HOUR, addDayKey, dayKey, weekStartKey } from './format.js';
 
 export const PUNCH_TYPES = Object.freeze({
   CLOCK_IN: 'clock_in',
@@ -135,7 +135,7 @@ export function dailyTotals(worker, shifts) {
   const cumulativeByWeek = new Map();
   const ordered = [...days.values()].sort((a, b) => a.dayKey.localeCompare(b.dayKey));
   for (const day of ordered) {
-    const week = weekStartKey(day.dayKey + 'T12:00');
+    const week = weekStartKey(fromNoon(day.dayKey));
     const before = cumulativeByWeek.get(week) ?? 0;
     day.ordinaryMs = Math.min(day.workedMs, Math.max(0, weeklyLimit - before));
     day.extraMs = day.workedMs - day.ordinaryMs;
@@ -159,18 +159,14 @@ export function activeAbsences(absences) {
 export function absenceByDay(absences, workerId) {
   const days = new Map();
   for (const a of activeAbsences(absences).filter((x) => x.workerId === workerId)) {
-    const d = fromKey(a.fromDate);
-    while (dayKey(d) <= a.toDate) {
-      days.set(dayKey(d), a.kind);
-      d.setDate(d.getDate() + 1);
-    }
+    for (let key = a.fromDate; key <= a.toDate; key = addDayKey(key, 1)) days.set(key, a.kind);
   }
   return days;
 }
 
-function fromKey(key) {
-  const [y, m, d] = key.split('-').map(Number);
-  return new Date(y, m - 1, d);
+/** Noon UTC of a day key: inside that same calendar day in Madrid all year round. */
+function fromNoon(key) {
+  return `${key}T12:00:00Z`;
 }
 
 /** Everything the monthly summary (handed out with the payslip) needs. */

@@ -96,6 +96,8 @@ export function exportView({ ui, store, data }) {
       <div class="row-actions stacked">
         <button class="secondary" data-action="csv-punches">${t('exportPunches')}</button>
         <button class="secondary" data-action="csv-corrections">${t('exportCorrections')}</button>
+        <button class="secondary" data-action="csv-payroll">${t('exportPayroll')}</button>
+        <button class="secondary" data-action="print-all">${t('printAll')}</button>
       </div>` : ''}
     ${canVerify(ui.user) ? `
       <h2>${t('verify')}</h2>
@@ -162,5 +164,9 @@ export function settingsView({ ui, store }) {
           <label class="field"><span>${t('mfaCode')}</span>
             <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
           <button type="submit" class="primary">${t('mfaVerify')}</button>
-        </form>` : `<button class="primary" data-action="mfa-start">${t('mfaStart')}</button>`}` : ''}`;
+        </form>` : `<button class="primary" data-action="mfa-start">${t('mfaStart')}</button>`}` : ''}
+    ${store.mode === 'supabase' ? `
+      <h2>${t('sessionsTitle')}</h2>
+      <p class="muted">${t('sessionsHint')}</p>
+      <button class="secondary" data-action="logout-everywhere">${t('logoutEverywhere')}</button>` : ''}`;
 }

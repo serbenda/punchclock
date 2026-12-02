@@ -16,6 +16,57 @@
 - **Pending:**
 -->
 
+## 2026-12-02 — Lint: `setTimeout` in the service worker
+- **Phase / issue:** P06 · next PR from development
+- **What:** `setTimeout` added to the service worker's globals in `eslint.config.js`.
+- **Why:** the P06 CI run (07d1c42) failed only on Lint: the new network timeout in `sw.js` uses `setTimeout`,
+  which the service worker's ESLint block didn't declare.
+- **Rejected:** an `eslint-disable` comment in `sw.js`.
+- **Files:** eslint.config.js, docs/WORKLOG.md
+- **Commits:** 3e510c5 and this entry.
+- **Tested:** the Lint job in CI (3e510c5 passed Lint; Records asked for this entry).
+- **Pending:** nothing.
+
+## 2026-12-02 — P06: robustness (time zone, month boundary, service worker, sessions, loading)
+- **Phase / issue:** P06 · next PR from development
+- **What:** `js/format.js` computes days, times and months in `TIME_ZONE = 'Europe/Madrid'` with `Intl`
+  (`zonedParts`, `zonedDate`, `addDayKey`, `addMonthKey`, `fromInputValue`…), and the proposal form reads its
+  time as Madrid time; `punchMonths()` puts each punch of the CSV in the month its shift started; `sw.js` v2
+  stores every app file at install and falls back to the stored copy after 4 s; "Sign out on every device" in
+  Settings; `OfflineError` in `js/errors.js` so the real version doesn't load the demo store, which is now a
+  dynamic import; modulepreload links from `scripts/module-graph.mjs`. Tests build their dates in Madrid and
+  `npm test` runs a second time with `TZ=America/New_York`.
+- **Why:** the review's "10/10" list: a device in another zone (or an inspector abroad) saw other days and
+  totals; a night shift was split across months between CSV and summary; on a weak Wi-Fi the app waited for the
+  network with a copy on hand; no way to end a session on a lost phone.
+- **Rejected:** a date library (Intl is enough); a time zone per company (no company outside the peninsula
+  yet); self-hosting the font (R-016, the owner's).
+- **Files:** js/format.js, js/timesheet.js, js/seed.js, js/app.js, js/export.js, js/errors.js, js/store.js,
+  js/supabase-store.js, js/views/manage.js, js/i18n.js, sw.js, index.html, scripts/module-graph.mjs,
+  package.json, tests/*.test.js, docs/
+- **Commits:** this commit.
+- **Tested:** `npm test` (38 pass, in Madrid and New York; also run with UTC and Kiritimati); the demo in the
+  browser (month navigation, a proposal with a typed time, the service worker stores 35 files); CI.
+- **Pending:** nothing.
+
+## 2026-12-02 — P05: exports for the worker and the gestoría
+- **Phase / issue:** P05 · PR #13
+- **What:** "Download my punches" in each person's month (`punchesCsv` with a worker filter); the gestoría's
+  monthly CSV (`payrollRows`/`payrollCsv`, one row per person: contract hours, days worked, worked / ordinary /
+  extra hours, breaks, absence days by kind, open corrections); "Print the whole team's summaries"
+  (`printAllSummaries`, one sheet per page); migration `008_export_log.sql` so `log_access` accepts the three new
+  actions; access-log labels for them and for `kiosk_offline_punch`.
+- **Why:** the review's "10/10" list: at month end the manager had to print summaries one by one and the gestoría
+  had no file of its own; workers had no copy of their record to take away.
+- **Rejected:** a specific payroll program's format (waits for P02 and the gestoría).
+- **Files:** js/export.js, js/app.js, js/i18n.js, js/views/manage.js, js/views/month.js, css/style.css,
+  supabase/migrations/008_export_log.sql, tests/sql/exports.sql, tests/sql/run.sh, tests/export.test.js, docs/
+- **Commits:** this commit.
+- **Tested:** `npm test` (31 pass); demo in the browser (Ana: gestoría CSV with 3 rows and 3 printed sheets;
+  Luis: his own CSV, only his rows, no gestoría button); SQL tests in CI.
+- **Pending:** nothing. CI green on 2efbdc3; migration 008 applied to the test project the same day (grants kept:
+  `authenticated` only).
+
 ## 2026-12-02 — P04: tablet without network and the forgotten clock-out
 - **Phase / issue:** P04 · PR #13
 - **What:** migration `007_kiosk_offline.sql` (`kiosk_offline_punch()`: the tablet's offline punch becomes the
@@ -34,7 +85,9 @@
 - **Commits:** this commit.
 - **Tested:** `npm test` (30 pass); demo in the browser (tablet offline → saved → sent on `online` → pending
   proposal by Marta for Ana; the clock-out shortcut prefills kind, type, minimum time and reason); SQL tests in CI.
-- **Pending:** apply migration 007 to the test project once CI is green.
+- **Pending:** nothing. CI green on fb37b69; migration 007 applied to the test project the same day
+  (`kiosk_offline_punch` executable only by `authenticated`, which the function narrows to the tablet role; the
+  security advisor lists it with the other RPCs, by design).
 
 ## 2026-12-02 — Review SQL tests: their own ids and presence off
 - **Phase / issue:** — (follow-up to the pre-pilot review, PR #13)

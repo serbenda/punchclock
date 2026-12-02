@@ -14,9 +14,14 @@ Last updated: 2026-12-02
 - **Working branch:** `development`
 
 ## Current work
-- Adopting [project-template](https://github.com/serbenda/project-template) (this change).
+- PR from `development` to `main` with P05 and P06 (P04 went in with PR #13).
 
 ## Recently done
+- P06 — robustness: Madrid time zone on any device, same month boundary in CSV and summary, service worker with
+  a 4 s fallback and full precache, sign out on every device, lighter start-up.
+- P05 — exports: each worker's own CSV, the gestoría's monthly CSV, print every summary (migration 008, applied).
+- P04 — tablet without network (punches arrive as the worker's proposal) and "Propose the clock-out" (migration
+  007, applied).
 - Pre-pilot review (legal, security, code) and its fixes: migration 006, tablet PIN of 4–6 digits, double-tap guard, CSV formulas, legal templates, risks R-010–R-017.
 - Installable app, tablet wake lock, uptime check and vendored libraries (PR #5).
 - Companies sign themselves up, with invitation codes during the pilot (PR #4).
@@ -24,12 +29,14 @@ Last updated: 2026-12-02
 - Supabase, tablet with PIN and QR, admin panel, workers' representatives (PR #2).
 
 ## Next
-1. P01 — the owner sets the Supabase Auth URLs and signs up; link his account to the demo company
+1. P01 — the owner sets the Supabase Auth URLs and signs up; link their account to the demo company
    "Bar La Esquina (datos ficticios)" (`scripts/demo-company.sql`) or create his own.
 2. Before real data (see [RISKS](RISKS.md) R-007, R-010, R-015, R-016): data processing agreement with the bar,
    Supabase Pro with a restore rehearsal, invites and resets by email (own SMTP), self-hosted font.
 3. P02 — hour rules per collective agreement, after the gestoría answers.
 4. P03 — 4-year archive (`docs/archivo.md`).
+5. P07 (retention purge) and P08 (security hardening), once the owner decides retention periods, mandatory 2FA
+   for managers and binding the tablet session to the device.
 
 ## Blocked / awaiting decision
 - Collective agreement: waiting for the gestoría.
