@@ -120,12 +120,12 @@ check 0 "STATE.md within the limit" "$r"
 
 r=$(new_repo diagrams-match)
 printf '```mermaid\nflowchart TD\n    A --> B\n    B --> C\n```\n' > "$r/docs/WORKFLOWS.md"
-printf '```mermaid\nflowchart TD\n    A["uno"] --> B\n    B --> C["tres"]\n```\n' > "$r/README.es.md"
+printf '# Guía de la plantilla (en castellano)\n\n```mermaid\nflowchart TD\n    A["uno"] --> B\n    B --> C["tres"]\n```\n' > "$r/README.es.md"
 check 0 "English and Spanish diagrams with the same shape" "$r"
 
 r=$(new_repo diagrams-differ)
 printf '```mermaid\nflowchart TD\n    A --> B\n    B --> C\n```\n' > "$r/docs/WORKFLOWS.md"
-printf '```mermaid\nflowchart TD\n    A --> C\n```\n' > "$r/README.es.md"
+printf '# Guía de la plantilla (en castellano)\n\n```mermaid\nflowchart TD\n    A --> C\n```\n' > "$r/README.es.md"
 check 1 "a Spanish diagram that lost a step" "$r"
 
 r=$(new_repo placeholder-entry); b=$(git -C "$r" rev-parse HEAD)
@@ -172,6 +172,26 @@ check 1 "STATE.md over the byte limit" "$r"
 r=$(new_repo diagram-alone)
 printf '```mermaid\nflowchart TD\n    A --> B\n```\n' > "$r/docs/WORKFLOWS.md"
 check 0 "WORKFLOWS.md without its Spanish copy (a project may drop README.es.md)" "$r"
+
+r=$(new_repo project-readme-es)
+printf '```mermaid\nflowchart TD\n    A --> B\n    B --> C\n```\n' > "$r/docs/WORKFLOWS.md"
+printf '# Mi proyecto\n\n```mermaid\nflowchart TD\n    X --> Y\n```\n' > "$r/README.es.md"
+check 0 "README.es.md that is the project's own Spanish README, not the template's guide" "$r"
+
+r=$(new_repo diagrams-differ-crlf)
+printf '```mermaid\nflowchart TD\n    A --> B\n    B --> C\n```\n' > "$r/docs/WORKFLOWS.md"
+printf '# Guía de la plantilla (en castellano)\r\n\r\n```mermaid\r\nflowchart TD\r\n    A --> C\r\n```\r\n' > "$r/README.es.md"
+check 1 "the guide with Windows line endings that lost a step" "$r"
+
+# The template's own guide must start with the title the check looks for, or the check would silently stop.
+if [[ -f "$root/README.es.md" ]] && ! git -C "$root" cat-file -e HEAD:.claude/TEMPLATE_VERSION 2>/dev/null; then
+  if IFS= read -r first < "$root/README.es.md" && [[ "$first" == "# Guía de la plantilla"* ]]; then
+    echo "  ok    [0] the template's README.es.md starts with the guide's title"
+  else
+    echo "  FAIL  the template's README.es.md no longer starts with '# Guía de la plantilla': update check-records.sh"
+    failures=$((failures + 1))
+  fi
+fi
 
 r=$(new_repo state-crlf); python3 -c 'import sys; open(sys.argv[1],"w").write("l\r\n"*100)' "$r/docs/STATE.md"
 check 0 "STATE.md with CRLF line ends counts each line once" "$r"

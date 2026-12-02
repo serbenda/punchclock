@@ -16,6 +16,25 @@
 - **Pending:**
 -->
 
+## 2026-12-02 — Sync project-template: Records skips this project's Spanish README
+- **Phase / issue:** — (maintenance; template PR serbenda/project-template#31)
+- **What:** synced project-template `abb7117` (`scripts/sync-from-template.sh --apply`): `scripts/check-records.sh`
+  compares the diagrams of `docs/WORKFLOWS.md` and `README.es.md` only while `README.es.md` is the template's
+  Spanish guide (it starts with `# Guía de la plantilla`); its tests and `.claude/TEMPLATE_VERSION` updated.
+  Also on GitHub: the owner ran `scripts/setup-repo.sh` (rulesets for `main`, `development` and tags), and at the
+  owner's request jornada's own CI jobs (Unit tests, Lint, Database rules, both End-to-end) were added to `main`'s
+  required checks.
+- **Why:** this project's `README.es.md` is a Spanish copy of its own README, so Records failed on every push since
+  6739f47 and, as a required check, would block every PR into `main`. The fix belongs in the template:
+  `check-records.sh` is template-owned and a local change would be undone by the next sync.
+- **Rejected:** renaming this project's `README.es.md`; editing `check-records.sh` only here.
+- **Files:** scripts/check-records.sh, scripts/test-check-records.sh, .claude/TEMPLATE_VERSION, docs/WORKLOG.md
+- **Commits:** the owner's.
+- **Tested:** `bash scripts/test-check-records.sh` (48 pass; the template-only test is skipped here) and
+  `bash scripts/check-records.sh` (the Spanish README is no longer compared).
+- **Pending:** running `scripts/setup-repo.sh` again rewrites `main`'s ruleset and drops jornada's five checks: add
+  them back after any re-run.
+
 
 ## 2026-12-01 — Dependabot updates and vendored libraries (PR #10)
 - **Phase / issue:** — (maintenance)
