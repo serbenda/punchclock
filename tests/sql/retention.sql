@@ -114,4 +114,7 @@ insert into public.punches (worker_id, type) values ('20000000-0000-0000-0000-00
 select test.as_user('00000000-0000-0000-0000-0000000000a1', 'aal2');
 select test.expect((select bool_and(ok) from public.verify_chains()), 'a punch after the purge links to the chain');
 
+select test.expect(not has_function_privilege('anon', 'public.retention_purge_now()', 'execute')
+                   and not has_function_privilege('anon', 'public.retention_status()', 'execute'),
+  'signed-out callers cannot reach the retention functions');
 \echo retention.sql passed

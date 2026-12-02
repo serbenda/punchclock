@@ -18,7 +18,7 @@ Last updated: 2026-12-02
 
 ## Recently done
 - P07 — retention: past 4 years the company is asked or records go automatically; never past 10 years; legal
-  hold; chains verify from an anchor (migration 009, applied).
+  hold; chains verify from an anchor (migrations 009 and 010, applied; nightly `pg_cron` job).
 - P06 — robustness: Madrid time zone on any device, same month boundary in CSV and summary, service worker with
   a 4 s fallback and full precache, sign out on every device, lighter start-up.
 - P05 — exports: each worker's own CSV, the gestoría's monthly CSV, print every summary (migration 008, applied).

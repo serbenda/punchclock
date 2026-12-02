@@ -30,14 +30,16 @@
   never keep more than 10 (GDPR art. 5.1.e). The legal hold covers open inspections and lawsuits (GDPR art. 17.3.e).
 - **Rejected:** re-sealing the chains after a delete (it would rewrite every remaining hash and look like tampering);
   a configurable number of years (the owner's rule is 4 with ask/auto and a cap of 10); deleting workers' rows.
-- **Files:** supabase/migrations/009_retention.sql, tests/sql/retention.sql, tests/sql/run.sh, js/store.js,
+- **Files:** supabase/migrations/009_retention.sql, supabase/migrations/010_retention_grants.sql, tests/sql/retention.sql, tests/sql/run.sh, js/store.js,
   js/supabase-store.js, js/app.js, js/views/admin.js, js/i18n.js, css/style.css, tests/features.test.js,
   docs/phases/P07-retention.md, docs/phases/README.md, docs/ROADMAP.md, docs/RISKS.md, docs/THREAT_MODEL.md,
   docs/STATE.md, CHANGELOG.md
 - **Commits:** this one.
 - **Tested:** the whole SQL suite on Postgres 16 in Docker (`tests/sql/run.sh`, retention.sql with records aged 5 and
   11 years); `npm test` (39, twice); the demo in the browser (panel, hold without a reason refused, hold saved).
-- **Pending:** apply migration 009 to the Supabase test project after CI is green.
+- **Pending:** nothing. Migration 009 applied to the test project after green CI; `cron.job` lists
+  `punchclock-retention` (03:17 UTC). Its grants showed `anon` could also execute the three manager functions
+  (Supabase's default privileges; they refused anyway): migration `010_retention_grants.sql` revokes it.
 
 ## 2026-12-02 — Lint: `setTimeout` in the service worker
 - **Phase / issue:** P06 · next PR from development
