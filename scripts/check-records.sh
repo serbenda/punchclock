@@ -2,7 +2,8 @@
 # Checks that the project's written memory is kept, so it doesn't depend on the agent remembering to do it.
 #   1. docs/STATE.md exists and has at most 150 lines.
 #   2. When both exist, the diagrams in docs/WORKFLOWS.md and their Spanish copies in README.es.md stay in step: same number,
-#      same type and the same number of arrows each (a translation can't silently drop a step).
+#      same type and the same number of arrows each (a translation can't silently drop a step). Only while
+#      README.es.md is the template's Spanish guide: a project's own Spanish README is left alone.
 #   3. With BASE and HEAD (a PR): if the changes touch anything other than documentation, docs/WORKLOG.md
 #      must gain a real entry: a new "## YYYY-MM-DD — title" heading (outside comments and code fences) with
 #      a real Why (three words) and Tested (two words or numbers), whose text is not an old entry's. Only
@@ -46,8 +47,12 @@ shape() {
        inb && /^```/ { print type, arrows; inb = 0; next }
        inb { if (type == "") type = $1; line = $0; arrows += gsub(/-->>|->>|-->|==>|-\.->/, "", line) }' "$1"
 }
-# Only when both exist: a project may drop the Spanish guide (README.es.md says so).
-if [[ -f docs/WORKFLOWS.md && -f README.es.md ]]; then
+# Only when both exist and README.es.md is still the template's Spanish guide (its first line is its title): a project
+# may drop the guide (README.es.md says so) or use README.es.md for a Spanish README of its own.
+guide_title='# Guía de la plantilla'
+es_first=""; [[ -f README.es.md ]] && { IFS= read -r es_first < README.es.md || true; }
+es_first="${es_first%$'\r'}"
+if [[ -f docs/WORKFLOWS.md && "$es_first" == "$guide_title"* ]]; then
   if [[ "$(shape docs/WORKFLOWS.md)" == "$(shape README.es.md)" ]]; then
     echo "✓ The diagrams in docs/WORKFLOWS.md and README.es.md match ($(shape docs/WORKFLOWS.md | wc -l | tr -d ' ') each)."
   else
