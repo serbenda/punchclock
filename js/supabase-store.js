@@ -393,6 +393,20 @@ export class SupabaseStore {
     }));
   }
 
+  async retentionStatus() {
+    return this.rpc('retention_status');
+  }
+
+  async adminSetRetention({ mode, legalHold, note }) {
+    await this.rpc('admin_set_retention', { p_mode: mode, p_legal_hold: Boolean(legalHold), p_note: note ?? null });
+  }
+
+  async retentionPurgeNow() {
+    const result = await this.rpc('retention_purge_now');
+    await this.refresh();
+    return result;
+  }
+
   async adminUpdateCompany({ name, requirePresence }) {
     await this.rpc('admin_update_company', { p_name: name, p_require_presence: Boolean(requirePresence) });
     await this.refresh();

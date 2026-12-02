@@ -2,7 +2,7 @@
 // and PINs. The database checks every action again; this screen only asks.
 
 import { t } from '../i18n.js';
-import { escapeHtml } from '../format.js';
+import { escapeHtml, formatDate } from '../format.js';
 import { scheduleLabel } from './month.js';
 
 const ROLE_OPTIONS = ['worker', 'manager', 'representative', 'inspector', 'kiosk'];
@@ -14,6 +14,7 @@ export function adminView({ ui, store }) {
     ${a.link ? linkPanel(a) : ''}
     ${gettingStarted(ui, store)}
     ${companyForm(ui, store)}
+    ${retentionSection(a.retention)}
     <h2>${t('adminStaffTitle')}</h2>
     <p class="muted">${t('adminStaffHint')}</p>
     <ul class="staff-admin">${a.staff.map((w) => personRow(w, ui)).join('')}</ul>
@@ -60,6 +61,40 @@ function companyForm(ui, store) {
       </label>
       <button type="submit" class="secondary">${t('saveCompany')}</button>
     </form>`;
+}
+
+/** P07: how long the records are kept, the legal hold and, past 4 years, the delete. */
+function retentionSection(r) {
+  if (!r) return '';
+  const mode = (value) => `
+    <label class="check">
+      <input type="radio" name="mode" value="${value}" ${r.mode === value ? 'checked' : ''}>
+      <span><strong>${t(`retention_${value}`)}</strong><br><span class="muted">${t(`retention_${value}Hint`)}</span></span>
+    </label>`;
+  let status;
+  if (r.legalHold) status = `<p class="warning-text">${t('retentionHeld')}</p>`;
+  else if (r.due > 0) {
+    status = `
+      <p>${t('retentionDue', { count: r.due })}</p>
+      ${r.forcedAt ? `<p class="muted">${t('retentionForcedAt', { date: formatDate(new Date(r.forcedAt)) })}</p>` : ''}
+      <button type="button" class="danger" data-action="retention-purge">${t('retentionPurge')}</button>`;
+  } else {
+    status = `<p class="muted">${r.oldest ? t('retentionNothingDue', { date: formatDate(new Date(r.oldest)) }) : t('retentionEmpty')}</p>`;
+  }
+  return `
+    <h2>${t('retentionTitle')}</h2>
+    <p class="muted">${t('retentionHint')}</p>
+    <form data-form="retention" class="admin-form" novalidate>
+      <fieldset class="kinds"><legend>${t('retentionModeLegend')}</legend>${mode('ask')}${mode('auto')}</fieldset>
+      <label class="check">
+        <input type="checkbox" name="legalHold" ${r.legalHold ? 'checked' : ''}>
+        <span><strong>${t('legalHoldLabel')}</strong><br><span class="muted">${t('legalHoldHint')}</span></span>
+      </label>
+      <label class="field"><span>${t('legalHoldNote')}</span>
+        <input name="legalHoldNote" value="${escapeHtml(r.legalHoldNote ?? '')}" maxlength="200"></label>
+      <button type="submit" class="secondary">${t('retentionSave')}</button>
+    </form>
+    <div class="retention-status" role="status">${status}</div>`;
 }
 
 function accountChip(w) {

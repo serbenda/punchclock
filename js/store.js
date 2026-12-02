@@ -9,6 +9,9 @@
 // the type of contract and the contracted weekly hours.
 
 import { sealEntry, verifyChain, sha256Hex } from './ledger.js';
+
+const YEAR_MS = 365.25 * 24 * 3600 * 1000;
+const RETENTION_MS = 4 * YEAR_MS; // Workers' Statute art. 34.9; migration 009 uses '4 years'
 import { seedDemo } from './seed.js';
 import { canSeeAbsences } from './roles.js';
 import { OfflineError } from './errors.js';
@@ -306,6 +309,45 @@ export class DemoStore {
     this.state.company = { ...this.state.company, name: name.trim(), requirePresence: Boolean(requirePresence) };
     this.logAccess('company_updated', { before, after: this.state.company });
     this.save();
+  }
+
+  // Retention (P07). The demo's records are recent, so there is never anything to delete: the
+  // status is real, and the delete only checks the same rules as the server.
+  async retentionStatus() {
+    this.requireManager();
+    const company = this.state.company ?? {};
+    const cutoff = Date.now() - RETENTION_MS;
+    const rows = [...this.state.punches, ...this.state.correctionActions];
+    const oldest = rows.reduce((min, r) => Math.min(min, Date.parse(r.recordedAt)), Infinity);
+    return {
+      mode: company.retentionMode ?? 'ask',
+      legalHold: Boolean(company.legalHold),
+      legalHoldNote: company.legalHoldNote ?? null,
+      oldest: Number.isFinite(oldest) ? new Date(oldest).toISOString() : null,
+      due: rows.filter((r) => Date.parse(r.recordedAt) < cutoff).length,
+      forcedAt: Number.isFinite(oldest) ? new Date(oldest + 10 * YEAR_MS).toISOString() : null,
+      lastPurge: null,
+    };
+  }
+
+  async adminSetRetention({ mode, legalHold, note }) {
+    this.requireManager();
+    if (!['ask', 'auto'].includes(mode)) throw new Error('unknown retention mode');
+    if (legalHold && !note?.trim()) throw new Error('a legal hold needs a reason');
+    const c = this.state.company;
+    const before = { mode: c.retentionMode ?? 'ask', legal_hold: Boolean(c.legalHold), note: c.legalHoldNote ?? null };
+    this.state.company = { ...c, retentionMode: mode, legalHold: Boolean(legalHold), legalHoldNote: legalHold ? note.trim() : null };
+    this.logAccess('retention_updated', { before, after: { mode, legal_hold: Boolean(legalHold), note: legalHold ? note.trim() : null } });
+    this.save();
+  }
+
+  async retentionPurgeNow() {
+    this.requireManager();
+    if (this.state.company?.legalHold) throw new Error('legal hold: nothing is deleted while it is on');
+    const result = { punches: 0, corrections: 0, absences: 0, receipts: 0, access_log: 0, pin_attempts: 0 };
+    this.logAccess('retention_purge', result);
+    this.save();
+    return result;
   }
 
   async adminSaveWorker({ id, name, role, schedule, weeklyHours }) {

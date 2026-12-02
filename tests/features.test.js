@@ -185,3 +185,21 @@ test('demo admin: presence required blocks plain app punches', async () => {
   await assert.rejects(store.appendPunch({ workerId: 'marta', type: 'clock_in' }), /presence required/);
   await store.adminUpdateCompany({ name: 'Bar', requirePresence: false });
 });
+
+test('demo retention: ask by default, a legal hold needs a reason and stops the delete', async () => {
+  const store = new DemoStore(memoryStorage());
+  await store.init();
+  await assert.rejects(store.retentionStatus(), /only a manager/);
+  await store.signInWithPin('ana', '1111');
+  const status = await store.retentionStatus();
+  assert.equal(status.mode, 'ask');
+  assert.equal(status.due, 0, 'the demo records are recent');
+  await assert.rejects(store.adminSetRetention({ mode: 'never' }), /unknown retention mode/);
+  await assert.rejects(store.adminSetRetention({ mode: 'auto', legalHold: true, note: ' ' }), /needs a reason/);
+  await store.adminSetRetention({ mode: 'auto', legalHold: true, note: 'Inspección' });
+  assert.equal((await store.retentionStatus()).legalHold, true);
+  await assert.rejects(store.retentionPurgeNow(), /legal hold/);
+  await store.adminSetRetention({ mode: 'auto', legalHold: false });
+  assert.equal((await store.retentionPurgeNow()).punches, 0);
+  assert.ok(store.accessLog().some((e) => e.action === 'retention_purge'));
+});

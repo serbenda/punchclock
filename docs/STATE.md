@@ -14,9 +14,11 @@ Last updated: 2026-12-02
 - **Working branch:** `development`
 
 ## Current work
-- PR from `development` to `main` with P05 and P06 (P04 went in with PR #13).
+- PR from `development` to `main` with P07.
 
 ## Recently done
+- P07 — retention: past 4 years the company is asked or records go automatically; never past 10 years; legal
+  hold; chains verify from an anchor (migration 009, applied).
 - P06 — robustness: Madrid time zone on any device, same month boundary in CSV and summary, service worker with
   a 4 s fallback and full precache, sign out on every device, lighter start-up.
 - P05 — exports: each worker's own CSV, the gestoría's monthly CSV, print every summary (migration 008, applied).
@@ -35,8 +37,8 @@ Last updated: 2026-12-02
    Supabase Pro with a restore rehearsal, invites and resets by email (own SMTP), self-hosted font.
 3. P02 — hour rules per collective agreement, after the gestoría answers.
 4. P03 — 4-year archive (`docs/archivo.md`).
-5. P07 (retention purge) and P08 (security hardening), once the owner decides retention periods, mandatory 2FA
-   for managers and binding the tablet session to the device.
+5. P08 (security hardening), once the owner decides on mandatory 2FA for managers and binding the tablet session
+   to the device.
 
 ## Blocked / awaiting decision
 - Collective agreement: waiting for the gestoría.
