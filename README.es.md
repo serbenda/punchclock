@@ -60,7 +60,7 @@ desacuerdo queda escrito al lado para siempre y los representantes de la plantil
 | | |
 | --- | --- |
 | 🟢 **Tres formas de fichar** | Tablet del bar con PIN personal, móvil con un código QR que cambia cada 30 s, o la app. Opción de exigir estar en el local. Sin GPS, sin huella dactilar, sin reconocimiento facial. |
-| 🔒 **A prueba de manipulaciones** | Tablas en las que solo se puede añadir, hora del servidor, cadena de huellas SHA-256, verificación de integridad con un clic y sello de tiempo diario RFC 3161 de una autoridad externa. |
+| 🔒 **Las manipulaciones se detectan** | Tablas en las que solo se puede añadir, hora del servidor, cadena de huellas SHA-256 y verificación de integridad con un clic; sello de tiempo diario RFC 3161 de una autoridad externa cuando se active el archivo ([docs/archivo.md](docs/archivo.md)). |
 | ✍️ **Correcciones con consentimiento** | Proponer, aceptar, rechazar con motivo, o aplicar dejando constancia del desacuerdo, como pide el proyecto de real decreto. |
 | 🧮 **Horas que cuadran** | Turnos partidos, cierres pasada la medianoche, horas extra (jornada completa) y complementarias (tiempo parcial), ausencias y avisos de descansos cortos y jornadas largas. |
 | 🧾 **Resumen mensual** | Imprimible o en PDF, para entregar con la nómina. El trabajador confirma que lo ha recibido y se le avisa si cambia después. |
@@ -171,7 +171,7 @@ docs/                    documentación del proyecto (inglés) y de la app (cast
 | Comando | Qué comprueba |
 | --- | --- |
 | `npm test` | Horas, horas extra, ausencias, correcciones, cadena de huellas, recibos, cola sin conexión, reglas de la tablet, representantes, administración, la app instalable y las versiones y huellas de las librerías |
-| `npm run test:db` | 98 reglas de la base de datos en un Postgres real: hora del servidor, nada se borra, bloqueo de PIN, QR, presencia, correcciones, acceso de la Inspección, representantes, alta de empresas, doble factor, administración y detección de manipulaciones |
+| `npm run test:db` | 111 reglas de la base de datos en un Postgres real: hora del servidor, nada se borra, bloqueo de PIN, QR, presencia, correcciones, acceso de la Inspección, representantes, alta de empresas, doble factor, administración y detección de manipulaciones |
 | `npm run test:e2e` | Todos los perfiles en un navegador real, los dos idiomas, sin conexión, la tablet, el QR y el panel de administración |
 | `npm run test:supabase` | La misma web contra un **Supabase de verdad** levantado en local: alta de una empresa con código, inicio de sesión, alta de cuentas con la función de servidor, fichaje con la hora del servidor, representantes y verificación de integridad |
 | `npm run lint` | ESLint |

@@ -68,8 +68,8 @@ flowchart LR
 | Datos | **Solo ficticios** | Reales (en el proyecto del bar) |
 | Quién pone la hora | El dispositivo | El **servidor** (no se puede falsear) |
 | Inicio de sesión | Nombre y PIN de prueba | Correo y contraseña (+ verificación en dos pasos para encargados) |
-| Modificar o borrar | Se **detecta** | Se **impide** y además se detecta |
-| Copias y archivo | No | Copias diarias, archivo mensual de 4 años y sello de tiempo |
+| Modificar o borrar | Se **detecta** | Desde la app se **impide**; un cambio hecho directamente en la base de datos se **detecta** (y, con el sello de tiempo, también ante terceros) |
+| Copias y archivo | No | Copias diarias (plan Pro de Supabase), archivo mensual de 4 años y sello de tiempo (estos dos, pendientes de activar: [archivo.md](archivo.md)) |
 
 ---
 

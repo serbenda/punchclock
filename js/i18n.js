@@ -16,6 +16,7 @@ const ES = {
   wrongPin: 'PIN incorrecto. Vuelve a intentarlo.',
   cancel: 'Cancelar',
   delete: 'Borrar',
+  pinOk: 'Aceptar',
 
   // Roles
   role_worker: 'Trabajador',
@@ -452,6 +453,7 @@ const EN = {
   wrongPin: 'Wrong PIN. Try again.',
   cancel: 'Cancel',
   delete: 'Delete',
+  pinOk: 'OK',
 
   role_worker: 'Worker',
   role_manager: 'Manager',

@@ -16,6 +16,36 @@
 - **Pending:**
 -->
 
+## 2026-12-02 — Pre-pilot review: corrections, punch sequence, tablet PIN, CSV and legal texts
+- **Phase / issue:** — (review before Supabase Pro and real data, asked by the owner)
+- **What:** three independent reviews (legal, security, code) and the fixes that need no decision from the owner:
+  migration `006_review_fixes.sql` (a correction id is proposed once and only within the company; the punch sequence
+  is checked after the company lock; an open shift older than 16 h no longer blocks the next clock-in, also in
+  `worker_state`; 10 PIN failures since the last success lock the PIN; foreign-key indexes); the tablet accepts PINs
+  of 4–6 digits with an OK key; one punch request at a time in the app; CSV cells that start a formula are prefixed
+  with `'`; "null h" in the printed summary; legal templates (sick leave as health data, the operator as processor,
+  transfers, retention still manual), claims in the docs and README toned down to what is active; risks R-007 and
+  R-010–R-017, threat model rows.
+- **Why:** the security review found a High issue: re-proposing an existing correction id let a worker (or a manager)
+  apply their own proposal without the other party; the code review found that a forgotten clock-out blocked the next
+  clock-in, that 5–6 digit PINs could not be typed on the tablet and that a double tap made two clock-ins; the legal
+  review found the templates said "no health data" and "deleted after 4 years", which the app does not do.
+- **Rejected:** fixing the PIN at 4 digits (weaker; the review suggests longer PINs); a full "effective state" from
+  corrections in the database (bigger change; the 16-hour rule removes the blocking case); changing the Edge Function
+  to send links by email (needs the own SMTP, owner's step: R-010); downloading the font to self-host it (owner's
+  call, R-016).
+- **Files:** supabase/migrations/006_review_fixes.sql, tests/sql/review.sql, tests/sql/run.sh, js/app.js,
+  js/views/common.js, js/views/kiosk.js, js/i18n.js, js/export.js, css/style.css, tests/export.test.js,
+  tests/e2e/smoke.py, docs/plantillas/*, docs/ley-registro-jornada.md, docs/que-hace-la-app.md, docs/RISKS.md,
+  docs/THREAT_MODEL.md, docs/STATE.md, README.md, README.es.md, CHANGELOG.md
+- **Commits:** see the PR.
+- **Tested:** `npm test` (28 pass, 2 new); the tablet in demo mode in the browser (6 slots, OK enabled at 4 digits,
+  right PIN shows the punch buttons, a double tap makes one punch); the SQL rules (`tests/sql/review.sql`) and the
+  browser tests run in CI (no local Postgres or Playwright).
+- **Pending:** apply migration 006 to the test Supabase project after CI; owner decisions in RISKS (R-007, R-010,
+  R-013, R-015, R-016); from the code review: queue for tablet punches without network, "forgotten clock-out" flow,
+  monthly CSV per worker for the gestoría, inactivity sign-out per device, service worker timeout, workers' own CSV.
+
 ## 2026-12-02 — Sync project-template: Records skips this project's Spanish README
 - **Phase / issue:** — (maintenance; template PR serbenda/project-template#31)
 - **What:** synced project-template `abb7117` (`scripts/sync-from-template.sh --apply`): `scripts/check-records.sh`

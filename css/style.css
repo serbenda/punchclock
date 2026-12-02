@@ -414,6 +414,18 @@ input, select, textarea {
   font-variant-numeric: tabular-nums;
 }
 .pin-keys .pin-aux { font-size: 1rem; font-weight: 600; }
+.pin-ok {
+  width: 100%;
+  min-height: 3.5rem;
+  margin-top: 0.6rem;
+  border-radius: var(--radius-control);
+  border: 0;
+  background: var(--brand);
+  color: #ffffff;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+.pin-ok:disabled { opacity: 0.4; }
 
 /* ---------------------------------------------------------------- punching */
 

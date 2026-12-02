@@ -25,7 +25,7 @@ export function kioskView({ ui, store }) {
   if (picked && !k.status) {
     overlay = pinPad({
       title: picked.name, subtitle: t('enterPin'), pinLength: k.pin.length,
-      error: k.error ? t(`kioskError_${k.error}`) : null, cancelAction: 'kiosk-cancel',
+      error: k.error ? t(`kioskError_${k.error}`) : null, cancelAction: 'kiosk-cancel', submitAction: 'kiosk-pin-ok',
     });
   } else if (picked && k.status) {
     overlay = `

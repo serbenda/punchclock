@@ -60,7 +60,7 @@ record next to it, and the staff representatives see it straight away.
 | | |
 | --- | --- |
 | 🟢 **Three ways to clock in** | The bar's tablet with a personal PIN, a phone with a QR code that changes every 30 s, or the app. Optional "must be on site" mode. No GPS, no fingerprints, no face recognition. |
-| 🔒 **Tamper-proof** | Append-only tables, server time, a SHA-256 hash chain, a one-click integrity check and a daily RFC 3161 timestamp from an external authority. |
+| 🔒 **Tamper-evident** | Append-only tables, server time, a SHA-256 hash chain and a one-click integrity check; a daily RFC 3161 timestamp from an external authority once the archive is set up ([docs/archivo.md](docs/archivo.md)). |
 | ✍️ **Corrections with consent** | Propose, accept, reject with a reason, or apply while keeping the disagreement on record, as the draft royal decree asks. |
 | 🧮 **Hours that add up** | Split shifts, shifts that end after midnight, overtime (full-time) and extra hours (part-time), absences, and warnings for short rests and long days. |
 | 🧾 **Monthly summary** | Printable or PDF, to hand out with the payslip. The worker confirms receipt and is told if it changes later. |
@@ -170,7 +170,7 @@ docs/                    project docs (English) and user docs (Spanish)
 | Command | What it checks |
 | --- | --- |
 | `npm test` | Hours, overtime, absences, corrections, hash chain, receipts, offline queue, tablet rules, representatives, admin, the installable app and the libraries' versions and hashes |
-| `npm run test:db` | 98 database rules on a real Postgres: server time, nothing deleted, PIN lockout, QR, presence, corrections, Inspectorate access, representatives, company sign-up, two-factor, admin and tamper detection |
+| `npm run test:db` | 111 database rules on a real Postgres: server time, nothing deleted, PIN lockout, QR, presence, corrections, Inspectorate access, representatives, company sign-up, two-factor, admin and tamper detection |
 | `npm run test:e2e` | Every profile in a real browser, both languages, offline mode, the tablet, the QR code and the admin panel |
 | `npm run test:supabase` | The same web against a **real Supabase** running locally: company sign-up with a code, sign-in, account creation through the Edge Function, punching with server time, representatives and the integrity check |
 | `npm run lint` | ESLint |

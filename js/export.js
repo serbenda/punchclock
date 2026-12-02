@@ -12,8 +12,11 @@ import { punchFate } from './corrections.js';
 
 const SEPARATOR = ';'; // Spanish Excel expects semicolons
 
-function csvCell(value) {
-  const text = String(value ?? '');
+// A cell starting with = + - @ (or tab/CR) is run as a formula by Excel: prefix it with ' unless it is a plain
+// number or duration such as -1:30.
+export function csvCell(value) {
+  let text = String(value ?? '');
+  if (/^[=+\-@\t\r]/.test(text) && !/^-?[\d.,:]+$/.test(text)) text = `'${text}`;
   return /[;"\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 
@@ -79,9 +82,10 @@ export function correctionsCsv(store, month) {
 /** Fills the hidden print area with the monthly summary and opens the print dialog. */
 export function printMonthlySummary({ company, worker, summary, headHash, generatedAt }) {
   const extraLabel = t(summary.extraKind);
+  const hours = worker.weeklyHours ?? 40; // the same default timesheet.js uses
   const schedule = worker.schedule === 'part'
-    ? t('schedule_part', { hours: worker.weeklyHours, pct: Math.round((worker.weeklyHours / 40) * 100) })
-    : t('schedule_full', { hours: worker.weeklyHours });
+    ? t('schedule_part', { hours, pct: Math.round((hours / 40) * 100) })
+    : t('schedule_full', { hours });
 
   const rows = summary.days.map((day) => `
     <tr>

@@ -3,7 +3,7 @@
 > **Single source of truth for status.** Claude reads it at the start of every session (`/status`) and updates it when closing a phase (`/close-phase`).
 > At most **150 lines**: replace what is outdated instead of piling up, and **link** documents instead of copying them.
 
-Last updated: 2026-12-01
+Last updated: 2026-12-02
 
 ## Where we are
 - **Mode:** full <!-- light | full — see AGENTS.md → Project mode -->
@@ -17,6 +17,7 @@ Last updated: 2026-12-01
 - Adopting [project-template](https://github.com/serbenda/project-template) (this change).
 
 ## Recently done
+- Pre-pilot review (legal, security, code) and its fixes: migration 006, tablet PIN of 4–6 digits, double-tap guard, CSV formulas, legal templates, risks R-010–R-017.
 - Installable app, tablet wake lock, uptime check and vendored libraries (PR #5).
 - Companies sign themselves up, with invitation codes during the pilot (PR #4).
 - New look: clock logo, day and night themes, state-first punch screen (PR #3).
@@ -25,7 +26,8 @@ Last updated: 2026-12-01
 ## Next
 1. P01 — the owner sets the Supabase Auth URLs and signs up; link his account to the demo company
    "Bar La Esquina (datos ficticios)" (`scripts/demo-company.sql`) or create his own.
-2. The owner runs `scripts/setup-repo.sh` once (ruleset, git hooks) and adds jornada's CI jobs to the required checks.
+2. Before real data (see [RISKS](RISKS.md) R-007, R-010, R-015, R-016): data processing agreement with the bar,
+   Supabase Pro with a restore rehearsal, invites and resets by email (own SMTP), self-hosted font.
 3. P02 — hour rules per collective agreement, after the gestoría answers.
 4. P03 — 4-year archive (`docs/archivo.md`).
 

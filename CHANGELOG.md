@@ -18,6 +18,15 @@ Los cambios importantes del proyecto. El formato sigue [Keep a Changelog](https:
 - **Primeros pasos** en Administración para empresas nuevas.
 - Captcha opcional (Cloudflare Turnstile) en el alta.
 - **Nueva imagen:** logo del reloj cuyas agujas forman un visto, azul cobalto de marca y colores de semáforo para fichar (verde entrar, ámbar pausa, rojo salir).
+- **PIN de 4 a 6 dígitos en la tablet**, con tecla «Aceptar». Antes la tablet solo leía 4 cifras y bloqueaba los PIN más largos.
+- **Plantillas legales revisadas:** las bajas cuentan como dato de salud, el prestador de la app figura como encargado del tratamiento, se informa de las transferencias y de lo que aún está pendiente (archivo y borrado a los 4 años).
+
+### Corregido
+- **Correcciones:** nadie puede aplicarse una corrección sin el visto bueno de la otra parte reutilizando su identificador, y un encargado no puede proponer correcciones a personas de otra empresa.
+- **Salida olvidada:** una jornada abierta hace más de 16 horas ya no impide fichar la entrada siguiente (antes el móvil ofrecía «Entrar» y el servidor lo rechazaba).
+- **Doble toque:** dos toques seguidos en el botón de fichar ya no crean dos fichajes.
+- **PIN:** además del bloqueo de 15 minutos, 10 fallos desde el último acierto bloquean el PIN hasta que el encargado lo desbloquee.
+- **CSV:** una celda que empiece por `=`, `+`, `-` o `@` ya no se ejecuta como fórmula al abrirla en Excel.
 - **Modo día y modo noche**, con un botón en la cabecera. Se recuerda en cada dispositivo; si nadie lo elige, sigue el ajuste del móvil.
 - **Pantalla de fichar centrada en el estado:** "Trabajando", "En pausa" o "Fuera del trabajo" en grande, desde qué hora y cuánto llevas. Salir es el botón principal y Pausa el secundario. Los fichajes del día se muestran como un ticket de barra.
 - **Iniciales de colores** junto a cada nombre en la tablet y en la pantalla de inicio, para encontrarse de un vistazo.

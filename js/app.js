@@ -286,12 +286,19 @@ async function showAccountLink(workerId, result) {
   await loadAdmin();
 }
 
+// PINs have 4 to 6 digits (set_my_pin): the tablet verifies at 6 digits or when OK is pressed.
 async function kioskKey(key) {
   const k = ui.kiosk;
   k.touchedAt = Date.now();
-  if (k.pin.length >= 4) return;
+  if (k.pin.length >= 6) return;
   k.pin += key;
   k.error = null;
+  if (k.pin.length === 6) await kioskVerify();
+}
+
+async function kioskVerify() {
+  const k = ui.kiosk;
+  k.touchedAt = Date.now();
   if (k.pin.length < 4) return;
   try {
     const result = await store.kioskVerify(k.workerId, k.pin);
@@ -306,7 +313,18 @@ async function kioskKey(key) {
 
 // ---------------------------------------------------------------- actions
 
+// One punch request at a time: a second tap while the first is on its way is ignored.
+let punching = false;
+const PUNCH_ACTIONS = new Set(['punch', 'kiosk-punch', 'punch-code']);
+
 async function handleAction(el) {
+  if (!PUNCH_ACTIONS.has(el.dataset.action)) return runAction(el);
+  if (punching) return;
+  punching = true;
+  try { return await runAction(el); } finally { punching = false; }
+}
+
+async function runAction(el) {
   const { action, id } = el.dataset;
   const data = ui.user && ui.user.role !== ROLES.KIOSK ? snapshot() : null;
   const correction = id && data ? data.corrections.find((c) => c.id === id) : null;
@@ -353,6 +371,8 @@ async function handleAction(el) {
       break;
     case 'kiosk-cancel':
       resetKiosk(); break;
+    case 'kiosk-pin-ok':
+      await kioskVerify(); break;
     case 'kiosk-punch': {
       const k = ui.kiosk;
       try {
