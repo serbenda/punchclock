@@ -214,6 +214,8 @@ function errorText(error) {
   if (/deactivate yourself/i.test(message)) return t('adminError_selfDeactivate');
   if (/contract type|weekly hours/i.test(message)) return t('hoursInvalid');
   if (/name is required|needs a name/i.test(message)) return t('nameRequired');
+  if (/legal hold:/i.test(message)) return t('legalHoldActive');
+  if (/legal hold needs a reason/i.test(message)) return t('legalHoldNoteRequired');
   return t('genericError');
 }
 
@@ -277,6 +279,7 @@ async function qrSvg(text) {
 async function loadAdmin() {
   try {
     ui.admin.staff = await store.adminStaff();
+    ui.admin.retention = await store.retentionStatus().catch(() => null);
   } catch (error) {
     setFlash('error', errorText(error));
   }
@@ -392,6 +395,17 @@ async function runAction(el) {
       break;
     case 'logout':
       await logout(); break;
+    case 'retention-purge':
+      if (window.confirm(t('retentionPurgeConfirm', { count: ui.admin.retention?.due ?? 0 }))) {
+        try {
+          const result = await store.retentionPurgeNow();
+          setFlash('ok', t('retentionPurged', { punches: result.punches, corrections: result.corrections }));
+        } catch (error) {
+          setFlash('error', errorText(error));
+        }
+        await loadAdmin();
+      }
+      break;
     case 'logout-everywhere':
       if (window.confirm(t('logoutEverywhereConfirm'))) {
         try { await logout({ everywhere: true }); } catch (error) { setFlash('error', errorText(error)); }
@@ -696,6 +710,12 @@ async function handleSubmit(form) {
     }
     case 'company':
       await run(() => store.adminUpdateCompany({ name: values.name, requirePresence: values.requirePresence === 'on' }), t('companySaved'));
+      break;
+    case 'retention':
+      if (values.legalHold === 'on' && !values.legalHoldNote?.trim()) { setFlash('error', t('legalHoldNoteRequired')); break; }
+      await run(() => store.adminSetRetention({ mode: values.mode, legalHold: values.legalHold === 'on', note: values.legalHoldNote }),
+        t('retentionSaved'));
+      await loadAdmin();
       break;
     case 'person': {
       const id = form.dataset.id || null;

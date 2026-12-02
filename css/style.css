@@ -263,6 +263,8 @@ input, select, textarea {
 .kinds legend { font-weight: 600; margin-bottom: 0.4rem; }
 .kinds label { display: flex; align-items: center; gap: 0.6rem; padding: 0.35rem 0; }
 .kinds input { width: 1.25rem; min-height: 1.25rem; accent-color: var(--brand); }
+.retention-status { margin: 0.75rem 0 1.5rem; }
+.warning-text { color: var(--out); font-weight: 600; }
 
 .flash { padding: 0.75rem 1rem; border-left: 5px solid var(--in); background: var(--surface); font-weight: 600; }
 .flash.error { border-left-color: var(--out); }

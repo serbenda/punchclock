@@ -48,6 +48,7 @@ Last reviewed: 2026-12-02
 | Apply one's own correction without the other party (re-proposing an existing id) | REST | A correction id is proposed once, only for a worker of the proposer's company (migration 006) | `tests/sql/review.sql` |
 | Guess a colleague's PIN with the tablet's session | RPC | 5 failures in 15 min, or 10 since the last success, lock the PIN until a manager unlocks it | `tests/sql/rules.sql`, `tests/sql/review.sql` |
 | Offline punch sent in someone else's name from a stolen tablet session | RPC | `kiosk_offline_punch` only creates that person's proposal ("PIN not checked"); a manager must accept it; last 7 days only; logged (migration 007) | `tests/sql/kiosk_offline.sql` |
+| Records deleted to hide hours (Tampering) | RPC | Only `retention_purge()` deletes, not granted to anyone; it refuses anything younger than 4 years and anything under a legal hold; a manager reaches it only through `retention_purge_now()`; every deletion is logged and the chains verify from the anchor (migration 009) | `tests/sql/retention.sql` |
 | Session left open on a lost or shared device | Auth | "Sign out on every device" ends every session of the account; the app also signs out after inactivity | Manual (Supabase `signOut({ scope: 'global' })`) |
 | A manager impersonates a worker with the invite or reset link | Edge Function | None yet: the link is returned to the manager (R-010) | — |
 | Join another company | Auth, RPC | Staff only by manager invite; `create_company` makes a new company; one per account | `tests/sql/signup.sql` |
@@ -55,7 +56,7 @@ Last reviewed: 2026-12-02
 | Cross-site scripting | Web | All user text through `escapeHtml`; no `eval` | ESLint, SAST job |
 | Leaked service key | Repo, web | Only the publishable key in `js/config.js`; service key only inside the Edge Function | Secrets job (Gitleaks) |
 | Vulnerable or tampered dependency | Web, CI | Vendored libraries with SHA-384, lockfile, actions pinned to SHAs | `tests/libs.test.js`, Dependencies job |
-| Records lost before 4 years | — | Monthly export to a locked bucket (pending) | R-001 |
+| Records lost before 4 years | — | Monthly export to a locked bucket (pending); the retention purge refuses anything younger than 4 years | R-001, `tests/sql/retention.sql` |
 
 ## Out of scope
 - A manager with physical access to the tablet watching people type their PIN (a social control, not technical).
