@@ -31,7 +31,8 @@
 - **Commits:** this commit.
 - **Tested:** `npm test` (31 pass); demo in the browser (Ana: gestoría CSV with 3 rows and 3 printed sheets;
   Luis: his own CSV, only his rows, no gestoría button); SQL tests in CI.
-- **Pending:** apply migration 008 to the test project once CI is green.
+- **Pending:** nothing. CI green on 2efbdc3; migration 008 applied to the test project the same day (grants kept:
+  `authenticated` only).
 
 ## 2026-12-02 — P04: tablet without network and the forgotten clock-out
 - **Phase / issue:** P04 · PR #13

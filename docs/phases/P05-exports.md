@@ -1,9 +1,9 @@
 # P05 — Exports for the worker and the gestoría
 
 - **Stage:** S2
-- **Status:** ⏳ in progress
-- **Issue:** — (PR #13)
-- **Dates:** 2026-12-02 → 
+- **Status:** ✅ done
+- **Issue:** — (after PR #13; next PR from development)
+- **Dates:** 2026-12-02 → 2026-12-02
 - **Owner approvals:** 2026-12-02 "vale vete haciendo tu ponlo como roadmap"
 
 ## Goal
@@ -28,7 +28,7 @@ prints every summary in one go.
 - [x] The gestoría CSV has one row per person with the totals of the month summary (unit test).
 - [x] Printing all gives one sheet per person, each starting on a new page.
 - [x] The three new actions are accepted by `log_access` and an unknown one is refused (SQL test).
-- [ ] Migration 008 applied to the test project after CI is green.
+- [x] Migration 008 applied to the test project after CI is green.
 
 ## Security impact
 - No new data leaves the app: the worker's file is their own record, already on screen; the gestoría file and the
@@ -45,4 +45,4 @@ prints every summary in one go.
   3 printed sheets; Luis: his own CSV with only his punches).
 - **What was left out and why:** see "Out".
 - **Lessons learned:** —
-- **PR:** #13
+- **PR:** next one from development
