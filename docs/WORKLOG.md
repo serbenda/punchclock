@@ -16,6 +16,17 @@
 - **Pending:**
 -->
 
+## 2026-12-02 — Lint: `setTimeout` in the service worker
+- **Phase / issue:** P06 · next PR from development
+- **What:** `setTimeout` added to the service worker's globals in `eslint.config.js`.
+- **Why:** the P06 CI run (07d1c42) failed only on Lint: the new network timeout in `sw.js` uses `setTimeout`,
+  which the service worker's ESLint block didn't declare.
+- **Rejected:** an `eslint-disable` comment in `sw.js`.
+- **Files:** eslint.config.js, docs/WORKLOG.md
+- **Commits:** 3e510c5 and this entry.
+- **Tested:** the Lint job in CI (3e510c5 passed Lint; Records asked for this entry).
+- **Pending:** nothing.
+
 ## 2026-12-02 — P06: robustness (time zone, month boundary, service worker, sessions, loading)
 - **Phase / issue:** P06 · next PR from development
 - **What:** `js/format.js` computes days, times and months in `TIME_ZONE = 'Europe/Madrid'` with `Intl`
@@ -36,8 +47,6 @@
 - **Commits:** this commit.
 - **Tested:** `npm test` (38 pass, in Madrid and New York; also run with UTC and Kiritimati); the demo in the
   browser (month navigation, a proposal with a typed time, the service worker stores 35 files); CI.
-  The first CI run failed only on Lint: `setTimeout` was not among the service worker's globals in
-  `eslint.config.js` (added).
 - **Pending:** nothing.
 
 ## 2026-12-02 — P05: exports for the worker and the gestoría
