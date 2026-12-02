@@ -42,8 +42,8 @@ without either one weakening the record (nothing becomes a punch without the oth
 ## Security impact
 - New entry point `kiosk_offline_punch()`, only for the tablet role. An attacker with a stolen tablet session
   could create **proposals** in any worker's name, never punches: a manager must accept each one, the note says
-  "PIN not checked" and the access log records each call. Times are limited to the last 7 days. T-row in
-  `docs/THREAT_MODEL.md` (tablet session) is unchanged: binding the session to the device is P08.
+  "PIN not checked" and the access log records each call. Times are limited to the last 7 days. New row in
+  `docs/THREAT_MODEL.md`; binding the tablet session to the device is P08.
 
 ## Risks and open questions
 - A tablet offline for days fills the manager's queue with proposals to confirm. Acceptable: it's the incident

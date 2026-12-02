@@ -8,8 +8,9 @@ import { t } from './i18n.js';
 import {
   escapeHtml, formatDayLabel, formatDateTime, formatHm, formatIsoLocal, formatMonthLabel, formatTime,
 } from './format.js';
-import { punchFate } from './corrections.js';
-import { ABSENCE_KINDS } from './timesheet.js';
+import { effectivePunches, punchFate } from './corrections.js';
+import { ABSENCE_KINDS, buildShifts } from './timesheet.js';
+import { monthKey } from './format.js';
 
 const SEPARATOR = ';'; // Spanish Excel expects semicolons
 
@@ -39,15 +40,33 @@ function download(filename, content) {
 const inMonth = (iso, month) => iso && formatIsoLocal(iso).startsWith(month);
 
 /**
+ * Month each punch counts in: that of the day its shift started, as in the monthly summary. A night shift
+ * from 31 October 22:00 to 1 November 02:00 is October's in both files. Keys are raw punch ids and, for
+ * punches added by a correction, `c-<correction id>`; a voided punch keeps its own month.
+ */
+export function punchMonths(punches, corrections, now = new Date()) {
+  const months = new Map();
+  const effective = effectivePunches(punches, corrections);
+  for (const workerId of new Set(effective.map((p) => p.workerId))) {
+    const { shifts } = buildShifts(effective.filter((p) => p.workerId === workerId), now);
+    for (const shift of shifts) for (const p of shift.punches) months.set(p.id, shift.dayKey.slice(0, 7));
+  }
+  for (const p of punches) if (!months.has(p.id)) months.set(p.id, monthKey(p.at));
+  return months;
+}
+
+/**
  * Every raw punch of the month, with what happened to it and its hash. With `workerId`, only that person's:
  * the file each worker downloads from their own month (their right to their record, ET 34.9).
  */
 export function punchesCsv(store, corrections, month, { workerId = null } = {}) {
   const mine = (id) => !workerId || id === workerId;
+  const months = punchMonths(store.punches(), corrections, store.now());
+  const counts = (id, at) => (months.get(id) ?? (at && monthKey(at))) === month;
   const header = ['seq', 'worker', 'type', 'at', 'recordedAt', 'mode', 'status', 'effectiveAt', 'correction', 'hash', 'prevHash']
     .map((k) => t(`csv_${k}`));
   const rows = store.punches()
-    .filter((p) => inMonth(p.at, month) && mine(p.workerId))
+    .filter((p) => counts(p.id, p.at) && mine(p.workerId))
     .map((p) => {
       const fate = punchFate(p, corrections);
       return [
@@ -59,7 +78,7 @@ export function punchesCsv(store, corrections, month, { workerId = null } = {}) 
 
   // Punches added by corrections do not exist as raw punches: list them too.
   const addedRows = corrections
-    .filter((c) => c.kind === 'add' && c.status === 'applied' && inMonth(c.at, month) && mine(c.workerId))
+    .filter((c) => c.kind === 'add' && c.status === 'applied' && counts(`c-${c.id}`, c.at) && mine(c.workerId))
     .map((c) => ['', store.findWorker(c.workerId)?.name, t(`type_${c.punchType}`), '', '', t('mode_onsite'),
       t('punchStatus_added'), formatIsoLocal(c.at), c.id, '', '']);
 

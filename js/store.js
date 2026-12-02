@@ -11,15 +11,13 @@
 import { sealEntry, verifyChain, sha256Hex } from './ledger.js';
 import { seedDemo } from './seed.js';
 import { canSeeAbsences } from './roles.js';
+import { OfflineError } from './errors.js';
 
 const STORAGE_KEY = 'punchclock.demo.v2';
 const QR_WINDOW_MS = 30 * 1000;
 const PIN_LOCK = { attempts: 5, minutes: 15 };
 
-/** Thrown when there is no connection, so the app can queue the punch. */
-export class OfflineError extends Error {
-  constructor() { super('offline'); this.offline = true; }
-}
+export { OfflineError };
 
 export class DemoStore {
   // The demo has its own people; companies sign up only in the real version.

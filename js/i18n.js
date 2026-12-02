@@ -351,6 +351,10 @@ const ES = {
   log_inspector_access_revoked: 'Retiró el acceso a la Inspección',
   log_dispute_to_representatives: 'Desacuerdo comunicado a los representantes',
 
+  sessionsTitle: 'Tus sesiones',
+  sessionsHint: '¿Has perdido el móvil o entraste en un dispositivo que no es tuyo? Cierra la sesión en todos, también en este.',
+  logoutEverywhere: 'Cerrar sesión en todos los dispositivos',
+  logoutEverywhereConfirm: 'Se cerrará tu sesión en todos los dispositivos, también en este. ¿Seguir?',
   pinTitle: 'Tu PIN para la tablet',
   pinHint: 'De 4 a 6 cifras. Solo tú lo conoces: ni el encargado puede verlo.',
   newPin: 'Nuevo PIN',
@@ -804,6 +808,10 @@ const EN = {
   log_inspector_access_revoked: 'Revoked inspectorate access',
   log_dispute_to_representatives: 'Disagreement reported to the representatives',
 
+  sessionsTitle: 'Your sessions',
+  sessionsHint: 'Lost your phone, or signed in on a device that isn\'t yours? Sign out everywhere, this one included.',
+  logoutEverywhere: 'Sign out on every device',
+  logoutEverywhereConfirm: 'You will be signed out on every device, this one included. Continue?',
   pinTitle: 'Your PIN for the tablet',
   pinHint: 'From 4 to 6 digits. Only you know it: not even the manager can see it.',
   newPin: 'New PIN',

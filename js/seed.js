@@ -5,7 +5,7 @@
 // correction, corrections waiting for an answer, absences, and the bar's
 // tablet account.
 
-import { addDays, dayKey } from './format.js';
+import { addDays, atTime, dayKey, formatTime, weekday as weekdayOf } from './format.js';
 import { PUNCH_TYPES as P } from './timesheet.js';
 
 const WORKERS = [
@@ -24,14 +24,12 @@ const DAYS_BACK = 21;
 /** Local date `daysAgo` days before today at 'HH:MM', optionally on the next day. */
 function at(daysAgo, time, nextDay = false) {
   const [h, m] = time.split(':').map(Number);
-  const d = addDays(new Date(), -daysAgo + (nextDay ? 1 : 0));
-  d.setHours(h, m, 0, 0);
-  return d;
+  return atTime(addDays(new Date(), -daysAgo + (nextDay ? 1 : 0)), h, m);
 }
 
 /** Most recent day (at least 1 day ago) that falls on `weekday` (0 = Sunday). */
 function lastWeekday(weekday) {
-  for (let i = 1; i <= 7; i += 1) if (addDays(new Date(), -i).getDay() === weekday) return i;
+  for (let i = 1; i <= 7; i += 1) if (weekdayOf(addDays(new Date(), -i)) === weekday) return i;
   return 7;
 }
 
@@ -61,7 +59,7 @@ export async function seedDemo(store) {
   const martaExtraThursday = lastWeekday(4);
 
   for (let daysAgo = DAYS_BACK; daysAgo >= 1; daysAgo -= 1) {
-    const weekday = addDays(new Date(), -daysAgo).getDay();
+    const weekday = weekdayOf(addDays(new Date(), -daysAgo));
 
     // Luis: full-time, Wednesday to Sunday, split shifts; Friday and Saturday close late.
     if ([3, 4, 0].includes(weekday)) {
@@ -95,7 +93,7 @@ export async function seedDemo(store) {
 
   // Ana is at work right now, so "Ahora" has something to show.
   const now = new Date();
-  if (now.getHours() >= 9) {
+  if (Number(formatTime(now).slice(0, 2)) >= 9) {
     const start = new Date(now.getTime() - 90 * 60 * 1000);
     start.setMinutes(Math.floor(start.getMinutes() / 5) * 5, 0, 0);
     add('ana', P.CLOCK_IN, start);

@@ -11,4 +11,4 @@ Each block of work has a phase file `PNN-short-title.md` created with `/new-phas
 |---|---|---|---|
 | [P04](P04-offline-tablet.md) | S2 | Tablet without network and the forgotten clock-out | ✅ |
 | [P05](P05-exports.md) | S2 | Exports for the worker and the gestoría | ✅ |
-| P06 | S2 | Robustness | ⬜ |
+| [P06](P06-robustness.md) | S2 | Robustness | ✅ |

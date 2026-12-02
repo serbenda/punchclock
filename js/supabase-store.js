@@ -4,7 +4,7 @@
 // the tablet PIN lock, the QR code, inspector access and Row Level Security.
 
 import { loadLib } from './libs.js';
-import { OfflineError } from './store.js';
+import { OfflineError } from './errors.js';
 
 const { createClient } = await loadLib('supabase');
 
@@ -192,8 +192,9 @@ export class SupabaseStore {
     return Boolean(data?.totp?.some((f) => f.status === 'verified'));
   }
 
-  async signOut() {
-    await this.client.auth.signOut();
+  /** With `everywhere`, every session of this account ends, on every device (a lost phone, a shared one). */
+  async signOut({ everywhere = false } = {}) {
+    await this.client.auth.signOut({ scope: everywhere ? 'global' : 'local' });
     this.currentWorker = null;
     this.pendingCompany = null;
     this.state = emptyState();

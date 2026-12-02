@@ -11,6 +11,7 @@ Los cambios importantes del proyecto. El formato sigue [Keep a Changelog](https:
 - **App instalable** en el móvil y en la tablet (PWA): icono propio, pantalla completa y apertura sin conexión. Los fichajes nunca se guardan en esa copia: siguen en la cola sin conexión de la app.
 - **La tablet no se apaga sola** mientras muestra la pantalla de fichar.
 - **La tablet ficha sin conexión:** si se cae la red, tras el PIN deja elegir el fichaje y lo guarda en la tablet (nunca el PIN). Al volver la red llega como propuesta de la propia persona, marcada como incidencia técnica, y el encargado la confirma (migración `007_kiosk_offline.sql`).
+- **Cerrar sesión en todos los dispositivos** desde Ajustes, por si pierdes el móvil o entraste en uno que no es tuyo.
 - **Exportaciones de fin de mes:** cada persona descarga sus propios fichajes en CSV; el encargado descarga el resumen para la gestoría (una fila por persona con horas, ausencias y correcciones abiertas) e imprime los resúmenes de todo el equipo de una vez. Todo queda en el registro de accesos (migración `008_export_log.sql`).
 - **«Proponer la salida»** en el aviso de turno sin cerrar: abre el mes de esa persona con la corrección preparada.
 - **Vigilancia de caídas:** cada 6 horas se comprueba que la web y la base de datos responden, y GitHub avisa por correo si no. De paso, evita que el proyecto gratuito de Supabase se pause.
@@ -25,6 +26,9 @@ Los cambios importantes del proyecto. El formato sigue [Keep a Changelog](https:
 - **Plantillas legales revisadas:** las bajas cuentan como dato de salud, el prestador de la app figura como encargado del tratamiento, se informa de las transferencias y de lo que aún está pendiente (archivo y borrado a los 4 años).
 
 ### Corregido
+- **Hora de Madrid en cualquier dispositivo:** los días, horas y meses son siempre los de Madrid, aunque el móvil o el ordenador tenga otra zona horaria.
+- **El CSV de fichajes y el resumen mensual cortan el mes igual:** un turno de noche cuenta en el mes en que empezó.
+- **La app abre aunque la red vaya lenta:** pasados 4 segundos usa la copia guardada, y guarda todos sus archivos al instalarse.
 - **Correcciones:** nadie puede aplicarse una corrección sin el visto bueno de la otra parte reutilizando su identificador, y un encargado no puede proponer correcciones a personas de otra empresa.
 - **Salida olvidada:** una jornada abierta hace más de 16 horas ya no impide fichar la entrada siguiente (antes el móvil ofrecía «Entrar» y el servidor lo rechazaba).
 - **Doble toque:** dos toques seguidos en el botón de fichar ya no crean dos fichajes.

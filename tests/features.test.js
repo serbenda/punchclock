@@ -3,6 +3,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { zonedDate } from '../js/format.js';
 
 import { HOUR } from '../js/format.js';
 import { activeAbsences, buildShifts, findWarnings, monthSummary } from '../js/timesheet.js';
@@ -10,7 +11,7 @@ import { receiptStatus, summaryFingerprint } from '../js/receipts.js';
 import { enqueueKioskPunch, enqueuePunch, flushKioskQueue, flushQueue, kioskQueue, queuedPunches } from '../js/offline.js';
 import { DemoStore } from '../js/store.js';
 
-const local = (y, m, d, h, min = 0) => new Date(y, m - 1, d, h, min).toISOString();
+const local = (y, m, d, h, min = 0) => zonedDate(y, m, d, h, min).toISOString();
 const luis = { id: 'luis', role: 'worker', schedule: 'full', weeklyHours: 40 };
 
 function memoryStorage() {
@@ -32,7 +33,7 @@ test('monthly summary lists absence days and counts them by kind', () => {
   const { shifts } = buildShifts([
     { id: 'p1', workerId: 'luis', type: 'clock_in', at: local(2026, 11, 9, 9), status: 'original' },
     { id: 'p2', workerId: 'luis', type: 'clock_out', at: local(2026, 11, 9, 17), status: 'original' },
-  ], new Date(2026, 10, 30));
+  ], zonedDate(2026, 11, 30));
   const summary = monthSummary(luis, shifts, '2026-11', absences);
   assert.equal(summary.days.length, 4);
   assert.equal(summary.days.filter((d) => d.absence === 'vacation').length, 3);
@@ -45,8 +46,8 @@ test('working on a day marked as absent raises a warning', () => {
   const { shifts, anomalies } = buildShifts([
     { id: 'p1', workerId: 'luis', type: 'clock_in', at: local(2026, 11, 9, 9), status: 'original' },
     { id: 'p2', workerId: 'luis', type: 'clock_out', at: local(2026, 11, 9, 13), status: 'original' },
-  ], new Date(2026, 10, 30));
-  const types = findWarnings(luis, shifts, anomalies, { absences, now: new Date(2026, 10, 30) }).map((w) => w.type);
+  ], zonedDate(2026, 11, 30));
+  const types = findWarnings(luis, shifts, anomalies, { absences, now: zonedDate(2026, 11, 30) }).map((w) => w.type);
   assert.ok(types.includes('workedDuringAbsence'));
 });
 
@@ -67,8 +68,8 @@ test('offline punches are sent later as technical-incident corrections', async (
   const storage = memoryStorage();
   const sent = [];
   const store = { currentWorker: { id: 'luis' }, appendCorrectionAction: async (a) => sent.push(a) };
-  enqueuePunch({ workerId: 'luis', type: 'clock_in', at: new Date(2026, 10, 7, 12) }, storage);
-  enqueuePunch({ workerId: 'marta', type: 'clock_in', at: new Date(2026, 10, 7, 12) }, storage);
+  enqueuePunch({ workerId: 'luis', type: 'clock_in', at: zonedDate(2026, 11, 7, 12) }, storage);
+  enqueuePunch({ workerId: 'marta', type: 'clock_in', at: zonedDate(2026, 11, 7, 12) }, storage);
   assert.equal(queuedPunches('luis', storage).length, 1);
 
   assert.equal(await flushQueue(store, storage), 1);

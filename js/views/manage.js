@@ -164,5 +164,9 @@ export function settingsView({ ui, store }) {
           <label class="field"><span>${t('mfaCode')}</span>
             <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>
           <button type="submit" class="primary">${t('mfaVerify')}</button>
-        </form>` : `<button class="primary" data-action="mfa-start">${t('mfaStart')}</button>`}` : ''}`;
+        </form>` : `<button class="primary" data-action="mfa-start">${t('mfaStart')}</button>`}` : ''}
+    ${store.mode === 'supabase' ? `
+      <h2>${t('sessionsTitle')}</h2>
+      <p class="muted">${t('sessionsHint')}</p>
+      <button class="secondary" data-action="logout-everywhere">${t('logoutEverywhere')}</button>` : ''}`;
 }

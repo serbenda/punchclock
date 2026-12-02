@@ -3,11 +3,10 @@
 // through data-action attributes. Screens live in js/views/.
 
 import { getLang, setLang, t } from './i18n.js';
-import { formatDateTime, formatTime, monthKey } from './format.js';
+import { addMonthKey, formatDateTime, formatTime, fromInputValue, monthKey } from './format.js';
 import { SUPABASE } from './config.js';
 import { loadLib } from './libs.js';
 import { applyTheme, toggleTheme } from './theme.js';
-import { DemoStore } from './store.js';
 import { allowedPunches, buildShifts, currentStatus, monthSummary } from './timesheet.js';
 import { KINDS, canEnforce, canRespond, canWithdraw, deriveCorrections, effectivePunches } from './corrections.js';
 import { ROLES, canExport, canPropose, canPunch, canVerify } from './roles.js';
@@ -236,8 +235,8 @@ async function afterSignIn() {
   if (user.role === ROLES.MANAGER && store.mode === 'supabase') ui.hasMfa = await store.hasMfa();
 }
 
-async function logout() {
-  await store.signOut();
+async function logout(options) {
+  await store.signOut(options);
   Object.assign(ui, {
     user: null, tab: null, flash: null, rejecting: null, formError: null, verifyResult: null, mfaEnroll: null,
     kiosk: { workerId: null, pin: '', status: null, error: null, qr: null, qrSvg: null, touchedAt: 0 },
@@ -393,6 +392,11 @@ async function runAction(el) {
       break;
     case 'logout':
       await logout(); break;
+    case 'logout-everywhere':
+      if (window.confirm(t('logoutEverywhereConfirm'))) {
+        try { await logout({ everywhere: true }); } catch (error) { setFlash('error', errorText(error)); }
+      }
+      break;
     case 'signup-start':
       Object.assign(ui, { signup: 'form', loginError: null }); break;
     case 'signup-cancel':
@@ -431,8 +435,7 @@ async function runAction(el) {
       if (ui.tab === 'admin') await loadAdmin();
       break;
     case 'month': {
-      const [y, m] = ui.month.split('-').map(Number);
-      ui.month = monthKey(new Date(y, m - 1 + Number(el.dataset.step), 1));
+      ui.month = addMonthKey(ui.month, Number(el.dataset.step));
       break;
     }
     case 'pick-staff':
@@ -753,7 +756,7 @@ async function submitProposal(form, values) {
   const workerId = form.dataset.worker;
   const { kind } = values;
   const reason = values.reason?.trim();
-  const at = values.at ? new Date(values.at) : null;
+  const at = values.at ? fromInputValue(values.at) : null;
 
   if ((kind === KINDS.AMEND || kind === KINDS.VOID) && !values.target) ui.formError = t('punchRequired');
   else if ((kind === KINDS.AMEND || kind === KINDS.ADD) && !at) ui.formError = t('timeRequired');
@@ -841,6 +844,7 @@ async function start() {
     const { SupabaseStore } = await import('./supabase-store.js');
     store = new SupabaseStore(SUPABASE);
   } else {
+    const { DemoStore } = await import('./store.js'); // the demo store and its sample data only load in the demo
     store = new DemoStore();
   }
   try {
