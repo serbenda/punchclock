@@ -36,6 +36,8 @@
 - **Commits:** this commit.
 - **Tested:** `npm test` (38 pass, in Madrid and New York; also run with UTC and Kiritimati); the demo in the
   browser (month navigation, a proposal with a typed time, the service worker stores 35 files); CI.
+  The first CI run failed only on Lint: `setTimeout` was not among the service worker's globals in
+  `eslint.config.js` (added).
 - **Pending:** nothing.
 
 ## 2026-12-02 — P05: exports for the worker and the gestoría
