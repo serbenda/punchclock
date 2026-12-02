@@ -14,7 +14,7 @@ Last updated: 2026-12-02
 - **Working branch:** `development`
 
 ## Current work
-- PR from `development` to `main` with P07.
+- Nothing in progress. The owner's to-do list (P08 decisions, before real data, pilot) is in [pendiente.md](pendiente.md).
 
 ## Recently done
 - P07 — retention: past 4 years the company is asked or records go automatically; never past 10 years; legal
