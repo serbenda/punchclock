@@ -54,7 +54,7 @@
 - **Tested:** `npm test` (28 pass, 2 new); the tablet in demo mode in the browser (6 slots, OK enabled at 4 digits,
   right PIN shows the punch buttons, a double tap makes one punch); the SQL rules (`tests/sql/review.sql`) and the
   browser tests run in CI (no local Postgres or Playwright).
-- **Pending:** apply migration 006 to the test Supabase project after CI; owner decisions in RISKS (R-007, R-010,
+- **Pending:** (migration 006 applied to the test Supabase project on 2026-12-02 after CI, as `006_review_fixes`); owner decisions in RISKS (R-007, R-010,
   R-013, R-015, R-016); from the code review: queue for tablet punches without network, "forgotten clock-out" flow,
   monthly CSV per worker for the gestoría, inactivity sign-out per device, service worker timeout, workers' own CSV.
 
