@@ -16,6 +16,18 @@
 - **Pending:**
 -->
 
+## 2026-12-02 — Review SQL tests: their own ids and presence off
+- **Phase / issue:** — (follow-up to the pre-pilot review, PR #13)
+- **What:** `tests/sql/review.sql` uses ids no other SQL test uses and switches "presence required" off before
+  punching from the app.
+- **Why:** the Database rules job failed: `admin.sql` already creates company 2 and the `…f1`/`…f2` ids
+  (duplicate key in `auth.users`), and leaves presence required on, so the app punches would be refused.
+- **Rejected:** reordering the SQL test files (the others depend on their order).
+- **Files:** tests/sql/review.sql, docs/WORKLOG.md
+- **Commits:** 93de12b and this entry.
+- **Tested:** the Database rules job in CI.
+- **Pending:** nothing.
+
 ## 2026-12-02 — Pre-pilot review: corrections, punch sequence, tablet PIN, CSV and legal texts
 - **Phase / issue:** — (review before Supabase Pro and real data, asked by the owner)
 - **What:** three independent reviews (legal, security, code) and the fixes that need no decision from the owner:
