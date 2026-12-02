@@ -69,7 +69,7 @@ Si no se registra la jornada: **multa de 751 a 7.500 €** ([LISOS](#15-lisos--l
 **💬 En sencillo:** hay que **guardar los fichajes 4 años**, y durante ese tiempo tienen que poder verlos **tres personas o grupos**: el propio trabajador, sus representantes (comité o delegados, si existen) y la Inspección de Trabajo. **Nadie más.**
 
 **⚙️ En la app:**
-- **4 años:** los fichajes nunca se borran: la base de datos lo impide (`supabase/migrations/`) y cada mes se archivan en un almacenamiento con bloqueo de 4 años ([archivo.md](archivo.md)).
+- **4 años:** los fichajes no se pueden borrar desde la app: la base de datos lo impide (`supabase/migrations/`). El archivo mensual en un almacenamiento con bloqueo de 4 años ([archivo.md](archivo.md)) está preparado pero **aún sin activar** (riesgo R-001), y el borrado al pasar los 4 años está pendiente.
 - **Quién lo ve:** el **trabajador** ve solo lo suyo; el **encargado** ve todo y corrige; la **Inspección** ve todo en solo lectura y puede exportar, mientras el encargado le da acceso. Cada acceso queda registrado. Ver `js/roles.js` y las reglas de seguridad por filas de la base de datos.
 
 ---
@@ -333,7 +333,7 @@ Lo usamos porque es la mejor pista de cómo será la obligación. Si la app ya l
 | Requisito | Norma | Estado | Dónde está en la app |
 | --- | --- | --- | --- |
 | Hora de entrada y salida cada día | [ET 34.9](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a34) | ✅ | `js/ledger.js`, `js/timesheet.js` |
-| Conservar 4 años | [ET 34.9](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a34) | ✅ | Nada se borra; `supabase/migrations/` |
+| Conservar 4 años | [ET 34.9](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a34) | ⚠️ | Nada se borra (`supabase/migrations/`); archivo de 4 años pendiente de activar ([archivo.md](archivo.md)) |
 | Acceso de trabajador, representantes e Inspección | [ET 34.9](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a34) | ✅ | `js/roles.js`, seguridad por filas |
 | Total mensual y copia con la nómina (parcial) | [ET 12.4.c](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a12) | ✅ | `js/timesheet.js`, `js/export.js` |
 | Total y copia con la nómina (horas extra) | [ET 35.5](https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a35) | ✅ | `js/timesheet.js`, `js/export.js` |
@@ -368,9 +368,9 @@ Hay obligaciones que son de la empresa, no del software:
 - [ ] **Registro de actividades de tratamiento** (RGPD art. 30). [Plantilla](plantillas/registro-actividades-tratamiento.md).
 - [ ] **Revisar el convenio colectivo** de hostelería aplicable: puede fijar pausas, descansos y cómputo de jornada.
 - [ ] **Consultar a los representantes** de los trabajadores, si los hay.
-- [ ] **Contrato con el proveedor** donde se alojen los datos (Supabase) y servidores en la UE (RGPD art. 28).
+- [ ] **Contrato de encargado del tratamiento** (RGPD art. 28) entre el prestador de la app y el bar, con la lista de subencargados (Supabase, Google Cloud, GitHub), y aceptación de los DPA de esos proveedores.
 - [ ] **Revisión por la gestoría** antes de usar la app como registro oficial.
-- [ ] **Cuenta de Supabase a nombre del bar**, plan Pro, y el **archivo de 4 años** activado ([archivo.md](archivo.md)).
+- [ ] **Supabase en plan Pro** (copias diarias, sin pausas) y el **archivo de 4 años** activado ([archivo.md](archivo.md)).
 - [ ] Cuando se apruebe el real decreto: **revisar la app** contra la norma técnica o preparar el **informe del técnico** (proyecto RD art. 5).
 
 ---

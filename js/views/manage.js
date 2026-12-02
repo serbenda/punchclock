@@ -4,7 +4,7 @@
 import { t } from '../i18n.js';
 import { DAY, dayKey, escapeHtml, formatDate, formatDateTime, formatDayLabel, formatDuration, formatTime } from '../format.js';
 import { ABSENCE_KINDS, activeAbsences, findWarnings } from '../timesheet.js';
-import { canExport, canSeeAccessLog, canVerify } from '../roles.js';
+import { canExport, canPropose, canSeeAccessLog, canVerify } from '../roles.js';
 import { monthNav, stateText } from './common.js';
 import { nameOf } from './corrections.js';
 
@@ -17,7 +17,7 @@ export function nowView({ data }) {
   return `<h2>${t('nowTitle')}</h2><ul class="now-list">${rows}</ul>`;
 }
 
-export function warningsView({ data, store }) {
+export function warningsView({ ui, data, store }) {
   const since = new Date(data.now.getTime() - 31 * DAY);
   const absences = store.absences();
   const warnings = [...data.byWorker.values()]
@@ -38,6 +38,9 @@ export function warningsView({ data, store }) {
           <span class="warning-when">${escapeHtml(formatDayLabel(dayKey(w.at)))}</span>
           <span class="warning-who">${escapeHtml(nameOf(store, w.workerId))}</span>
           <span>${escapeHtml(text(w))}</span>
+          ${w.type === 'openShift' && canPropose(ui.user, w.workerId)
+            ? `<button class="secondary small" data-action="fix-open-shift" data-id="${w.workerId}" data-at="${new Date(w.at).toISOString()}">${t('fixOpenShift')}</button>`
+            : ''}
         </li>`).join('')}
     </ul>` : `<p class="muted">${t('noWarnings')}</p>`}`;
 }

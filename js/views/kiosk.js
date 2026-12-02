@@ -4,13 +4,15 @@
 
 import { t } from '../i18n.js';
 import { escapeHtml, formatLongDate, formatTime } from '../format.js';
-import { allowedPunches } from '../timesheet.js';
+import { PUNCH_TYPES, allowedPunches } from '../timesheet.js';
+import { kioskQueue } from '../offline.js';
 import { avatar, banner, flash, pinPad, stateText, topbar } from './common.js';
 
 export function kioskView({ ui, store }) {
   const k = ui.kiosk;
   const staff = store.workers.filter((w) => ['worker', 'manager'].includes(w.role) && w.active !== false);
   const picked = k.workerId && store.findWorker(k.workerId);
+  const pending = kioskQueue().length;
 
   const people = staff.map((w) => `
     <li>
@@ -25,16 +27,16 @@ export function kioskView({ ui, store }) {
   if (picked && !k.status) {
     overlay = pinPad({
       title: picked.name, subtitle: t('enterPin'), pinLength: k.pin.length,
-      error: k.error ? t(`kioskError_${k.error}`) : null, cancelAction: 'kiosk-cancel',
+      error: k.error ? t(`kioskError_${k.error}`) : null, cancelAction: 'kiosk-cancel', submitAction: 'kiosk-pin-ok',
     });
   } else if (picked && k.status) {
     overlay = `
       <div class="pin-dialog" role="dialog" aria-modal="true" aria-labelledby="kiosk-title">
         <div class="pin-box kiosk-actions">
           <h2 id="kiosk-title">${escapeHtml(picked.name)}</h2>
-          <p class="state state-${k.status.state}">${stateText(k.status)}</p>
+          <p class="state state-${k.status.state}">${k.status.offline ? t('kioskOfflineState') : stateText(k.status)}</p>
           <div class="punch-actions">
-            ${allowedPunches(k.status.state).map((type, i) => `
+            ${(k.status.offline ? Object.values(PUNCH_TYPES) : allowedPunches(k.status.state)).map((type, i) => `
               <button class="punch-button punch-${type}" data-action="kiosk-punch" data-type="${type}" ${i === 0 ? 'data-autofocus' : ''}>
                 ${t(`type_${type}`)}
               </button>`).join('')}
@@ -52,6 +54,7 @@ export function kioskView({ ui, store }) {
         <div class="stamp-clock" data-live-clock>${formatTime(store.now())}</div>
         <p class="stamp-date">${escapeHtml(formatLongDate(store.now()))}</p>
         ${flash(ui)}
+        ${pending ? `<p class="flash warn" role="status">${t('kioskPending', { count: pending })}</p>` : ''}
         <h1>${t('kioskWho')}</h1>
         <ul class="people">${people}</ul>
       </section>

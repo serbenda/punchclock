@@ -4,7 +4,7 @@
 > input, accounts, personal data or the network. `security-reviewer` checks each change against it.
 > A threat without a control is a risk and also goes in [RISKS.md](RISKS.md).
 
-Last reviewed: 2026-12-01
+Last reviewed: 2026-12-02
 
 ## What we protect (assets)
 | Asset | Why it matters | Sensitive? |
@@ -45,6 +45,9 @@ Last reviewed: 2026-12-01
 | Manager account takeover | Auth | Optional TOTP, enforced in the database (aal2) once enrolled | `tests/sql/rules.sql` |
 | Inspectorate keeps access forever | REST | `access_until`; access ends when it expires | `tests/sql/rules.sql` |
 | Deny having agreed to a change (Repudiation) | REST | Every step of a correction is its own chained row with author and reason | `tests/logic.test.js` |
+| Apply one's own correction without the other party (re-proposing an existing id) | REST | A correction id is proposed once, only for a worker of the proposer's company (migration 006) | `tests/sql/review.sql` |
+| Guess a colleague's PIN with the tablet's session | RPC | 5 failures in 15 min, or 10 since the last success, lock the PIN until a manager unlocks it | `tests/sql/rules.sql`, `tests/sql/review.sql` |
+| A manager impersonates a worker with the invite or reset link | Edge Function | None yet: the link is returned to the manager (R-010) | — |
 | Join another company | Auth, RPC | Staff only by manager invite; `create_company` makes a new company; one per account | `tests/sql/signup.sql` |
 | Abuse of sign-up | Auth | Invitation codes; email confirmation; captcha (Turnstile) when configured | `tests/sql/signup.sql`, `tests/e2e/supabase_smoke.py` |
 | Cross-site scripting | Web | All user text through `escapeHtml`; no `eval` | ESLint, SAST job |

@@ -321,6 +321,10 @@ export class SupabaseStore {
     return this.rpc('kiosk_punch', { p_worker: workerId, p_pin: pin, p_type: type });
   }
 
+  async kioskOfflinePunch({ ref, workerId, type, at, note }) {
+    return this.rpc('kiosk_offline_punch', { p_ref: ref, p_worker: workerId, p_type: type, p_at: at, p_note: note });
+  }
+
   async kioskQr() {
     const data = await this.rpc('kiosk_qr');
     return { code: data.code, expiresAt: data.expires_at };

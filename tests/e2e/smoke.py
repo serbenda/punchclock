@@ -186,9 +186,11 @@ async def main():
         await page.locator('[data-action="kiosk-pick"]', has_text="Marta").click()
         for digit in "0000":
             await page.locator(f'[data-action="pin-key"][data-key="{digit}"]').click()
+        await page.locator('[data-action="kiosk-pin-ok"]').click()  # PINs of 4 to 6 digits: OK sends a short one
         await expect(page.locator(".pin-box .error")).to_contain_text("PIN incorrecto")
         for digit in "3333":
             await page.locator(f'[data-action="pin-key"][data-key="{digit}"]').click()
+        await page.locator('[data-action="kiosk-pin-ok"]').click()
         await page.locator('.kiosk-actions [data-action="kiosk-punch"]').first.click()
         await expect(page.locator(".flash.ok")).to_contain_text("Marta")
         code = await page.locator(".qr-image").get_attribute("data-code")

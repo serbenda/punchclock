@@ -77,14 +77,15 @@ export function monthNav(ui) {
     </div>`;
 }
 
-export function pinPad({ title, subtitle, pinLength, error, cancelAction = 'pin-cancel' }) {
+export function pinPad({ title, subtitle, pinLength, error, cancelAction = 'pin-cancel', submitAction = null }) {
+  const slots = submitAction ? 6 : 4; // with an OK key, PINs of 4 to 6 digits
   return `
     <div class="pin-dialog" role="dialog" aria-modal="true" aria-labelledby="pin-title">
       <div class="pin-box">
         <h2 id="pin-title">${escapeHtml(title)}</h2>
         <p>${escapeHtml(subtitle)}</p>
-        <div class="pin-dots" aria-live="polite" aria-label="${pinLength} / 4">
-          ${[0, 1, 2, 3].map((i) => `<span class="${i < pinLength ? 'filled' : ''}"></span>`).join('')}
+        <div class="pin-dots" aria-live="polite" aria-label="${pinLength} / ${slots}">
+          ${Array.from({ length: slots }, (_, i) => i).map((i) => `<span class="${i < pinLength ? 'filled' : ''}"></span>`).join('')}
         </div>
         ${error ? `<p class="error" role="alert">${escapeHtml(error)}</p>` : ''}
         <div class="pin-keys">
@@ -93,6 +94,7 @@ export function pinPad({ title, subtitle, pinLength, error, cancelAction = 'pin-
           <button data-action="pin-key" data-key="0">0</button>
           <button data-action="pin-delete" class="pin-aux">${t('delete')}</button>
         </div>
+        ${submitAction ? `<button class="pin-ok" data-action="${submitAction}" ${pinLength < 4 ? 'disabled' : ''}>${t('pinOk')}</button>` : ''}
       </div>
     </div>`;
 }

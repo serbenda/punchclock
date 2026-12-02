@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { HOUR } from '../js/format.js';
 import { activeAbsences, buildShifts, findWarnings, monthSummary } from '../js/timesheet.js';
 import { receiptStatus, summaryFingerprint } from '../js/receipts.js';
-import { enqueuePunch, flushQueue, queuedPunches } from '../js/offline.js';
+import { enqueueKioskPunch, enqueuePunch, flushKioskQueue, flushQueue, kioskQueue, queuedPunches } from '../js/offline.js';
 import { DemoStore } from '../js/store.js';
 
 const local = (y, m, d, h, min = 0) => new Date(y, m - 1, d, h, min).toISOString();
@@ -85,6 +85,38 @@ test('offline queue keeps items when sending fails', async () => {
   const failing = { currentWorker: { id: 'luis' }, appendCorrectionAction: async () => { throw new Error('offline'); } };
   assert.equal(await flushQueue(failing, storage), 0);
   assert.equal(queuedPunches('luis', storage).length, 1);
+});
+
+test('tablet offline queue: kept without the PIN, sent as the person\'s own proposal, once', async () => {
+  const storage = memoryStorage();
+  const store = new DemoStore(memoryStorage());
+  await store.init();
+  const before = store.punches().length;
+  const at = new Date(Date.now() - 60 * 60 * 1000);
+  const item = enqueueKioskPunch({ workerId: 'luis', type: 'clock_in', at }, storage);
+  enqueueKioskPunch({ workerId: 'nobody', type: 'clock_in', at }, storage);
+  assert.equal(JSON.stringify(kioskQueue(storage)).includes('pin'), false, 'the PIN is never kept');
+
+  assert.equal(await flushKioskQueue(store, storage), 1);
+  assert.equal(kioskQueue(storage).length, 0, 'an unknown person is dropped, not retried for ever');
+  assert.equal(store.punches().length, before, 'no punch until the manager confirms');
+  const proposal = store.correctionActions().find((a) => a.correctionId === item.id);
+  assert.equal(proposal.action, 'propose');
+  assert.equal(proposal.by, 'luis');
+  assert.equal(proposal.workerId, 'luis');
+  assert.match(proposal.note, /PIN/);
+
+  const again = await store.kioskOfflinePunch({ ref: item.id, workerId: 'luis', type: 'clock_in', at, note: 'x' });
+  assert.equal(again.duplicate, true);
+  assert.equal(store.correctionActions().filter((a) => a.correctionId === item.id).length, 1);
+});
+
+test('tablet offline queue keeps items when the network fails again', async () => {
+  const storage = memoryStorage();
+  enqueueKioskPunch({ workerId: 'luis', type: 'clock_out', at: new Date() }, storage);
+  const failing = { kioskOfflinePunch: async () => { throw new Error('offline'); } };
+  assert.equal(await flushKioskQueue(failing, storage), 0);
+  assert.equal(kioskQueue(storage).length, 1);
 });
 
 test('demo tablet: PIN lock after five failures, QR code valid only for its window', async () => {

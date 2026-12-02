@@ -16,6 +16,68 @@
 - **Pending:**
 -->
 
+## 2026-12-02 — P04: tablet without network and the forgotten clock-out
+- **Phase / issue:** P04 · PR #13
+- **What:** migration `007_kiosk_offline.sql` (`kiosk_offline_punch()`: the tablet's offline punch becomes the
+  worker's own pending proposal to add it, idempotent by the item id, times within the last 7 days, note required,
+  logged; `seal_correction_action` accepts it only from the tablet role); client queue in `js/offline.js`
+  (`punchclock.kiosk-queue`, never the PIN), flushed on `online` and every 5 s; the tablet shows the four punch
+  types when it can't check the PIN, and a pending count; "Propose the clock-out" on the open-shift warning opens
+  that person's month with the form prefilled. Roadmap: P04–P08 and the owner's list before real data.
+- **Why:** the review's "10/10" list: a Wi-Fi cut left the tablet useless, and a forgotten clock-out took several
+  steps to fix.
+- **Rejected:** checking the PIN offline (PIN hashes on the tablet); applying the punch directly (nobody confirmed
+  it was that person).
+- **Files:** supabase/migrations/007_kiosk_offline.sql, tests/sql/kiosk_offline.sql, tests/sql/run.sh, js/offline.js,
+  js/store.js, js/supabase-store.js, js/app.js, js/views/kiosk.js, js/views/manage.js, js/views/month.js, js/i18n.js,
+  css/style.css, tests/features.test.js, docs/phases/, docs/ROADMAP.md, CHANGELOG.md
+- **Commits:** this commit.
+- **Tested:** `npm test` (30 pass); demo in the browser (tablet offline → saved → sent on `online` → pending
+  proposal by Marta for Ana; the clock-out shortcut prefills kind, type, minimum time and reason); SQL tests in CI.
+- **Pending:** apply migration 007 to the test project once CI is green.
+
+## 2026-12-02 — Review SQL tests: their own ids and presence off
+- **Phase / issue:** — (follow-up to the pre-pilot review, PR #13)
+- **What:** `tests/sql/review.sql` uses ids no other SQL test uses and switches "presence required" off before
+  punching from the app.
+- **Why:** the Database rules job failed: `admin.sql` already creates company 2 and the `…f1`/`…f2` ids
+  (duplicate key in `auth.users`), and leaves presence required on, so the app punches would be refused.
+- **Rejected:** reordering the SQL test files (the others depend on their order).
+- **Files:** tests/sql/review.sql, docs/WORKLOG.md
+- **Commits:** 93de12b and this entry.
+- **Tested:** the Database rules job in CI.
+- **Pending:** nothing.
+
+## 2026-12-02 — Pre-pilot review: corrections, punch sequence, tablet PIN, CSV and legal texts
+- **Phase / issue:** — (review before Supabase Pro and real data, asked by the owner)
+- **What:** three independent reviews (legal, security, code) and the fixes that need no decision from the owner:
+  migration `006_review_fixes.sql` (a correction id is proposed once and only within the company; the punch sequence
+  is checked after the company lock; an open shift older than 16 h no longer blocks the next clock-in, also in
+  `worker_state`; 10 PIN failures since the last success lock the PIN; foreign-key indexes); the tablet accepts PINs
+  of 4–6 digits with an OK key; one punch request at a time in the app; CSV cells that start a formula are prefixed
+  with `'`; "null h" in the printed summary; legal templates (sick leave as health data, the operator as processor,
+  transfers, retention still manual), claims in the docs and README toned down to what is active; risks R-007 and
+  R-010–R-017, threat model rows.
+- **Why:** the security review found a High issue: re-proposing an existing correction id let a worker (or a manager)
+  apply their own proposal without the other party; the code review found that a forgotten clock-out blocked the next
+  clock-in, that 5–6 digit PINs could not be typed on the tablet and that a double tap made two clock-ins; the legal
+  review found the templates said "no health data" and "deleted after 4 years", which the app does not do.
+- **Rejected:** fixing the PIN at 4 digits (weaker; the review suggests longer PINs); a full "effective state" from
+  corrections in the database (bigger change; the 16-hour rule removes the blocking case); changing the Edge Function
+  to send links by email (needs the own SMTP, owner's step: R-010); downloading the font to self-host it (owner's
+  call, R-016).
+- **Files:** supabase/migrations/006_review_fixes.sql, tests/sql/review.sql, tests/sql/run.sh, js/app.js,
+  js/views/common.js, js/views/kiosk.js, js/i18n.js, js/export.js, css/style.css, tests/export.test.js,
+  tests/e2e/smoke.py, docs/plantillas/*, docs/ley-registro-jornada.md, docs/que-hace-la-app.md, docs/RISKS.md,
+  docs/THREAT_MODEL.md, docs/STATE.md, README.md, README.es.md, CHANGELOG.md
+- **Commits:** see the PR.
+- **Tested:** `npm test` (28 pass, 2 new); the tablet in demo mode in the browser (6 slots, OK enabled at 4 digits,
+  right PIN shows the punch buttons, a double tap makes one punch); the SQL rules (`tests/sql/review.sql`) and the
+  browser tests run in CI (no local Postgres or Playwright).
+- **Pending:** (migration 006 applied to the test Supabase project on 2026-12-02 after CI, as `006_review_fixes`); owner decisions in RISKS (R-007, R-010,
+  R-013, R-015, R-016); from the code review: queue for tablet punches without network, "forgotten clock-out" flow,
+  monthly CSV per worker for the gestoría, inactivity sign-out per device, service worker timeout, workers' own CSV.
+
 ## 2026-12-02 — Sync project-template: Records skips this project's Spanish README
 - **Phase / issue:** — (maintenance; template PR serbenda/project-template#31)
 - **What:** synced project-template `abb7117` (`scripts/sync-from-template.sh --apply`): `scripts/check-records.sh`

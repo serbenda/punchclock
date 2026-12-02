@@ -16,7 +16,8 @@ Se ha elaborado **[previa consulta a la representación legal de las personas tr
 - Se usa la aplicación web **jornada**, accesible desde la tablet del local y desde el móvil de cada persona.
 - La hora de cada fichaje la pone el **servidor**, no el dispositivo.
 - Ningún fichaje se puede borrar ni modificar. Las correcciones se añaden como registros nuevos y queda constancia de quién las hizo, cuándo y por qué.
-- Los datos se guardan en servidores de la Unión Europea (Fráncfort, Alemania), con proveedor [Supabase Inc.] y contrato de encargado del tratamiento.
+- Los datos se guardan en servidores de la Unión Europea (Fráncfort, Alemania). El prestador de la aplicación es encargado del tratamiento, con contrato, y usa a Supabase, Google Cloud y GitHub como subencargados.
+- Nadie está obligado a fichar con su móvil personal: la tablet del local está siempre disponible (art. 87 LOPDGDD).
 
 ## 3. Cómo se ficha
 
@@ -37,7 +38,7 @@ Se ha elaborado **[previa consulta a la representación legal de las personas tr
 
 ## 5. Ausencias
 
-Vacaciones, bajas, permisos y festivos los registra el encargado. No se anotan datos médicos.
+Vacaciones, bajas, permisos y festivos los registra el encargado. De una baja solo se anota que la persona está de baja, nunca el diagnóstico ni los partes médicos. La representación de la plantilla no ve las ausencias.
 
 ## 6. Resumen mensual
 
@@ -56,7 +57,7 @@ Cada acceso, exportación y cambio de permisos queda registrado.
 
 ## 8. Conservación
 
-Los registros se conservan **4 años** y se archivan cada mes en un almacenamiento con bloqueo que impide borrarlos antes de tiempo. Pasado ese plazo se eliminan.
+Los registros se conservan **4 años** [y se archivan cada mes en un almacenamiento con bloqueo que impide borrarlos antes de tiempo: activar cuando esté configurado el archivo]. Pasado ese plazo se eliminan, salvo que una inspección o un litigio abierto obligue a conservarlos más.
 
 ## 9. Formación
 
