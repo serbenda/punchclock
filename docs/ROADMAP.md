@@ -24,7 +24,7 @@ S0 and S1 were built before the template was adopted (2026-12-01); their history
 | P02 | Collective agreement: hour rules per company, once the gestoría says which agreement applies | ⬜ |
 | P03 | 4-year archive bucket and daily timestamp running | ⬜ |
 | P04 | Tablet without network and the forgotten clock-out | ✅ |
-| P05 | Exports: each worker's own CSV, the gestoría's monthly CSV, all summaries at once | ⬜ |
+| P05 | Exports: each worker's own CSV, the gestoría's monthly CSV, all summaries at once | ⏳ |
 | P06 | Robustness: Madrid time zone, month boundaries, service worker, sign-out per device, lighter loading | ⬜ |
 | P07 | Retention: purge after 4 years with a legal hold, retention of logs | ⬜ |
 | P08 | Security hardening: tablet session bound to the device, stricter QR, server-side redirect, mandatory 2FA for managers | ⬜ |

@@ -16,6 +16,23 @@
 - **Pending:**
 -->
 
+## 2026-12-02 — P05: exports for the worker and the gestoría
+- **Phase / issue:** P05 · PR #13
+- **What:** "Download my punches" in each person's month (`punchesCsv` with a worker filter); the gestoría's
+  monthly CSV (`payrollRows`/`payrollCsv`, one row per person: contract hours, days worked, worked / ordinary /
+  extra hours, breaks, absence days by kind, open corrections); "Print the whole team's summaries"
+  (`printAllSummaries`, one sheet per page); migration `008_export_log.sql` so `log_access` accepts the three new
+  actions; access-log labels for them and for `kiosk_offline_punch`.
+- **Why:** the review's "10/10" list: at month end the manager had to print summaries one by one and the gestoría
+  had no file of its own; workers had no copy of their record to take away.
+- **Rejected:** a specific payroll program's format (waits for P02 and the gestoría).
+- **Files:** js/export.js, js/app.js, js/i18n.js, js/views/manage.js, js/views/month.js, css/style.css,
+  supabase/migrations/008_export_log.sql, tests/sql/exports.sql, tests/sql/run.sh, tests/export.test.js, docs/
+- **Commits:** this commit.
+- **Tested:** `npm test` (31 pass); demo in the browser (Ana: gestoría CSV with 3 rows and 3 printed sheets;
+  Luis: his own CSV, only his rows, no gestoría button); SQL tests in CI.
+- **Pending:** apply migration 008 to the test project once CI is green.
+
 ## 2026-12-02 — P04: tablet without network and the forgotten clock-out
 - **Phase / issue:** P04 · PR #13
 - **What:** migration `007_kiosk_offline.sql` (`kiosk_offline_punch()`: the tablet's offline punch becomes the

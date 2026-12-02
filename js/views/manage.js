@@ -96,6 +96,8 @@ export function exportView({ ui, store, data }) {
       <div class="row-actions stacked">
         <button class="secondary" data-action="csv-punches">${t('exportPunches')}</button>
         <button class="secondary" data-action="csv-corrections">${t('exportCorrections')}</button>
+        <button class="secondary" data-action="csv-payroll">${t('exportPayroll')}</button>
+        <button class="secondary" data-action="print-all">${t('printAll')}</button>
       </div>` : ''}
     ${canVerify(ui.user) ? `
       <h2>${t('verify')}</h2>

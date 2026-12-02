@@ -11,7 +11,7 @@ import { DemoStore } from './store.js';
 import { allowedPunches, buildShifts, currentStatus, monthSummary } from './timesheet.js';
 import { KINDS, canEnforce, canRespond, canWithdraw, deriveCorrections, effectivePunches } from './corrections.js';
 import { ROLES, canExport, canPropose, canPunch, canVerify } from './roles.js';
-import { correctionsCsv, printMonthlySummary, punchesCsv } from './export.js';
+import { correctionsCsv, payrollCsv, printAllSummaries, printMonthlySummary, punchesCsv } from './export.js';
 import { enqueueKioskPunch, enqueuePunch, flushKioskQueue, flushQueue, kioskQueue } from './offline.js';
 import { receiptStatus, summaryFingerprint } from './receipts.js';
 import { banner, flash, footer, topbar } from './views/common.js';
@@ -102,6 +102,16 @@ function snapshot() {
     byWorker.set(worker.id, { worker, shifts, anomalies, status: currentStatus(shifts) });
   }
   return { corrections, effective, byWorker, now };
+}
+
+/** Each person's summary of the month on screen, with their corrections still open. */
+function monthEntries(data) {
+  const open = new Set(['pending', 'disputed']);
+  return [...data.byWorker.values()].map(({ worker, shifts }) => ({
+    worker,
+    summary: monthSummary(worker, shifts, ui.month, store.absences()),
+    openCorrections: data.corrections.filter((c) => c.workerId === worker.id && open.has(c.status)).length,
+  }));
 }
 
 /** Receipt status of the month on screen, for the worker on screen. */
@@ -521,6 +531,19 @@ async function runAction(el) {
       break;
     case 'csv-punches':
       if (canExport(ui.user)) { store.logAccess('export_punches', { month: ui.month }); punchesCsv(store, data.corrections, ui.month); }
+      return;
+    case 'csv-mine':
+      store.logAccess('export_own_punches', { month: ui.month });
+      punchesCsv(store, data.corrections, ui.month, { workerId: ui.user.id });
+      return;
+    case 'csv-payroll':
+      if (canExport(ui.user)) { store.logAccess('export_payroll', { month: ui.month }); payrollCsv(monthEntries(data), ui.month); }
+      return;
+    case 'print-all':
+      if (canExport(ui.user)) {
+        store.logAccess('print_all_summaries', { month: ui.month });
+        printAllSummaries({ company: store.company, entries: monthEntries(data), headHash: store.headHash(), generatedAt: store.now() });
+      }
       return;
     case 'csv-corrections':
       if (canExport(ui.user)) { store.logAccess('export_corrections', { month: ui.month }); correctionsCsv(store, ui.month); }

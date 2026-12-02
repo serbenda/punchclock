@@ -562,6 +562,7 @@ tfoot th, tfoot td { font-weight: 800; border-top: 2px solid var(--ink); border-
   .print-area thead th { color: #000; border-bottom: 1pt solid #000; }
   .print-area tfoot th { border-top: 1pt solid #000; }
   .print-note { font-size: 8.5pt; color: #333; margin-top: 8pt; }
+  .print-sheet + .print-sheet { break-before: page; }
   .print-signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 24pt; margin-top: 36pt; }
   .print-signatures p { border-top: 0.5pt solid #000; padding-top: 4pt; }
 }
