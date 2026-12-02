@@ -39,7 +39,9 @@
   and the month is validated), the inline `data:` favicon (now `icons/favicon.svg`) and the `replaceAll` chain in
   `escapeHtml` (now one regex pass with a lookup table; same output). OSV-Scanner flagged esbuild 0.24.0
   (GHSA-67mh-4wv8-2f99, dev server only): bumped to 0.27.5, lockfile and vendored bundles rebuilt in CI with their
-  SHA-384 checked here.
+  SHA-384 checked here. After the owner merged Dependabot's web bump (supabase-js 2.119.2, esbuild 0.28.2,
+  qrcode-generator 2.0.4), `js/libs.js` and the vendored bundles were rebuilt for those versions; the QR library's
+  2.x API was checked in CI and on the tablet screen.
 - **Tested:** `npm test`, `npm run test:e2e` with the CSP (no violations in demo or real mode), `bash scripts/test-guard.sh`,
   `bash scripts/test-check-records.sh`, the demo company's hash chains recomputed in the database (both valid).
 - **Pending:** the owner runs `scripts/setup-repo.sh` (ruleset and git hooks) and adds jornada's CI jobs to the required

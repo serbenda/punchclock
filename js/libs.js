@@ -9,13 +9,13 @@ import { VENDORED } from './vendor/manifest.js';
 export const LIBS = Object.freeze({
   supabase: {
     package: '@supabase/supabase-js',
-    version: '2.118.0',
-    cdn: 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/+esm',
+    version: '2.119.2',
+    cdn: 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/+esm',
   },
   qrcode: {
     package: 'qrcode-generator',
-    version: '1.4.4',
-    cdn: 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/+esm',
+    version: '2.0.4',
+    cdn: 'https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/+esm',
   },
 });
 
