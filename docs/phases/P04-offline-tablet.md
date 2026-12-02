@@ -1,9 +1,9 @@
 # P04 — Tablet without network and the forgotten clock-out
 
 - **Stage:** S2
-- **Status:** ⏳ in progress
+- **Status:** ✅ done
 - **Issue:** — (PR #13)
-- **Dates:** 2026-12-02 → 
+- **Dates:** 2026-12-02 → 2026-12-02
 - **Owner approvals:** 2026-12-02 "vale vete haciendo tu ponlo como roadmap" (do the agent-doable items of the review)
 
 ## Goal
@@ -31,7 +31,7 @@ without either one weakening the record (nothing becomes a punch without the oth
 - [x] Times over 7 days old or in the future, empty notes, other companies' people and non-tablet callers are
       refused (SQL test).
 - [x] "Propose the clock-out" opens the form with "add a clock-out", a minimum time after the clock-in and a reason.
-- [ ] Migration 007 applied to the test project after CI's Database rules job is green.
+- [x] Migration 007 applied to the test project after CI's Database rules job is green.
 
 ## Plan
 1. Migration 007: `kiosk_offline_punch()` and a `kiosk_offline` branch in `seal_correction_action`.

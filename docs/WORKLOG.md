@@ -34,7 +34,9 @@
 - **Commits:** this commit.
 - **Tested:** `npm test` (30 pass); demo in the browser (tablet offline → saved → sent on `online` → pending
   proposal by Marta for Ana; the clock-out shortcut prefills kind, type, minimum time and reason); SQL tests in CI.
-- **Pending:** apply migration 007 to the test project once CI is green.
+- **Pending:** nothing. CI green on fb37b69; migration 007 applied to the test project the same day
+  (`kiosk_offline_punch` executable only by `authenticated`, which the function narrows to the tablet role; the
+  security advisor lists it with the other RPCs, by design).
 
 ## 2026-12-02 — Review SQL tests: their own ids and presence off
 - **Phase / issue:** — (follow-up to the pre-pilot review, PR #13)
